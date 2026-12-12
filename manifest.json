@@ -1,7 +1,7 @@
 {
-  "name": "Clean Streak Report Card",
-  "short_name": "Clean Streak",
-  "description": "Track your clean streaks, complete daily quests, earn merit points, and roll reward lotteries together.",
+  "name": "DopaMeter",
+  "short_name": "DopaMeter",
+  "description": "Track your dopamine sensitivity recovery, complete daily quests, earn merit points, and build healthy habits.",
   "start_url": "/clean-streak/",
   "scope": "/clean-streak/",
   "display": "standalone",

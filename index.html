@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Clean Streak Report Card</title>
+<title>DopaMeter</title>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -433,7 +433,7 @@ html { scroll-behavior: smooth; }
 <div class="toast" id="toast"></div>
 <div class="app" id="app">
   <div id="setup-screen" class="setup-screen">
-    <h1 style="font-family:'Permanent Marker',cursive;font-size:2rem;color:var(--gold);">Clean Streak<br>Report Card</h1>
+    <h1 style="font-family:'Permanent Marker',cursive;font-size:2rem;color:var(--gold);">DopaMeter</h1>
     <p style="color:var(--chalk-dim);">Enter your name to get started</p>
     <input type="text" class="name-input" id="setup-name" placeholder="Your name..." maxlength="20" autocomplete="off">
     <p style="color:var(--chalk-dim);margin-top:14px;font-size:0.85rem;">What are you working on?</p>
@@ -447,7 +447,7 @@ html { scroll-behavior: smooth; }
     </div>
     <p style="color:var(--chalk-dim);font-size:0.7rem;max-width:260px;margin-bottom:12px;">Pick at least one. You can change this later in Settings.</p>
     <button class="setup-btn" id="setup-go">Let's Go</button>
-    <p style="color:var(--chalk-dim);font-size:0.8rem;max-width:280px;">Each person sets up on their own phone. Cut back on weed, vaping, doom scrolling, porn, nicotine, gambling, junk food, and other dopamine traps — together.</p>
+    <p style="color:var(--chalk-dim);font-size:0.8rem;max-width:280px;">Cut back on weed, vaping, doom scrolling, porn, nicotine, gambling, junk food, and other dopamine traps. Track your recovery.</p>
     <div id="install-hint" style="max-width:300px;margin-top:12px;padding:14px 16px;background:var(--bg-card);border:2px solid var(--border);border-radius:12px;text-align:left;">
       <p style="font-family:'Permanent Marker',cursive;font-size:0.85rem;color:var(--gold);margin-bottom:8px;text-align:center;">Install as an App</p>
       <p style="font-size:0.8rem;color:var(--chalk-dim);margin-bottom:6px;"><strong style="color:var(--chalk);">iPhone (Safari):</strong> Tap the Share button (square with arrow) then "Add to Home Screen"</p>
@@ -456,7 +456,7 @@ html { scroll-behavior: smooth; }
   </div>
   <div id="main-app" style="display:none;">
     <div class="header">
-      <h1>Clean Streak</h1>
+      <h1>DopaMeter</h1>
       <div class="subtitle" id="greeting">Keep going, champ.</div>
     </div>
     <div class="mode-toggle">
@@ -482,7 +482,7 @@ html { scroll-behavior: smooth; }
         <div class="streak-time" id="streak-time">00:00:00</div>
         <div class="streak-label">Current clean streak</div>
         <div class="streak-actions">
-          <button class="streak-btn" id="streak-start">Start Clean Streak</button>
+          <button class="streak-btn" id="streak-start">Start Streak</button>
           <button class="streak-btn stop" id="streak-reset" style="display:none;">I slipped</button>
           <button class="checkin-generate" id="checkin-btn">Send Check-In</button>
         </div>
@@ -675,7 +675,7 @@ html { scroll-behavior: smooth; }
           <button class="add-btn" id="add-craving">Add</button>
         </div>
       </div>
-      <div class="card">
+      <div class="card" id="card-partner-share">
         <div class="card-title"><span class="star">&#9733;</span> Sync With Partner</div>
         <p style="font-size:0.85rem;color:var(--chalk-dim);margin-bottom:10px;">Export your menus as a code your partner can import. Their offerings become your roller options.</p>
         <div style="display:flex;gap:8px;margin-bottom:10px;">
@@ -690,6 +690,15 @@ html { scroll-behavior: smooth; }
         <div class="card-title"><span class="star">&#9733;</span> Settings</div>
         <p style="font-size:0.85rem;color:var(--chalk-dim);margin-bottom:8px;">I'm working on:</p>
         <div class="vice-picker" id="vice-settings"></div>
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-top:14px;padding:10px 0;border-top:1px solid var(--border);">
+          <div>
+            <span style="font-size:0.95rem;color:var(--chalk);font-weight:600;">Couples Mode</span>
+            <p style="font-size:0.75rem;color:var(--chalk-dim);margin-top:2px;">Connection quests, partner tips &amp; spicy rewards</p>
+          </div>
+          <button id="couples-toggle" style="width:50px;height:28px;border-radius:14px;border:2px solid var(--border);background:var(--bg);cursor:pointer;position:relative;transition:all 0.3s;" onclick="toggleCouplesMode()">
+            <span style="display:block;width:20px;height:20px;border-radius:50%;background:var(--chalk-dim);position:absolute;top:2px;left:2px;transition:all 0.3s;"></span>
+          </button>
+        </div>
         <div id="sleep-display" class="sleep-display" style="display:none;">
           <span>Sleep goal:</span> <strong id="sleep-goal-text">8 hours</strong>
           <button class="remove-btn" id="sleep-edit" style="color:var(--chalk-dim);font-size:0.8rem;">edit</button>
@@ -710,16 +719,16 @@ html { scroll-behavior: smooth; }
     </div>
     <div class="section" id="sec-about">
       <div class="card">
-        <div class="card-title"><span class="star">&#9733;</span> About Clean Streak</div>
+        <div class="card-title"><span class="star">&#9733;</span> About DopaMeter</div>
         <p style="font-size:0.95rem;color:var(--chalk);line-height:1.6;margin-bottom:14px;">
-          Clean Streak is a couples accountability app designed to help you and your partner cut back on weed, vaping, doom scrolling, porn, nicotine, gambling, junk food, and other dopamine shortcuts — together.
+          DopaMeter helps you cut back on weed, vaping, doom scrolling, porn, nicotine, gambling, junk food, and other dopamine traps. Track your sensitivity recovery, build streaks, and earn points for healthy choices. Enable Couples Mode for accountability with your partner.
         </p>
 
         <p style="font-family:'Permanent Marker',cursive;font-size:0.95rem;color:var(--gold);margin-bottom:8px;">Why It Works</p>
         <ul style="list-style:none;padding:0;margin-bottom:16px;">
           <li style="font-size:0.85rem;color:var(--chalk);padding:4px 0;padding-left:16px;position:relative;line-height:1.5;"><span style="position:absolute;left:0;color:var(--gold);">&#8226;</span><strong style="color:var(--green-bright);">Accountability partners</strong> increase habit-change success by over 65% (ASTD research)</li>
           <li style="font-size:0.85rem;color:var(--chalk);padding:4px 0;padding-left:16px;position:relative;line-height:1.5;"><span style="position:absolute;left:0;color:var(--gold);">&#8226;</span><strong style="color:var(--green-bright);">Gamification</strong> turns willpower into momentum — points and streaks activate the same reward circuits you're retraining</li>
-          <li style="font-size:0.85rem;color:var(--chalk);padding:4px 0;padding-left:16px;position:relative;line-height:1.5;"><span style="position:absolute;left:0;color:var(--gold);">&#8226;</span><strong style="color:var(--green-bright);">Mutual effort</strong> builds secure attachment, the single strongest protective factor against relapse</li>
+          <li style="font-size:0.85rem;color:var(--chalk);padding:4px 0;padding-left:16px;position:relative;line-height:1.5;"><span style="position:absolute;left:0;color:var(--gold);">&#8226;</span><strong style="color:var(--green-bright);">Consistent effort</strong> rewires your brain's reward circuits, building lasting change</li>
         </ul>
 
         <p style="font-family:'Permanent Marker',cursive;font-size:0.95rem;color:var(--gold);margin-bottom:8px;">The Science Behind the Tips</p>
@@ -762,7 +771,7 @@ html { scroll-behavior: smooth; }
           <p style="font-size:0.8rem;color:var(--chalk-dim);margin-bottom:4px;">Built By Kyle, Inspired By Sarah</p>
           <p style="font-size:0.75rem;color:var(--chalk-dim);font-style:italic;">The opposite of addiction isn't sobriety — it's connection.</p>
           <p style="font-size:0.7rem;color:var(--chalk-dim);margin-top:4px;">— Dr. Gabor Mat&#233;</p>
-          <p style="font-family:'Inter',sans-serif;font-size:0.6rem;color:var(--chalk-dim);margin-top:12px;opacity:0.5;">v3.6.1</p>
+          <p style="font-family:'Inter',sans-serif;font-size:0.6rem;color:var(--chalk-dim);margin-top:12px;opacity:0.5;">v4.0.0</p>
         </div>
       </div>
     </div>
@@ -816,10 +825,17 @@ html { scroll-behavior: smooth; }
 </div>
 <script>
 // Auto-update: fetch server version, reload if this page is stale
-var APP_VERSION='3.6.1';
+var APP_VERSION='4.0.0';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(v){v=v.trim();if(v&&v!==APP_VERSION){window.location.reload();}}).catch(function(){});
 // Changelog — add new entries at the top, oldest at the bottom
 var CHANGELOG = [
+  { version:'4.0.0', notes:[
+    'Rebranded to DopaMeter — new name, same mission',
+    'Couples Mode toggle in Settings — connection quests, partner tips & spicy rewards are now optional',
+    'App works fully solo — no partner required',
+    'Fun/Spicy mode toggle hidden when Couples Mode is off',
+    'Partner sync (export/import) hidden when Couples Mode is off',
+  ]},
   { version:'3.6.1', notes:[
     'Gratitude log now archives entries older than 48 hours behind a "View History" button',
     'Recent entries stay visible, archived entries accessible on demand',
@@ -1416,9 +1432,9 @@ function sfxCrit(){if(muted)return;const ctx=ensureAudio(),now=ctx.currentTime;c
 const muteBtn=document.getElementById('mute-toggle');
 muteBtn.addEventListener('click',()=>{muted=!muted;muteBtn.innerHTML=muted?'&#128263;':'&#128266;';sfxTap();});
 let state=loadState();
-function defaultState(){return{name:'',points:0,completedQuests:[],completedActivities:[],completedConnections:[],streakStart:null,bestStreak:0,totalQuestsCompleted:0,rollHistory:[],customRewards:[],offerings:[],cravings:[],today:todayKey(),weekLog:{},mode:'spicy',tipIndex:0,bonus75:false,bonus100:false,surfCount:0,earnedMilestones:[],triggerLog:[],gratitudeLog:[],sleepGoal:null,ifThenPlans:[],morningCheckins:[],morningStreak:0,appreciationLog:[],appreciationStreak:0,cravingRatings:[],redirectLog:[],anticipationLog:[],vulnerabilityCount:0,questCritLog:{},vices:['weed','scroll'],collapsedSections:[]};}
+function defaultState(){return{name:'',points:0,completedQuests:[],completedActivities:[],completedConnections:[],streakStart:null,bestStreak:0,totalQuestsCompleted:0,rollHistory:[],customRewards:[],offerings:[],cravings:[],today:todayKey(),weekLog:{},mode:'spicy',tipIndex:0,bonus75:false,bonus100:false,surfCount:0,earnedMilestones:[],triggerLog:[],gratitudeLog:[],sleepGoal:null,ifThenPlans:[],morningCheckins:[],morningStreak:0,appreciationLog:[],appreciationStreak:0,cravingRatings:[],redirectLog:[],anticipationLog:[],vulnerabilityCount:0,questCritLog:{},vices:['weed','scroll'],collapsedSections:[],couplesMode:true};}
 function todayKey(){return new Date().toISOString().slice(0,10);}
-function loadState(){try{const raw=localStorage.getItem('smokefree_v3');if(raw){const s=JSON.parse(raw);if(!s.mode)s.mode='spicy';if(typeof s.tipIndex!=='number')s.tipIndex=0;if(!s.offerings){s.offerings=s.customRewards?[...s.customRewards]:[];}if(!s.cravings)s.cravings=[];if(!s.completedConnections)s.completedConnections=[];if(typeof s.bonus75==='undefined')s.bonus75=false;if(typeof s.bonus100==='undefined')s.bonus100=false;if(typeof s.surfCount!=='number')s.surfCount=0;if(!s.earnedMilestones)s.earnedMilestones=[];if(!s.triggerLog)s.triggerLog=[];if(!s.gratitudeLog)s.gratitudeLog=[];if(typeof s.sleepGoal==='undefined')s.sleepGoal=null;if(!s.ifThenPlans)s.ifThenPlans=[];if(!s.morningCheckins)s.morningCheckins=[];if(typeof s.morningStreak!=='number')s.morningStreak=0;if(!s.appreciationLog)s.appreciationLog=[];if(typeof s.appreciationStreak!=='number')s.appreciationStreak=0;if(!s.cravingRatings)s.cravingRatings=[];if(!s.redirectLog)s.redirectLog=[];if(!s.anticipationLog)s.anticipationLog=[];if(typeof s.vulnerabilityCount!=='number')s.vulnerabilityCount=0;if(!s.questCritLog)s.questCritLog={};if(!s.vices)s.vices=['weed','scroll'];if(!s.collapsedSections)s.collapsedSections=[];if(s.today!==todayKey()){saveDayToLog(s);s.completedQuests=[];s.completedActivities=[];s.completedConnections=[];s.bonus75=false;s.bonus100=false;s.questCritLog={};s.today=todayKey();}return s;}}catch(e){}return defaultState();}
+function loadState(){try{const raw=localStorage.getItem('smokefree_v3');if(raw){const s=JSON.parse(raw);if(!s.mode)s.mode='spicy';if(typeof s.tipIndex!=='number')s.tipIndex=0;if(!s.offerings){s.offerings=s.customRewards?[...s.customRewards]:[];}if(!s.cravings)s.cravings=[];if(!s.completedConnections)s.completedConnections=[];if(typeof s.bonus75==='undefined')s.bonus75=false;if(typeof s.bonus100==='undefined')s.bonus100=false;if(typeof s.surfCount!=='number')s.surfCount=0;if(!s.earnedMilestones)s.earnedMilestones=[];if(!s.triggerLog)s.triggerLog=[];if(!s.gratitudeLog)s.gratitudeLog=[];if(typeof s.sleepGoal==='undefined')s.sleepGoal=null;if(!s.ifThenPlans)s.ifThenPlans=[];if(!s.morningCheckins)s.morningCheckins=[];if(typeof s.morningStreak!=='number')s.morningStreak=0;if(!s.appreciationLog)s.appreciationLog=[];if(typeof s.appreciationStreak!=='number')s.appreciationStreak=0;if(!s.cravingRatings)s.cravingRatings=[];if(!s.redirectLog)s.redirectLog=[];if(!s.anticipationLog)s.anticipationLog=[];if(typeof s.vulnerabilityCount!=='number')s.vulnerabilityCount=0;if(!s.questCritLog)s.questCritLog={};if(!s.vices)s.vices=['weed','scroll'];if(!s.collapsedSections)s.collapsedSections=[];if(typeof s.couplesMode==='undefined')s.couplesMode=true;if(s.today!==todayKey()){saveDayToLog(s);s.completedQuests=[];s.completedActivities=[];s.completedConnections=[];s.bonus75=false;s.bonus100=false;s.questCritLog={};s.today=todayKey();}return s;}}catch(e){}return defaultState();}
 function saveDayToLog(s){if(!s.weekLog)s.weekLog={};const qc=(s.completedQuests||[]).length+(s.completedActivities||[]).length+(s.completedConnections||[]).length;s.weekLog[s.today]={pts:calcDayPoints(s),quests:qc,grade:calcGrade(qc)};const keys=Object.keys(s.weekLog).sort();while(keys.length>30)delete s.weekLog[keys.shift()];}
 function calcDayPoints(s){let p=0;(s.completedQuests||[]).forEach(id=>{const q=DAILY_QUESTS.find(x=>x.id===id);if(q)p+=q.pts;});(s.completedActivities||[]).forEach(id=>{const q=ACTIVITY_QUESTS.find(x=>x.id===id);if(q)p+=q.pts;});(s.completedConnections||[]).forEach(id=>{const q=CONNECTION_QUESTS.find(x=>x.id===id);if(q)p+=q.pts;});return p;}
 function calcGrade(n){if(n>=10)return'A+';if(n>=8)return'A';if(n>=6)return'B+';if(n>=4)return'B';if(n>=3)return'C+';if(n>=2)return'C';if(n>=1)return'D';return'F';}
@@ -1498,9 +1514,29 @@ function renderViceSettings(){
     container.appendChild(btn);
   });
 }
+function toggleCouplesMode(){
+  state.couplesMode=!state.couplesMode;
+  if(!state.couplesMode&&state.mode==='spicy'){state.mode='fun';}
+  saveState();
+  sfxTap();
+  renderCouplesToggle();
+  renderAll();
+}
+function renderCouplesToggle(){
+  const btn=document.getElementById('couples-toggle');
+  if(!btn)return;
+  const on=state.couplesMode;
+  btn.style.background=on?'var(--accent)':'var(--bg)';
+  btn.style.borderColor=on?'var(--accent)':'var(--border)';
+  const dot=btn.querySelector('span');
+  if(dot){dot.style.left=on?'26px':'2px';dot.style.background=on?'#fff':'var(--chalk-dim)';}
+  document.querySelector('.mode-toggle').style.display=state.couplesMode?'':'none';
+  const partnerCard=document.getElementById('card-partner-share');
+  if(partnerCard)partnerCard.style.display=state.couplesMode?'':'none';
+}
 document.querySelectorAll('.nav-btn').forEach(btn=>{btn.addEventListener('click',()=>{sfxTap();document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));btn.classList.add('active');document.getElementById(btn.dataset.section).classList.add('active');});});
 function checkNewDay(){if(state.today!==todayKey()){saveDayToLog(state);state.completedQuests=[];state.completedActivities=[];state.completedConnections=[];state.bonus75=false;state.bonus100=false;state.questCritLog={};state.today=todayKey();saveState();}}
-function renderAll(){checkNewDay();renderStats();renderGrade();renderQuests();renderActivities();renderConnections();renderTiers();renderHistory();renderCustom();renderStreak();renderWeekly();renderTip();renderDopaMeter();renderBonus();renderMilestones();renderTriggerStats();renderIfThenPlans();renderGratitudeLog();renderSleepUI();showRandomIfThen();renderMorningCheckin();renderCravingAvg();renderAppreciationLog();renderRedirectLog();renderAnticipationLog();renderViceSettings();}
+function renderAll(){checkNewDay();renderStats();renderGrade();renderQuests();renderActivities();renderConnections();renderTiers();renderHistory();renderCustom();renderStreak();renderWeekly();renderTip();renderDopaMeter();renderBonus();renderMilestones();renderTriggerStats();renderIfThenPlans();renderGratitudeLog();renderSleepUI();showRandomIfThen();renderMorningCheckin();renderCravingAvg();renderAppreciationLog();renderRedirectLog();renderAnticipationLog();renderViceSettings();renderCouplesToggle();}
 function renderStats(){document.getElementById('stat-points').textContent=state.points;const rp=document.getElementById('roller-points');if(rp)rp.textContent=state.points;document.getElementById('stat-quests').textContent=state.totalQuestsCompleted;const h=Math.floor(state.bestStreak/3600),m=Math.floor((state.bestStreak%3600)/60);document.getElementById('stat-best').textContent=h>0?`${h}h${m>0?m+'m':''}`:`${m}m`;}
 function renderGrade(){const n=state.completedQuests.length+state.completedActivities.length+(state.completedConnections||[]).length;const grade=calcGrade(n),color=gradeColor(grade);const b=document.getElementById('grade-badge');b.innerHTML=`<span style="font-size:1.6rem;line-height:1;">${gradeEmoji(grade)}</span><span style="font-size:1.4rem;">${grade}</span>`;b.style.borderColor=color;b.style.color=color;b.style.background=color+'18';b.style.boxShadow=`0 0 20px ${color}33`;}
 function getQuestArr(type){return type==='quest'?state.completedQuests:type==='activity'?state.completedActivities:(state.completedConnections||[]);}
@@ -1510,7 +1546,7 @@ function renderQuests(){const list=document.getElementById('quest-list');list.in
   list.appendChild(buildQuestItem(q,'quest'));
 });}
 function renderActivities(){const list=document.getElementById('activity-list');list.innerHTML='';filterByVice(ACTIVITY_QUESTS).forEach(q=>list.appendChild(buildQuestItem(q,'activity')));}
-function renderConnections(){const list=document.getElementById('connection-list');list.innerHTML='';filterByVice(CONNECTION_QUESTS).forEach(q=>list.appendChild(buildQuestItem(q,'connection')));}
+function renderConnections(){const card=document.getElementById('card-connection');if(card)card.style.display=state.couplesMode?'':'none';const list=document.getElementById('connection-list');list.innerHTML='';if(!state.couplesMode)return;filterByVice(CONNECTION_QUESTS).forEach(q=>list.appendChild(buildQuestItem(q,'connection')));}
 function renderDopaMeter(){const fill=document.getElementById('dopa-fill'),status=document.getElementById('dopa-status'),mult=document.getElementById('dopa-mult');if(!state.streakStart){fill.style.width='4%';fill.style.background='var(--red)';status.textContent='Start a streak to begin';mult.textContent='';return;}const hrs=(Date.now()-new Date(state.streakStart).getTime())/3600000;let pct,color,label,mx;if(hrs<1){pct=5;color='#e05050';label='Recalibrating...';mx='0.5x';}else if(hrs<6){pct=10+((hrs-1)/5)*20;color='#e08040';label='Pushing through';mx='0.7x';}else if(hrs<12){pct=30+((hrs-6)/6)*30;color='#f0c040';label='Starting to feel it';mx='1.0x';}else if(hrs<24){pct=60+((hrs-12)/12)*25;color='#90c8c8';label='Getting sharper';mx='1.5x';}else if(hrs<48){pct=85+((hrs-24)/24)*10;color='#50c878';label='Amplified';mx='2.0x';}else{pct=98;color='var(--gold)';label='Everything hits different';mx='3.0x';}fill.style.width=Math.min(pct,98)+'%';fill.style.background=color;status.textContent=label;mult.textContent=mx+' sensitivity';}
 function renderBonus(){const total=filterByVice(DAILY_QUESTS).length+filterByVice(ACTIVITY_QUESTS).length+filterByVice(CONNECTION_QUESTS).length;const done=state.completedQuests.length+state.completedActivities.length+(state.completedConnections||[]).length;const pct=done/total;const b75=document.getElementById('bonus-75'),b100=document.getElementById('bonus-100');b75.classList.toggle('visible',pct>=0.75&&!state.bonus75&&pct<1);b100.classList.toggle('visible',pct>=1&&!state.bonus100);if(pct>=0.75&&!state.bonus75){state.bonus75=true;state.points+=50;saveState();renderStats();showToast('75% Complete! +50 bonus points!','points');miniConfetti();}if(pct>=1&&!state.bonus100){state.bonus100=true;state.points+=100;saveState();renderStats();showToast('PERFECT DAY! +100 bonus points!','points');bigConfetti();}}
 // Milestone rendering
@@ -1655,7 +1691,7 @@ function toggleQuest(quest,type){
 function startStreakTimer(){if(streakInterval)clearInterval(streakInterval);streakInterval=setInterval(()=>{updateStreakDisplay();renderDopaMeter();checkMilestones();},1000);updateStreakDisplay();renderDopaMeter();}
 function updateStreakDisplay(){const el=document.getElementById('streak-time'),sb=document.getElementById('streak-start'),rb=document.getElementById('streak-reset');if(!state.streakStart){el.textContent='00:00:00';sb.style.display='';rb.style.display='none';return;}sb.style.display='none';rb.style.display='';const elapsed=Math.floor((Date.now()-new Date(state.streakStart).getTime())/1000);el.textContent=`${String(Math.floor(elapsed/3600)).padStart(2,'0')}:${String(Math.floor((elapsed%3600)/60)).padStart(2,'0')}:${String(elapsed%60).padStart(2,'0')}`;if(elapsed>state.bestStreak)state.bestStreak=elapsed;}
 function renderStreak(){updateStreakDisplay();}
-document.getElementById('streak-start').addEventListener('click',()=>{state.streakStart=new Date().toISOString();state.earnedMilestones=[];saveState();sfxStreakStart();showToast('Clean streak started! You got this.','points');updateStreakDisplay();renderMilestones();});
+document.getElementById('streak-start').addEventListener('click',()=>{state.streakStart=new Date().toISOString();state.earnedMilestones=[];saveState();sfxStreakStart();showToast('Streak started! You got this.','points');updateStreakDisplay();renderMilestones();});
 // "I slipped" opens trigger logging modal instead of immediate reset
 document.getElementById('streak-reset').addEventListener('click',()=>{openTriggerModal();});
 // Trigger modal logic
@@ -1889,7 +1925,7 @@ document.getElementById('btn-import').addEventListener('click',doImport);
 document.getElementById('import-input').addEventListener('keydown',e=>{if(e.key==='Enter')doImport();});
 function doImport(){const input=document.getElementById('import-input'),raw=input.value.trim();if(!raw)return;try{const json=JSON.parse(decodeURIComponent(escape(atob(raw))));if(!json.offerings&&!json.cravings)throw new Error('bad');let added=0;if(json.offerings){json.offerings.forEach(r=>{if(!state.offerings.includes(r)){state.offerings.push(r);added++;}});}if(json.cravings){json.cravings.forEach(r=>{if(!state.cravings.includes(r)){state.cravings.push(r);added++;}});}input.value='';saveState();renderCustom();const who=json.name||'Partner';sfxJackpot();miniConfetti();showToast(`Imported ${added} items from ${who}!`,'points');}catch(e){showToast('Invalid code — ask your partner to re-export.');}}
 function renderWeekly(){const grid=document.getElementById('weekly-grid');grid.innerHTML='';const days=[],now=new Date();for(let i=6;i>=0;i--){const d=new Date(now);d.setDate(d.getDate()-i);days.push(d.toISOString().slice(0,10));}const dn=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];let wt=0,wq=0;days.forEach(dk=>{const d=new Date(dk+'T12:00:00'),isT=dk===todayKey();const log=(state.weekLog&&state.weekLog[dk])||null;const pts=log?log.pts:(isT?calcDayPoints(state):0);const q=log?log.quests:(isT?state.completedQuests.length+state.completedActivities.length+(state.completedConnections||[]).length:0);const grade=log?log.grade:(isT?calcGrade(q):'-');wt+=pts;wq+=q;const el=document.createElement('div');el.className=`day-cell${isT?' today':''}`;const col=grade!=='-'?gradeColor(grade):'var(--chalk-dim)';const emoji=grade!=='-'?gradeEmoji(grade):'';el.innerHTML=`<div class="day-label">${dn[d.getDay()]}</div><div class="day-grade" style="color:${col}">${emoji} ${grade}</div><div class="day-pts">${pts}p</div>`;grid.appendChild(el);});document.getElementById('week-total').textContent=`${wt} pts`;const wg=calcGrade(Math.round(wq/7));const wge=document.getElementById('week-grade');wge.textContent=gradeEmoji(wg)+' '+wg;wge.style.color=gradeColor(wg);}
-document.getElementById('share-btn').addEventListener('click',()=>{sfxTap();const days=[],now=new Date();for(let i=6;i>=0;i--){const d=new Date(now);d.setDate(d.getDate()-i);days.push(d.toISOString().slice(0,10));}const dn=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];let r=`CLEAN STREAK REPORT CARD\nStudent: ${state.name}\nWeek of ${new Date(days[0]+'T12:00:00').toLocaleDateString('en-US',{month:'long',day:'numeric'})} - ${new Date(days[6]+'T12:00:00').toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})}\n${'─'.repeat(28)}\n`;let wt=0,wq=0;days.forEach(dk=>{const d=new Date(dk+'T12:00:00'),isT=dk===todayKey();const log=(state.weekLog&&state.weekLog[dk])||null;const pts=log?log.pts:(isT?calcDayPoints(state):0);const q=log?log.quests:(isT?state.completedQuests.length+state.completedActivities.length+(state.completedConnections||[]).length:0);const grade=log?log.grade:(isT?calcGrade(q):'-');wt+=pts;wq+=q;const emoji=grade!=='-'?gradeEmoji(grade)+' ':'';r+=`${dn[d.getDay()]}: ${emoji}${grade}  (${pts} pts, ${q} quests)\n`;});r+=`${'─'.repeat(28)}\nTotal: ${wt} pts\nBest Clean Streak: ${Math.floor(state.bestStreak/3600)}h ${Math.floor((state.bestStreak%3600)/60)}m\nMerit Balance: ${state.points} pts\n\n* = Gold Star Day`;try{navigator.clipboard.writeText(r);showToast('Report card copied! Send it over.','points');sfxQuestComplete();}catch(e){const ta=document.createElement('textarea');ta.value=r;ta.style.cssText='position:fixed;left:-9999px';document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);showToast('Report card copied!','points');sfxQuestComplete();}});
+document.getElementById('share-btn').addEventListener('click',()=>{sfxTap();const days=[],now=new Date();for(let i=6;i>=0;i--){const d=new Date(now);d.setDate(d.getDate()-i);days.push(d.toISOString().slice(0,10));}const dn=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];let r=`DOPAMETER REPORT CARD\nStudent: ${state.name}\nWeek of ${new Date(days[0]+'T12:00:00').toLocaleDateString('en-US',{month:'long',day:'numeric'})} - ${new Date(days[6]+'T12:00:00').toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})}\n${'─'.repeat(28)}\n`;let wt=0,wq=0;days.forEach(dk=>{const d=new Date(dk+'T12:00:00'),isT=dk===todayKey();const log=(state.weekLog&&state.weekLog[dk])||null;const pts=log?log.pts:(isT?calcDayPoints(state):0);const q=log?log.quests:(isT?state.completedQuests.length+state.completedActivities.length+(state.completedConnections||[]).length:0);const grade=log?log.grade:(isT?calcGrade(q):'-');wt+=pts;wq+=q;const emoji=grade!=='-'?gradeEmoji(grade)+' ':'';r+=`${dn[d.getDay()]}: ${emoji}${grade}  (${pts} pts, ${q} quests)\n`;});r+=`${'─'.repeat(28)}\nTotal: ${wt} pts\nBest Streak: ${Math.floor(state.bestStreak/3600)}h ${Math.floor((state.bestStreak%3600)/60)}m\nMerit Balance: ${state.points} pts\n\n* = Gold Star Day`;try{navigator.clipboard.writeText(r);showToast('Report card copied! Send it over.','points');sfxQuestComplete();}catch(e){const ta=document.createElement('textarea');ta.value=r;ta.style.cssText='position:fixed;left:-9999px';document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);showToast('Report card copied!','points');sfxQuestComplete();}});
 document.getElementById('btn-new-day').addEventListener('click',()=>{if(!confirm('Reset today\'s quests? Points and history stay.'))return;saveDayToLog(state);state.completedQuests=[];state.completedActivities=[];state.completedConnections=[];state.questCritLog={};state.bonus75=false;state.bonus100=false;state.today=todayKey();// Also reset morning check-in for today so it can be re-done
 const mcIdx=state.morningCheckins.indexOf(todayKey());if(mcIdx>=0)state.morningCheckins.splice(mcIdx,1);state.morningStreak=Math.max(0,state.morningStreak-1);saveState();renderAll();showToast('New day! Fresh start.');});
 document.getElementById('btn-clear-all').addEventListener('click',()=>{if(!confirm('Clear ALL data? This cannot be undone.'))return;if(!confirm('Are you really sure?'))return;localStorage.removeItem('smokefree_v3');state=defaultState();mainApp.style.display='none';setupScreen.style.display='flex';document.getElementById('mute-toggle').style.display='none';});
