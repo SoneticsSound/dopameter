@@ -622,6 +622,11 @@ html { scroll-behavior: smooth; }
         <div class="card-title"><span class="star">&#128155;</span> Gratitude Log</div>
         <p style="font-size:0.85rem;color:var(--chalk-dim);margin-bottom:10px;">Gratitude raises baseline dopamine ~10% and boosts relationship satisfaction 25% (Emmons).</p>
         <div id="gratitude-log-list"></div>
+        <button class="add-btn" id="grat-history-btn" style="width:100%;margin-top:8px;border-color:var(--chalk-dim);color:var(--chalk-dim);display:none;">View History</button>
+        <div id="gratitude-history" style="display:none;margin-top:10px;border-top:1px solid var(--border);padding-top:10px;">
+          <p style="font-size:0.75rem;color:var(--chalk-dim);margin-bottom:8px;text-align:center;">Archived entries (48+ hours old)</p>
+          <div id="gratitude-history-list"></div>
+        </div>
       </div>
       <div class="card" id="craving-avg-card" style="display:none;">
         <div class="card-title"><span class="star">&#128200;</span> Craving Intensity</div>
@@ -757,7 +762,7 @@ html { scroll-behavior: smooth; }
           <p style="font-size:0.8rem;color:var(--chalk-dim);margin-bottom:4px;">Built By Kyle, Inspired By Sarah</p>
           <p style="font-size:0.75rem;color:var(--chalk-dim);font-style:italic;">The opposite of addiction isn't sobriety — it's connection.</p>
           <p style="font-size:0.7rem;color:var(--chalk-dim);margin-top:4px;">— Dr. Gabor Mat&#233;</p>
-          <p style="font-family:'Inter',sans-serif;font-size:0.6rem;color:var(--chalk-dim);margin-top:12px;opacity:0.5;">v3.6.0</p>
+          <p style="font-family:'Inter',sans-serif;font-size:0.6rem;color:var(--chalk-dim);margin-top:12px;opacity:0.5;">v3.6.1</p>
         </div>
       </div>
     </div>
@@ -811,10 +816,14 @@ html { scroll-behavior: smooth; }
 </div>
 <script>
 // Auto-update: fetch server version, reload if this page is stale
-var APP_VERSION='3.6.0';
+var APP_VERSION='3.6.1';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(v){v=v.trim();if(v&&v!==APP_VERSION){window.location.reload();}}).catch(function(){});
 // Changelog — add new entries at the top, oldest at the bottom
 var CHANGELOG = [
+  { version:'3.6.1', notes:[
+    'Gratitude log now archives entries older than 48 hours behind a "View History" button',
+    'Recent entries stay visible, archived entries accessible on demand',
+  ]},
   { version:'3.6.0', notes:[
     'Three new vices: Nicotine, Gambling / Sports Betting, and Junk Food & Sugar',
     'Nicotine: 4 daily quests + 2 activity quests with time-lock chain (noon → all day)',
@@ -1746,18 +1755,34 @@ document.getElementById('grat-cancel').addEventListener('click',()=>{
 });
 function renderGratitudeLog(){
   const list=document.getElementById('gratitude-log-list');list.innerHTML='';
+  const histList=document.getElementById('gratitude-history-list');histList.innerHTML='';
+  const histBtn=document.getElementById('grat-history-btn');
+  const histSection=document.getElementById('gratitude-history');
   if(!state.gratitudeLog||!state.gratitudeLog.length){
     list.innerHTML='<p style="font-size:0.85rem;color:var(--chalk-dim);text-align:center;">No entries yet. Complete the gratitude quest to add one.</p>';
-    return;
+    histBtn.style.display='none';return;
   }
-  const entries=[...state.gratitudeLog].reverse().slice(0,20);
-  entries.forEach(e=>{
+  const now=Date.now(),cutoff=48*60*60*1000;
+  const recent=[],archived=[];
+  [...state.gratitudeLog].reverse().forEach(e=>{
+    if(now-new Date(e.date).getTime()<cutoff)recent.push(e);else archived.push(e);
+  });
+  function renderEntry(e,container){
     const d=new Date(e.date);
     const dateStr=d.toLocaleDateString('en-US',{month:'short',day:'numeric'});
     const el=document.createElement('div');el.className='history-item';
     el.innerHTML=`<div class="history-text"><strong style="color:var(--green-bright);">${e.title}</strong>${e.short?'<br><span style="font-size:0.8rem;">'+e.short+'</span>':''}${e.long?'<br><span style="font-size:0.75rem;color:var(--chalk-dim);">'+e.long+'</span>':''}</div><div class="history-date">${dateStr}</div>`;
-    list.appendChild(el);
-  });
+    container.appendChild(el);
+  }
+  if(recent.length===0){
+    list.innerHTML='<p style="font-size:0.85rem;color:var(--chalk-dim);text-align:center;">No recent entries. Your older entries are in History below.</p>';
+  }else{recent.forEach(e=>renderEntry(e,list));}
+  if(archived.length>0){
+    histBtn.style.display='';
+    histBtn.onclick=()=>{const vis=histSection.style.display==='none';histSection.style.display=vis?'block':'none';histBtn.textContent=vis?'Hide History':`View History (${archived.length})`;};
+    histBtn.textContent=`View History (${archived.length})`;
+    archived.slice(0,50).forEach(e=>renderEntry(e,histList));
+  }else{histBtn.style.display='none';histSection.style.display='none';}
 }
 // Trigger stats rendering
 function renderTriggerStats(){
