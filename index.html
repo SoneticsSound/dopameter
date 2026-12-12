@@ -425,9 +425,33 @@ html { scroll-behavior: smooth; }
 .streak-dots .dot.filled { background:var(--green); border-color:var(--green); }
 /* Craving avg display */
 .craving-avg { font-family:'Inter',sans-serif; font-size:1.8rem; font-weight:700; color:var(--accent); }
+/* Update notification banner */
+.update-banner { position:fixed; top:0; left:0; right:0; z-index:9999; background:linear-gradient(135deg, #1e3629 0%, #2a5a3a 100%); border-bottom:3px solid var(--gold); padding:16px 20px; box-shadow:0 4px 20px rgba(0,0,0,0.5); animation:bannerSlide 0.4s ease-out; }
+@keyframes bannerSlide { from{transform:translateY(-100%);} to{transform:translateY(0);} }
+.update-banner-inner { max-width:400px; margin:0 auto; text-align:center; }
+.update-banner h3 { font-family:'Permanent Marker',cursive; color:var(--gold); font-size:1.1rem; margin-bottom:6px; }
+.update-banner p { font-size:0.85rem; color:var(--chalk); line-height:1.5; margin-bottom:4px; }
+.update-banner .steps { font-size:0.8rem; color:var(--chalk-dim); margin:8px 0; text-align:left; display:inline-block; }
+.update-banner .steps span { display:block; margin:3px 0; }
+.update-banner .dismiss-btn { padding:8px 20px; border:2px solid var(--gold); border-radius:10px; background:transparent; color:var(--gold); font-family:'Permanent Marker',cursive; font-size:0.9rem; cursor:pointer; margin-top:8px; }
+.update-banner .dismiss-btn:active { background:rgba(240,192,64,0.15); }
 </style>
 </head>
 <body>
+<!-- Update notification banner — remove this block after a few weeks -->
+<div class="update-banner" id="update-banner" style="display:none;">
+  <div class="update-banner-inner">
+    <h3>&#9889; DopaMeter v4.0</h3>
+    <p>We rebranded! Clean Streak is now <strong>DopaMeter</strong> — same app, new name &amp; icon.</p>
+    <p>To get the new icon on your home screen:</p>
+    <div class="steps">
+      <span><strong>iPhone:</strong> Delete shortcut &#8594; Safari &#8594; Share &#8594; Add to Home Screen</span>
+      <span><strong>Android:</strong> Delete shortcut &#8594; Chrome &#8594; Menu &#8594; Add to Home Screen</span>
+    </div>
+    <p style="font-size:0.75rem;color:var(--chalk-dim);">Your data is safe — nothing is lost.</p>
+    <button class="dismiss-btn" onclick="dismissUpdateBanner()">Got it!</button>
+  </div>
+</div>
 <canvas id="confetti"></canvas>
 <button class="mute-toggle" id="mute-toggle" title="Toggle sound">&#128266;</button>
 <div class="toast" id="toast"></div>
@@ -484,6 +508,7 @@ html { scroll-behavior: smooth; }
         <div class="streak-actions">
           <button class="streak-btn" id="streak-start">Start Streak</button>
           <button class="streak-btn stop" id="streak-reset" style="display:none;">I slipped</button>
+          <button class="streak-btn" id="cheat-day-btn" style="display:none;border-color:var(--gold);color:var(--gold);">Cheat Day</button>
           <button class="checkin-generate" id="checkin-btn">Send Check-In</button>
         </div>
       </div>
@@ -519,6 +544,7 @@ html { scroll-behavior: smooth; }
         <div class="card-title"><span class="star">&#9889;</span> DopaMeter</div>
         <div class="dopa-bar-track"><div class="dopa-bar-fill" id="dopa-fill" style="width:4%;background:var(--red);"></div></div>
         <div class="dopa-label"><span class="dopa-status" id="dopa-status">Start a streak</span><span class="dopa-mult" id="dopa-mult"></span></div>
+        <p id="cheatday-info" style="font-size:0.75rem;color:var(--chalk-dim);margin-top:8px;text-align:center;display:none;"></p>
       </div>
       <div class="card" id="card-milestones">
         <div class="card-title" data-card="card-milestones"><span class="star">&#127942;</span> Streak Milestones <span class="chevron">&#9660;</span></div>
@@ -800,6 +826,19 @@ html { scroll-behavior: smooth; }
     <div class="trigger-options" id="trigger-options"></div>
   </div>
 </div>
+<div class="trigger-overlay" id="cheatday-overlay">
+  <div class="trigger-box">
+    <h2 style="color:var(--gold);">Enjoy It</h2>
+    <p>This is intentional. No guilt, no shame. You chose this.</p>
+    <p id="cheatday-last" style="font-size:0.8rem;color:var(--chalk-dim);margin-bottom:10px;"></p>
+    <p style="font-size:0.85rem;color:var(--chalk-dim);margin-bottom:8px;">What are you indulging in?</p>
+    <div id="cheatday-vices"></div>
+    <div style="margin-top:12px;display:flex;gap:8px;">
+      <button class="surf-btn" id="cheatday-confirm" style="flex:1;border-color:var(--gold);color:var(--gold);">Log Cheat Day</button>
+      <button class="surf-btn" id="cheatday-cancel" style="flex:1;border-color:var(--chalk-dim);color:var(--chalk-dim);font-size:0.8rem;">Cancel</button>
+    </div>
+  </div>
+</div>
 <div class="gratitude-overlay" id="gratitude-overlay">
   <div class="gratitude-box">
     <h2>Count a Blessing</h2>
@@ -824,11 +863,34 @@ html { scroll-behavior: smooth; }
   </div>
 </div>
 <script>
+// Update notification banner — shows once after rebrand, dismissable via localStorage
+function dismissUpdateBanner(){
+  localStorage.setItem('dopameter_banner_dismissed','1');
+  var b=document.getElementById('update-banner');
+  if(b){b.style.display='none';}
+}
+(function(){
+  // Show banner if user hasn't dismissed it yet
+  if(!localStorage.getItem('dopameter_banner_dismissed')){
+    var b=document.getElementById('update-banner');
+    if(b){b.style.display='block';}
+  }
+})();
+
 // Auto-update: fetch server version, reload if this page is stale
-var APP_VERSION='4.0.0';
+var APP_VERSION='4.1.0';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(v){v=v.trim();if(v&&v!==APP_VERSION){window.location.reload();}}).catch(function(){});
 // Changelog — add new entries at the top, oldest at the bottom
 var CHANGELOG = [
+  { version:'4.1.0', notes:[
+    'Cheat Day button — intentional indulgence that doesn\'t reset your streak',
+    'Cheat day pattern tracking — see monthly count and recency',
+    'Update notification banner — reminds users to refresh home screen icon after rebrand',
+    '10 low dopamine awareness tips — what recovery actually feels like',
+    '7 retail therapy & impulse shopping tips',
+    'Impulse resist quest — earn points for leaving stores empty-handed',
+    '2 new trigger categories: retail therapy & online store browsing',
+  ]},
   { version:'4.0.0', notes:[
     'Rebranded to DopaMeter — new name, same mission',
     'Couples Mode toggle in Settings — connection quests, partner tips & spicy rewards are now optional',
@@ -1199,6 +1261,15 @@ const TIPS_FUN = [
   "The 24-hour rule works because dopamine from wanting fades fast. If you still want it tomorrow, it might be a real need. If you forgot about it, that was a craving wearing a price tag. Most impulse buys fail the 24-hour test.",
   "Online shopping carts are designed to stay full — they're a list of dopamine promises your brain made. Clearing your cart without buying is a flex. Your brain anticipated the reward; you just proved you don't need to complete the loop.",
   "Walking out of a store without buying something unplanned is an act of prefrontal cortex strength — the same muscle you use to resist every other craving. It doesn't feel heroic. It is.",
+  "If nothing sounds fun right now, that's not depression — it's your dopamine baseline resetting. Your brain got used to artificial spikes and now normal pleasures feel flat. This is temporary. Within 2 weeks, music starts hitting again, food tastes better, conversations get interesting. You're not broken. You're recalibrating.",
+  "Feeling restless and bored for no reason? That's low dopamine talking. Your brain is scanning for a quick fix — scroll, smoke, snack, spend. Recognizing that feeling as a chemical state, not a personal failing, is the first step to not acting on it.",
+  "Brain fog, low motivation, and that 'what's the point' feeling are classic signs of dopamine depletion. Your receptors are healing. It feels like you're getting worse, but neurologically you're getting better. The flatness is proof the recovery is working.",
+  "Irritability during recovery isn't about the people around you — it's your nervous system running on a lower dopamine supply than it's used to. Everything feels like too much because your threshold for frustration dropped. It comes back. Tell the people close to you what's happening so they don't take it personally.",
+  "If you're staring at the fridge, picking up your phone, or wandering around the house without knowing what you want — that's your brain in dopamine-seeking mode. It doesn't know what it wants because what it wants is a spike. Name it: 'I'm not hungry, I'm not bored, I'm low on dopamine.' That awareness alone changes what you do next.",
+  "The first 72 hours of cutting a habit are the hardest because your brain is loudly protesting the missing spike. After that, receptor upregulation kicks in and baseline starts climbing. If you can white-knuckle 3 days, the biology starts helping you on day 4.",
+  "Anhedonia — the inability to feel pleasure from things you used to enjoy — is the hallmark of a dopamine system that's been overstimulated. It's not permanent. It's your brain's way of saying 'I need a break from the highs so I can feel the normals again.' Every hour of abstinence is an hour of healing.",
+  "Sleep problems during recovery are normal. Dopamine and melatonin are inversely related — when your dopamine system is recalibrating, your sleep architecture shifts. It settles within a week or two. Magnesium glycinate and consistent wake times help more than anything else.",
+  "Going from every day to weekends only isn't a failure — it's a 71% reduction. Going from all day to after 6 PM is a 75% reduction. Harm reduction is real progress. Perfect isn't the goal. Better is.",
 ];
 const CONTENT = {
   spicy: {
@@ -1440,9 +1511,9 @@ function sfxCrit(){if(muted)return;const ctx=ensureAudio(),now=ctx.currentTime;c
 const muteBtn=document.getElementById('mute-toggle');
 muteBtn.addEventListener('click',()=>{muted=!muted;muteBtn.innerHTML=muted?'&#128263;':'&#128266;';sfxTap();});
 let state=loadState();
-function defaultState(){return{name:'',points:0,completedQuests:[],completedActivities:[],completedConnections:[],streakStart:null,bestStreak:0,totalQuestsCompleted:0,rollHistory:[],customRewards:[],offerings:[],cravings:[],today:todayKey(),weekLog:{},mode:'spicy',tipIndex:0,bonus75:false,bonus100:false,surfCount:0,earnedMilestones:[],triggerLog:[],gratitudeLog:[],sleepGoal:null,ifThenPlans:[],morningCheckins:[],morningStreak:0,appreciationLog:[],appreciationStreak:0,cravingRatings:[],redirectLog:[],anticipationLog:[],vulnerabilityCount:0,questCritLog:{},vices:['weed','scroll'],collapsedSections:[],couplesMode:true};}
+function defaultState(){return{name:'',points:0,completedQuests:[],completedActivities:[],completedConnections:[],streakStart:null,bestStreak:0,totalQuestsCompleted:0,rollHistory:[],customRewards:[],offerings:[],cravings:[],today:todayKey(),weekLog:{},mode:'spicy',tipIndex:0,bonus75:false,bonus100:false,surfCount:0,earnedMilestones:[],triggerLog:[],gratitudeLog:[],sleepGoal:null,ifThenPlans:[],morningCheckins:[],morningStreak:0,appreciationLog:[],appreciationStreak:0,cravingRatings:[],redirectLog:[],anticipationLog:[],vulnerabilityCount:0,questCritLog:{},vices:['weed','scroll'],collapsedSections:[],couplesMode:true,cheatDayLog:[],lastCheatDay:null};}
 function todayKey(){return new Date().toISOString().slice(0,10);}
-function loadState(){try{const raw=localStorage.getItem('smokefree_v3');if(raw){const s=JSON.parse(raw);if(!s.mode)s.mode='spicy';if(typeof s.tipIndex!=='number')s.tipIndex=0;if(!s.offerings){s.offerings=s.customRewards?[...s.customRewards]:[];}if(!s.cravings)s.cravings=[];if(!s.completedConnections)s.completedConnections=[];if(typeof s.bonus75==='undefined')s.bonus75=false;if(typeof s.bonus100==='undefined')s.bonus100=false;if(typeof s.surfCount!=='number')s.surfCount=0;if(!s.earnedMilestones)s.earnedMilestones=[];if(!s.triggerLog)s.triggerLog=[];if(!s.gratitudeLog)s.gratitudeLog=[];if(typeof s.sleepGoal==='undefined')s.sleepGoal=null;if(!s.ifThenPlans)s.ifThenPlans=[];if(!s.morningCheckins)s.morningCheckins=[];if(typeof s.morningStreak!=='number')s.morningStreak=0;if(!s.appreciationLog)s.appreciationLog=[];if(typeof s.appreciationStreak!=='number')s.appreciationStreak=0;if(!s.cravingRatings)s.cravingRatings=[];if(!s.redirectLog)s.redirectLog=[];if(!s.anticipationLog)s.anticipationLog=[];if(typeof s.vulnerabilityCount!=='number')s.vulnerabilityCount=0;if(!s.questCritLog)s.questCritLog={};if(!s.vices)s.vices=['weed','scroll'];if(!s.collapsedSections)s.collapsedSections=[];if(typeof s.couplesMode==='undefined')s.couplesMode=true;if(s.today!==todayKey()){saveDayToLog(s);s.completedQuests=[];s.completedActivities=[];s.completedConnections=[];s.bonus75=false;s.bonus100=false;s.questCritLog={};s.today=todayKey();}return s;}}catch(e){}return defaultState();}
+function loadState(){try{const raw=localStorage.getItem('smokefree_v3');if(raw){const s=JSON.parse(raw);if(!s.mode)s.mode='spicy';if(typeof s.tipIndex!=='number')s.tipIndex=0;if(!s.offerings){s.offerings=s.customRewards?[...s.customRewards]:[];}if(!s.cravings)s.cravings=[];if(!s.completedConnections)s.completedConnections=[];if(typeof s.bonus75==='undefined')s.bonus75=false;if(typeof s.bonus100==='undefined')s.bonus100=false;if(typeof s.surfCount!=='number')s.surfCount=0;if(!s.earnedMilestones)s.earnedMilestones=[];if(!s.triggerLog)s.triggerLog=[];if(!s.gratitudeLog)s.gratitudeLog=[];if(typeof s.sleepGoal==='undefined')s.sleepGoal=null;if(!s.ifThenPlans)s.ifThenPlans=[];if(!s.morningCheckins)s.morningCheckins=[];if(typeof s.morningStreak!=='number')s.morningStreak=0;if(!s.appreciationLog)s.appreciationLog=[];if(typeof s.appreciationStreak!=='number')s.appreciationStreak=0;if(!s.cravingRatings)s.cravingRatings=[];if(!s.redirectLog)s.redirectLog=[];if(!s.anticipationLog)s.anticipationLog=[];if(typeof s.vulnerabilityCount!=='number')s.vulnerabilityCount=0;if(!s.questCritLog)s.questCritLog={};if(!s.vices)s.vices=['weed','scroll'];if(!s.collapsedSections)s.collapsedSections=[];if(typeof s.couplesMode==='undefined')s.couplesMode=true;if(!s.cheatDayLog)s.cheatDayLog=[];if(typeof s.lastCheatDay==='undefined')s.lastCheatDay=null;if(s.today!==todayKey()){saveDayToLog(s);s.completedQuests=[];s.completedActivities=[];s.completedConnections=[];s.bonus75=false;s.bonus100=false;s.questCritLog={};s.today=todayKey();}return s;}}catch(e){}return defaultState();}
 function saveDayToLog(s){if(!s.weekLog)s.weekLog={};const qc=(s.completedQuests||[]).length+(s.completedActivities||[]).length+(s.completedConnections||[]).length;s.weekLog[s.today]={pts:calcDayPoints(s),quests:qc,grade:calcGrade(qc)};const keys=Object.keys(s.weekLog).sort();while(keys.length>30)delete s.weekLog[keys.shift()];}
 function calcDayPoints(s){let p=0;(s.completedQuests||[]).forEach(id=>{const q=DAILY_QUESTS.find(x=>x.id===id);if(q)p+=q.pts;});(s.completedActivities||[]).forEach(id=>{const q=ACTIVITY_QUESTS.find(x=>x.id===id);if(q)p+=q.pts;});(s.completedConnections||[]).forEach(id=>{const q=CONNECTION_QUESTS.find(x=>x.id===id);if(q)p+=q.pts;});return p;}
 function calcGrade(n){if(n>=10)return'A+';if(n>=8)return'A';if(n>=6)return'B+';if(n>=4)return'B';if(n>=3)return'C+';if(n>=2)return'C';if(n>=1)return'D';return'F';}
@@ -1555,7 +1626,7 @@ function renderQuests(){const list=document.getElementById('quest-list');list.in
 });}
 function renderActivities(){const list=document.getElementById('activity-list');list.innerHTML='';filterByVice(ACTIVITY_QUESTS).forEach(q=>list.appendChild(buildQuestItem(q,'activity')));}
 function renderConnections(){const card=document.getElementById('card-connection');if(card)card.style.display=state.couplesMode?'':'none';const list=document.getElementById('connection-list');list.innerHTML='';if(!state.couplesMode)return;filterByVice(CONNECTION_QUESTS).forEach(q=>list.appendChild(buildQuestItem(q,'connection')));}
-function renderDopaMeter(){const fill=document.getElementById('dopa-fill'),status=document.getElementById('dopa-status'),mult=document.getElementById('dopa-mult');if(!state.streakStart){fill.style.width='4%';fill.style.background='var(--red)';status.textContent='Start a streak to begin';mult.textContent='';return;}const hrs=(Date.now()-new Date(state.streakStart).getTime())/3600000;let pct,color,label,mx;if(hrs<1){pct=5;color='#e05050';label='Recalibrating...';mx='0.5x';}else if(hrs<6){pct=10+((hrs-1)/5)*20;color='#e08040';label='Pushing through';mx='0.7x';}else if(hrs<12){pct=30+((hrs-6)/6)*30;color='#f0c040';label='Starting to feel it';mx='1.0x';}else if(hrs<24){pct=60+((hrs-12)/12)*25;color='#90c8c8';label='Getting sharper';mx='1.5x';}else if(hrs<48){pct=85+((hrs-24)/24)*10;color='#50c878';label='Amplified';mx='2.0x';}else{pct=98;color='var(--gold)';label='Everything hits different';mx='3.0x';}fill.style.width=Math.min(pct,98)+'%';fill.style.background=color;status.textContent=label;mult.textContent=mx+' sensitivity';}
+function renderDopaMeter(){const fill=document.getElementById('dopa-fill'),status=document.getElementById('dopa-status'),mult=document.getElementById('dopa-mult');if(!state.streakStart){fill.style.width='4%';fill.style.background='var(--red)';status.textContent='Start a streak to begin';mult.textContent='';const cdI=document.getElementById('cheatday-info');if(state.cheatDayLog&&state.cheatDayLog.length>0){const l30=state.cheatDayLog.filter(e=>Date.now()-new Date(e.date).getTime()<30*24*60*60*1000);const ld=state.lastCheatDay?Math.floor((Date.now()-new Date(state.lastCheatDay).getTime())/(1000*60*60*24)):null;if(ld!==null){cdI.style.display='';cdI.textContent=l30.length+' cheat day'+(l30.length!==1?'s':'')+' this month'+(ld===0?' — last: today':ld===1?' — last: yesterday':' — last: '+ld+'d ago');}else{cdI.style.display='none';}}else{cdI.style.display='none';}return;}const hrs=(Date.now()-new Date(state.streakStart).getTime())/3600000;let pct,color,label,mx;if(hrs<1){pct=5;color='#e05050';label='Recalibrating...';mx='0.5x';}else if(hrs<6){pct=10+((hrs-1)/5)*20;color='#e08040';label='Pushing through';mx='0.7x';}else if(hrs<12){pct=30+((hrs-6)/6)*30;color='#f0c040';label='Starting to feel it';mx='1.0x';}else if(hrs<24){pct=60+((hrs-12)/12)*25;color='#90c8c8';label='Getting sharper';mx='1.5x';}else if(hrs<48){pct=85+((hrs-24)/24)*10;color='#50c878';label='Amplified';mx='2.0x';}else{pct=98;color='var(--gold)';label='Everything hits different';mx='3.0x';}fill.style.width=Math.min(pct,98)+'%';fill.style.background=color;status.textContent=label;mult.textContent=mx+' sensitivity';const cdInfo=document.getElementById('cheatday-info');if(state.cheatDayLog&&state.cheatDayLog.length>0){const last30=state.cheatDayLog.filter(e=>Date.now()-new Date(e.date).getTime()<30*24*60*60*1000);const lastDate=state.lastCheatDay?Math.floor((Date.now()-new Date(state.lastCheatDay).getTime())/(1000*60*60*24)):null;if(lastDate!==null){cdInfo.style.display='';cdInfo.textContent=last30.length+' cheat day'+(last30.length!==1?'s':'')+' this month'+(lastDate===0?' — last: today':lastDate===1?' — last: yesterday':' — last: '+lastDate+'d ago');}else{cdInfo.style.display='none';}}else{cdInfo.style.display='none';}}
 function renderBonus(){const total=filterByVice(DAILY_QUESTS).length+filterByVice(ACTIVITY_QUESTS).length+filterByVice(CONNECTION_QUESTS).length;const done=state.completedQuests.length+state.completedActivities.length+(state.completedConnections||[]).length;const pct=done/total;const b75=document.getElementById('bonus-75'),b100=document.getElementById('bonus-100');b75.classList.toggle('visible',pct>=0.75&&!state.bonus75&&pct<1);b100.classList.toggle('visible',pct>=1&&!state.bonus100);if(pct>=0.75&&!state.bonus75){state.bonus75=true;state.points+=50;saveState();renderStats();showToast('75% Complete! +50 bonus points!','points');miniConfetti();}if(pct>=1&&!state.bonus100){state.bonus100=true;state.points+=100;saveState();renderStats();showToast('PERFECT DAY! +100 bonus points!','points');bigConfetti();}}
 // Milestone rendering
 function renderMilestones(){
@@ -1697,7 +1768,7 @@ function toggleQuest(quest,type){
   if(quest.id==='conn-deeper'&&arr.includes(quest.id)){const dq=document.getElementById('deeper-q');dq.textContent='"'+DEEPER_QUESTIONS[Math.floor(Math.random()*DEEPER_QUESTIONS.length)]+'"';dq.classList.add('visible');}else if(quest.id==='conn-deeper'){document.getElementById('deeper-q').classList.remove('visible');}
 }
 function startStreakTimer(){if(streakInterval)clearInterval(streakInterval);streakInterval=setInterval(()=>{updateStreakDisplay();renderDopaMeter();checkMilestones();},1000);updateStreakDisplay();renderDopaMeter();}
-function updateStreakDisplay(){const el=document.getElementById('streak-time'),sb=document.getElementById('streak-start'),rb=document.getElementById('streak-reset');if(!state.streakStart){el.textContent='00:00:00';sb.style.display='';rb.style.display='none';return;}sb.style.display='none';rb.style.display='';const elapsed=Math.floor((Date.now()-new Date(state.streakStart).getTime())/1000);el.textContent=`${String(Math.floor(elapsed/3600)).padStart(2,'0')}:${String(Math.floor((elapsed%3600)/60)).padStart(2,'0')}:${String(elapsed%60).padStart(2,'0')}`;if(elapsed>state.bestStreak)state.bestStreak=elapsed;}
+function updateStreakDisplay(){const el=document.getElementById('streak-time'),sb=document.getElementById('streak-start'),rb=document.getElementById('streak-reset'),cb=document.getElementById('cheat-day-btn');if(!state.streakStart){el.textContent='00:00:00';sb.style.display='';rb.style.display='none';cb.style.display='none';return;}sb.style.display='none';rb.style.display='';cb.style.display='';const elapsed=Math.floor((Date.now()-new Date(state.streakStart).getTime())/1000);el.textContent=`${String(Math.floor(elapsed/3600)).padStart(2,'0')}:${String(Math.floor((elapsed%3600)/60)).padStart(2,'0')}:${String(elapsed%60).padStart(2,'0')}`;if(elapsed>state.bestStreak)state.bestStreak=elapsed;}
 function renderStreak(){updateStreakDisplay();}
 document.getElementById('streak-start').addEventListener('click',()=>{state.streakStart=new Date().toISOString();state.earnedMilestones=[];saveState();sfxStreakStart();showToast('Streak started! You got this.','points');updateStreakDisplay();renderMilestones();});
 // "I slipped" opens trigger logging modal instead of immediate reset
@@ -1760,6 +1831,66 @@ function logTriggerAndReset(trigger){
   renderAll();
   if(trigger){showToast('Logged: '+trigger+(selectedIntensity?' ('+selectedIntensity+'/10)':'')+'. Go again — you got this.');}
   else{showToast('No worries — one slip doesn\'t erase progress. Go again.');}
+}
+// Cheat Day — intentional indulgence, no streak reset
+document.getElementById('cheat-day-btn').addEventListener('click',()=>{openCheatDayModal();});
+function openCheatDayModal(){
+  const overlay=document.getElementById('cheatday-overlay');
+  const viceList=document.getElementById('cheatday-vices');
+  const lastEl=document.getElementById('cheatday-last');
+  viceList.innerHTML='';
+  if(state.lastCheatDay){
+    const days=Math.floor((Date.now()-new Date(state.lastCheatDay).getTime())/(1000*60*60*24));
+    lastEl.textContent=days===0?'Last cheat day: today':days===1?'Last cheat day: yesterday':'Last cheat day: '+days+' days ago';
+  }else{lastEl.textContent='First cheat day — enjoy it.';}
+  let selectedCheatVice=null;
+  state.vices.forEach(vid=>{
+    const v=VICE_OPTIONS.find(x=>x.id===vid);
+    if(!v)return;
+    const btn=document.createElement('button');
+    btn.className='trigger-opt';
+    btn.textContent=v.icon+' '+v.label;
+    btn.addEventListener('click',()=>{
+      viceList.querySelectorAll('.trigger-opt').forEach(b=>b.style.borderColor='var(--border)');
+      btn.style.borderColor='var(--gold)';
+      selectedCheatVice=vid;
+    });
+    viceList.appendChild(btn);
+  });
+  const vibeBtn=document.createElement('button');
+  vibeBtn.className='trigger-opt';
+  vibeBtn.textContent='Just vibing — no specific vice';
+  vibeBtn.addEventListener('click',()=>{
+    viceList.querySelectorAll('.trigger-opt').forEach(b=>b.style.borderColor='var(--border)');
+    vibeBtn.style.borderColor='var(--gold)';
+    selectedCheatVice='general';
+  });
+  viceList.appendChild(vibeBtn);
+  document.getElementById('cheatday-confirm').onclick=()=>{
+    logCheatDay(selectedCheatVice);
+    overlay.classList.remove('visible');
+  };
+  document.getElementById('cheatday-cancel').onclick=()=>{
+    overlay.classList.remove('visible');
+  };
+  overlay.classList.add('visible');
+}
+function logCheatDay(vice){
+  state.cheatDayLog.push({date:new Date().toISOString(),vice:vice||'general'});
+  if(state.cheatDayLog.length>100)state.cheatDayLog=state.cheatDayLog.slice(-100);
+  state.lastCheatDay=new Date().toISOString();
+  saveState();
+  renderAll();
+  sfxTap();
+  const msgs=[
+    "Enjoy it. You earned this.",
+    "Intentional > impulsive. That’s the whole game.",
+    "Agency, not abstinence. This is what progress looks like.",
+    "A planned indulgence isn’t a failure — it’s a strategy.",
+    "You chose this. That’s the difference.",
+    "Balance is the goal. You’re doing it right.",
+  ];
+  showToast(msgs[Math.floor(Math.random()*msgs.length)],'points');
 }
 // Gratitude form logic
 function openGratitudeForm(){
