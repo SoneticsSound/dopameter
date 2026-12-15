@@ -36,7 +36,7 @@ html, body {
   height: 100%;
   background: var(--bg-deep);
   color: var(--chalk);
-  font-family: 'Patrick Hand', cursive;
+  font-family: 'Patrick Hand', sans-serif;
   font-size: 18px;
   line-height: 1.4;
   -webkit-tap-highlight-color: transparent;
@@ -62,7 +62,7 @@ body::before {
 }
 .header { text-align: center; padding: 8px 0 10px; }
 .header h1 {
-  font-family: 'Permanent Marker', cursive;
+  font-family: 'Permanent Marker', sans-serif;
   font-size: 1.5rem;
   color: var(--chalk);
   text-shadow: 2px 2px 4px var(--shadow);
@@ -73,7 +73,7 @@ body::before {
 .mode-toggle { display: flex; justify-content: center; gap: 0; margin: 10px 0 6px; }
 .mode-btn {
   padding: 6px 18px; border: 2px solid var(--border); background: var(--bg);
-  color: var(--chalk-dim); font-family: 'Patrick Hand', cursive; font-size: 0.85rem;
+  color: var(--chalk-dim); font-family: 'Patrick Hand', sans-serif; font-size: 0.85rem;
   cursor: pointer; transition: all 0.2s;
 }
 .mode-btn:first-child { border-radius: 8px 0 0 8px; border-right: 1px solid var(--border); }
@@ -88,7 +88,7 @@ body::before {
 .tip-card:active { transform: scale(0.98); }
 .tip-header { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
 .tip-icon { font-size: 1.2rem; }
-.tip-label { font-family: 'Permanent Marker', cursive; font-size: 0.8rem; color: var(--gold); text-transform: uppercase; letter-spacing: 1px; }
+.tip-label { font-family: 'Permanent Marker', sans-serif; font-size: 0.8rem; color: var(--gold); text-transform: uppercase; letter-spacing: 1px; }
 .tip-number { font-family: 'Inter', sans-serif; font-size: 0.6rem; font-weight: 700; color: var(--chalk-dim); margin-left: auto; }
 .tip-text { font-size: 0.9rem; color: var(--chalk); line-height: 1.5; }
 .tip-tap { font-size: 0.65rem; color: var(--chalk-dim); text-align: right; margin-top: 6px; }
@@ -97,7 +97,7 @@ body::before {
   padding: 16px; margin-bottom: 16px; box-shadow: 0 4px 12px var(--shadow);
 }
 .card-title {
-  font-family: 'Permanent Marker', cursive; font-size: 1.15rem; color: var(--gold);
+  font-family: 'Permanent Marker', sans-serif; font-size: 1.15rem; color: var(--gold);
   margin-bottom: 12px; display: flex; align-items: center; gap: 8px;
 }
 .card-title .star { color: var(--gold); font-size: 1.3rem; }
@@ -117,7 +117,7 @@ body::before {
 .grade-badge {
   display: inline-flex; align-items: center; justify-content: center;
   width: 90px; height: 90px; border-radius: 50%; border: 4px solid var(--red);
-  font-family: 'Permanent Marker', cursive; font-size: 1.3rem; color: var(--red); flex-direction: column; gap: 0; line-height: 1.1;
+  font-family: 'Permanent Marker', sans-serif; font-size: 1.3rem; color: var(--red); flex-direction: column; gap: 0; line-height: 1.1;
   background: rgba(224,80,80,0.1); box-shadow: 0 0 20px rgba(224,80,80,0.2); transition: all 0.3s;
 }
 .grade-label { font-size: 0.85rem; color: var(--chalk-dim); margin-top: 6px; }
@@ -163,14 +163,14 @@ body::before {
 .streak-btn {
   padding: 8px 20px; border: 2px solid var(--green); border-radius: 8px;
   background: rgba(80,200,120,0.15); color: var(--green);
-  font-family: 'Patrick Hand', cursive; font-size: 1rem; cursor: pointer;
+  font-family: 'Patrick Hand', sans-serif; font-size: 1rem; cursor: pointer;
 }
 .streak-btn.stop { border-color: var(--red); color: var(--red); background: rgba(224,80,80,0.1); }
 .roller-section { text-align: center; }
 .roller-tiers { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
 .tier-btn {
   padding: 12px; border: 2px solid var(--border); border-radius: 10px;
-  background: var(--bg); color: var(--chalk); font-family: 'Patrick Hand', cursive;
+  background: var(--bg); color: var(--chalk); font-family: 'Patrick Hand', sans-serif;
   font-size: 1rem; cursor: pointer; transition: all 0.2s;
   display: flex; justify-content: space-between; align-items: center; text-align: left;
 }
@@ -194,7 +194,7 @@ body::before {
   display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden;
 }
 .reel-label { font-size: 0.6rem; color: var(--chalk-dim); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 4px; }
-.reel-value { font-family: 'Permanent Marker', cursive; font-size: 0.95rem; color: var(--chalk); text-align: center; transition: all 0.1s; }
+.reel-value { font-family: 'Permanent Marker', sans-serif; font-size: 0.95rem; color: var(--chalk); text-align: center; transition: all 0.1s; }
 .reel.spinning .reel-value { animation: spinText 0.08s linear infinite; }
 @keyframes spinText { 0%{transform:translateY(-100%);opacity:0}50%{transform:translateY(0);opacity:1}100%{transform:translateY(100%);opacity:0} }
 .reel.landed .reel-value { color: var(--accent); animation: landBounce 0.3s ease-out; }
@@ -207,12 +207,12 @@ body::before {
 .fullservice-result.visible { display: block; }
 .fs-crown { font-size: 3rem; margin-bottom: 8px; animation: crownPulse 1.5s ease-in-out infinite; }
 @keyframes crownPulse { 0%,100%{transform:scale(1)}50%{transform:scale(1.1)} }
-.fs-title { font-family: 'Permanent Marker', cursive; font-size: 1.5rem; color: var(--gold); margin-bottom: 8px; }
+.fs-title { font-family: 'Permanent Marker', sans-serif; font-size: 1.5rem; color: var(--gold); margin-bottom: 8px; }
 .fs-desc { font-size: 1rem; color: var(--chalk); line-height: 1.6; }
 .roll-btn {
   width: 100%; padding: 14px; border: none; border-radius: 12px;
   background: linear-gradient(135deg, var(--accent), var(--accent-dim));
-  color: white; font-family: 'Permanent Marker', cursive; font-size: 1.3rem;
+  color: white; font-family: 'Permanent Marker', sans-serif; font-size: 1.3rem;
   cursor: pointer; transition: all 0.2s;
   box-shadow: 0 4px 16px rgba(255,107,157,0.3); letter-spacing: 1px;
 }
@@ -225,7 +225,7 @@ body::before {
 }
 .result-card.visible { display: block; }
 @keyframes resultReveal { 0%{transform:scale(0.8);opacity:0}100%{transform:scale(1);opacity:1} }
-.result-title { font-family: 'Permanent Marker', cursive; font-size: 1rem; color: var(--gold); margin-bottom: 10px; }
+.result-title { font-family: 'Permanent Marker', sans-serif; font-size: 1rem; color: var(--gold); margin-bottom: 10px; }
 .result-text { font-size: 1.15rem; color: var(--chalk); line-height: 1.5; }
 .history-item {
   display: flex; justify-content: space-between; align-items: flex-start;
@@ -236,13 +236,13 @@ body::before {
 .custom-input-row { display: flex; gap: 8px; margin-top: 10px; }
 .custom-input {
   flex: 1; padding: 10px 12px; border: 2px solid var(--border); border-radius: 8px;
-  background: var(--bg); color: var(--chalk); font-family: 'Patrick Hand', cursive; font-size: 0.95rem;
+  background: var(--bg); color: var(--chalk); font-family: 'Patrick Hand', sans-serif; font-size: 0.95rem;
 }
 .custom-input::placeholder { color: var(--chalk-dim); }
 .add-btn {
   padding: 10px 16px; border: 2px solid var(--green); border-radius: 8px;
   background: rgba(80,200,120,0.15); color: var(--green);
-  font-family: 'Patrick Hand', cursive; font-size: 1rem; cursor: pointer;
+  font-family: 'Patrick Hand', sans-serif; font-size: 1rem; cursor: pointer;
 }
 .custom-reward-item {
   display: flex; justify-content: space-between; align-items: center;
@@ -253,18 +253,18 @@ body::before {
 .day-cell { text-align: center; padding: 8px 2px; background: var(--bg); border-radius: 6px; border: 1px solid var(--border); }
 .day-cell.today { border-color: var(--gold); box-shadow: 0 0 8px var(--gold-glow); }
 .day-label { font-size: 0.6rem; color: var(--chalk-dim); text-transform: uppercase; }
-.day-grade { font-family: 'Permanent Marker', cursive; font-size: 1rem; margin-top: 2px; }
+.day-grade { font-family: 'Permanent Marker', sans-serif; font-size: 1rem; margin-top: 2px; }
 .day-pts { font-family: 'Inter', sans-serif; font-size: 0.55rem; color: var(--chalk-dim); margin-top: 2px; font-variant-numeric: tabular-nums; }
 .share-btn {
   width: 100%; padding: 12px; border: 2px solid var(--accent); border-radius: 10px;
   background: rgba(255,107,157,0.1); color: var(--accent);
-  font-family: 'Permanent Marker', cursive; font-size: 1rem; cursor: pointer; transition: all 0.2s; margin-top: 8px;
+  font-family: 'Permanent Marker', sans-serif; font-size: 1rem; cursor: pointer; transition: all 0.2s; margin-top: 8px;
 }
 .share-btn:active { transform: scale(0.97); }
 .toast {
   position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%) translateY(20px);
   background: var(--bg-card); border: 2px solid var(--gold); color: var(--chalk);
-  padding: 10px 20px; border-radius: 10px; font-family: 'Patrick Hand', cursive; font-size: 0.95rem;
+  padding: 10px 20px; border-radius: 10px; font-family: 'Patrick Hand', sans-serif; font-size: 0.95rem;
   opacity: 0; transition: all 0.3s; pointer-events: none; z-index: 150;
   max-width: 90vw; text-align: center; box-shadow: 0 4px 20px var(--shadow);
 }
@@ -273,13 +273,13 @@ body::before {
 .toast.crit { border-color: var(--gold); color: var(--gold); font-family:'Permanent Marker',cursive; font-size:1.1rem; text-shadow:0 0 12px var(--gold-glow); }
 .points-popup {
   position: fixed; pointer-events: none;
-  font-family: 'Permanent Marker', cursive; font-size: 1.5rem; color: var(--gold);
+  font-family: 'Permanent Marker', sans-serif; font-size: 1.5rem; color: var(--gold);
   text-shadow: 0 2px 8px var(--shadow); z-index: 160; animation: pointsFly 1s ease-out forwards;
 }
 @keyframes pointsFly { 0%{opacity:1;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(-60px) scale(1.3)} }
 .crit-popup {
   position: fixed; pointer-events: none;
-  font-family: 'Permanent Marker', cursive; font-size: 2rem; color: var(--gold);
+  font-family: 'Permanent Marker', sans-serif; font-size: 2rem; color: var(--gold);
   text-shadow: 0 0 20px var(--gold), 0 0 40px var(--gold-glow), 0 2px 8px var(--shadow);
   z-index: 161; animation: critFly 1.8s ease-out forwards;
 }
@@ -291,7 +291,7 @@ body::before {
 }
 .nav-btn {
   flex: 1; padding: 10px 4px; border: none; background: none;
-  color: var(--chalk-dim); font-family: 'Patrick Hand', cursive; font-size: 0.7rem;
+  color: var(--chalk-dim); font-family: 'Patrick Hand', sans-serif; font-size: 0.7rem;
   cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px; transition: color 0.15s;
 }
 .nav-btn.active { color: var(--gold); }
@@ -304,19 +304,19 @@ body::before {
 }
 .name-input {
   width: 100%; max-width: 280px; padding: 14px; border: 2px solid var(--border); border-radius: 10px;
-  background: var(--bg-card); color: var(--chalk); font-family: 'Patrick Hand', cursive;
+  background: var(--bg-card); color: var(--chalk); font-family: 'Patrick Hand', sans-serif;
   font-size: 1.2rem; text-align: center;
 }
 .name-input::placeholder { color: var(--chalk-dim); }
 .setup-btn {
   padding: 14px 40px; border: none; border-radius: 12px;
   background: linear-gradient(135deg, var(--gold), #d4a030);
-  color: var(--bg-deep); font-family: 'Permanent Marker', cursive; font-size: 1.2rem; cursor: pointer;
+  color: var(--bg-deep); font-family: 'Permanent Marker', sans-serif; font-size: 1.2rem; cursor: pointer;
 }
 .settings-row { display: flex; gap: 8px; margin-top: 12px; }
 .settings-btn {
   flex: 1; padding: 10px; border: 2px solid var(--border); border-radius: 8px;
-  background: var(--bg); color: var(--chalk-dim); font-family: 'Patrick Hand', cursive; font-size: 0.9rem; cursor: pointer;
+  background: var(--bg); color: var(--chalk-dim); font-family: 'Patrick Hand', sans-serif; font-size: 0.9rem; cursor: pointer;
 }
 .settings-btn.danger { border-color: var(--red); color: var(--red); }
 .mute-toggle {
