@@ -126,14 +126,14 @@ body::before {
 .grade-overlay { display:none; position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.75); z-index:9998; justify-content:center; align-items:center; padding:20px; }
 .grade-overlay.visible { display:flex; }
 .grade-legend-box { background:var(--bg-card); border:2px solid var(--gold); border-radius:16px; padding:20px 16px; max-width:320px; width:100%; }
-.grade-legend-box h2 { font-family:'Permanent Marker',cursive; color:var(--gold); font-size:1.1rem; margin:0 0 12px; text-align:center; }
+.grade-legend-box h2 { font-family:'Permanent Marker',sans-serif; color:var(--gold); font-size:1.1rem; margin:0 0 12px; text-align:center; }
 .grade-row { display:flex; align-items:center; gap:10px; padding:7px 8px; border-radius:8px; margin:3px 0; }
 .grade-row.current { background:rgba(240,192,64,0.12); border:1px solid var(--gold); }
 .grade-row-emoji { font-size:1.3rem; width:28px; text-align:center; }
-.grade-row-letter { font-family:'Permanent Marker',cursive; font-size:1rem; width:32px; }
+.grade-row-letter { font-family:'Permanent Marker',sans-serif; font-size:1rem; width:32px; }
 .grade-row-info { flex:1; font-size:0.8rem; color:var(--chalk-dim); }
 .grade-row-range { font-family:'Inter',sans-serif; font-size:0.7rem; color:var(--chalk-dim); opacity:0.7; }
-.grade-legend-close { display:block; margin:12px auto 0; padding:8px 24px; border:2px solid var(--gold); border-radius:10px; background:transparent; color:var(--gold); font-family:'Permanent Marker',cursive; font-size:0.9rem; cursor:pointer; }
+.grade-legend-close { display:block; margin:12px auto 0; padding:8px 24px; border:2px solid var(--gold); border-radius:10px; background:transparent; color:var(--gold); font-family:'Permanent Marker',sans-serif; font-size:0.9rem; cursor:pointer; }
 .grade-legend-close:active { background:rgba(240,192,64,0.15); }
 .quest-list { display: flex; flex-direction: column; gap: 6px; }
 .quest-item {
@@ -270,7 +270,7 @@ body::before {
 }
 .toast.visible { opacity: 1; transform: translateX(-50%) translateY(0); }
 .toast.points { border-color: var(--green); color: var(--green-bright); }
-.toast.crit { border-color: var(--gold); color: var(--gold); font-family:'Permanent Marker',cursive; font-size:1.1rem; text-shadow:0 0 12px var(--gold-glow); }
+.toast.crit { border-color: var(--gold); color: var(--gold); font-family:'Permanent Marker',sans-serif; font-size:1.1rem; text-shadow:0 0 12px var(--gold-glow); }
 .points-popup {
   position: fixed; pointer-events: none;
   font-family: 'Permanent Marker', sans-serif; font-size: 1.5rem; color: var(--gold);
@@ -299,8 +299,9 @@ body::before {
 .section { display: none; }
 .section.active { display: block; }
 .setup-screen {
-  display: flex; flex-direction: column; align-items: center; justify-content: center;
-  min-height: 70vh; gap: 20px; text-align: center;
+  display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+  min-height: 100vh; gap: 16px; text-align: center;
+  padding: 40px 16px 60px; overflow-y: auto; -webkit-overflow-scrolling: touch;
 }
 .name-input {
   width: 100%; max-width: 280px; padding: 14px; border: 2px solid var(--border); border-radius: 10px;
@@ -330,38 +331,38 @@ html { scroll-behavior: smooth; }
 .dopa-meter { margin-top:12px; }
 .dopa-bar-track { height:18px; background:var(--bg-deep); border-radius:9px; border:1px solid var(--border); overflow:hidden; position:relative; }
 .dopa-bar-fill { height:100%; border-radius:9px; transition:width 1s ease, background 1s ease; min-width:4%; }
-.dopa-label { display:flex; justify-content:space-between; margin-top:6px; font-family:'Patrick Hand',cursive; font-size:0.85rem; }
+.dopa-label { display:flex; justify-content:space-between; margin-top:6px; font-family:'Patrick Hand',sans-serif; font-size:0.85rem; }
 .dopa-status { color:var(--chalk); }
 .dopa-mult { color:var(--gold); font-weight:700; }
 /* Urge surf */
 .surf-card { text-align:center; }
-.surf-btn { padding:12px 24px; border:2px solid var(--accent); border-radius:12px; background:transparent; color:var(--accent); font-family:'Permanent Marker',cursive; font-size:1rem; cursor:pointer; }
+.surf-btn { padding:12px 24px; border:2px solid var(--accent); border-radius:12px; background:transparent; color:var(--accent); font-family:'Permanent Marker',sans-serif; font-size:1rem; cursor:pointer; }
 .surf-btn:active { background:rgba(255,107,157,0.15); }
 .surf-active { display:none; }
 .surf-active.visible { display:block; }
-.breath-ring { width:120px; height:120px; border-radius:50%; border:4px solid var(--accent); margin:16px auto; display:flex; align-items:center; justify-content:center; font-family:'Patrick Hand',cursive; font-size:1.1rem; color:var(--chalk); animation:breathe 8s ease-in-out infinite; }
+.breath-ring { width:120px; height:120px; border-radius:50%; border:4px solid var(--accent); margin:16px auto; display:flex; align-items:center; justify-content:center; font-family:'Patrick Hand',sans-serif; font-size:1.1rem; color:var(--chalk); animation:breathe 8s ease-in-out infinite; }
 @keyframes breathe { 0%,100%{transform:scale(0.6);border-color:var(--accent);} 37.5%{transform:scale(1);border-color:var(--gold);} 50%{transform:scale(1);border-color:var(--gold);} 87.5%{transform:scale(0.6);border-color:var(--accent);} }
 .surf-timer { font-family:'Inter',sans-serif; font-size:1.4rem; color:var(--gold); margin:8px 0; font-variant-numeric:tabular-nums; }
 .surf-done { display:none; }
 .surf-done.visible { display:block; padding:14px; background:var(--bg); border:1px solid var(--border); border-radius:10px; margin-top:12px; }
-.surf-done h3 { font-family:'Permanent Marker',cursive; color:var(--accent); margin:0 0 8px; font-size:1rem; }
-.surf-done p { font-family:'Patrick Hand',cursive; color:var(--chalk-dim); font-size:0.9rem; margin:4px 0; }
+.surf-done h3 { font-family:'Permanent Marker',sans-serif; color:var(--accent); margin:0 0 8px; font-size:1rem; }
+.surf-done p { font-family:'Patrick Hand',sans-serif; color:var(--chalk-dim); font-size:0.9rem; margin:4px 0; }
 .surf-task { color:var(--gold) !important; font-size:0.95rem !important; }
 /* Completion bonus */
 .bonus-banner { display:none; padding:10px; border-radius:10px; text-align:center; margin-top:12px; }
 .bonus-banner.visible { display:block; animation:landBounce 0.3s ease-out; }
 .bonus-banner.gold { background:linear-gradient(135deg,rgba(240,192,64,0.15),rgba(240,192,64,0.05)); border:2px solid var(--gold); }
 .bonus-banner.pink { background:linear-gradient(135deg,rgba(255,107,157,0.15),rgba(255,107,157,0.05)); border:2px solid var(--accent); }
-.bonus-text { font-family:'Permanent Marker',cursive; font-size:0.95rem; }
+.bonus-text { font-family:'Permanent Marker',sans-serif; font-size:0.95rem; }
 /* Go deeper question display */
-.deeper-q { font-family:'Patrick Hand',cursive; font-size:1rem; color:var(--gold); font-style:italic; padding:10px; background:var(--bg); border-radius:8px; border:1px solid var(--border); margin-top:8px; text-align:center; display:none; }
+.deeper-q { font-family:'Patrick Hand',sans-serif; font-size:1rem; color:var(--gold); font-style:italic; padding:10px; background:var(--bg); border-radius:8px; border:1px solid var(--border); margin-top:8px; text-align:center; display:none; }
 .deeper-q.visible { display:block; }
 /* Milestone badges */
 .milestone-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
 .milestone-badge { padding:10px; background:var(--bg); border-radius:10px; border:2px solid var(--border); text-align:center; transition:all 0.3s; }
 .milestone-badge.earned { border-color:var(--gold); background:rgba(240,192,64,0.08); animation:resultReveal 0.4s ease-out; }
 .milestone-badge .m-icon { font-size:1.4rem; }
-.milestone-badge .m-name { font-family:'Permanent Marker',cursive; font-size:0.7rem; color:var(--chalk); margin:4px 0 2px; }
+.milestone-badge .m-name { font-family:'Permanent Marker',sans-serif; font-size:0.7rem; color:var(--chalk); margin:4px 0 2px; }
 .milestone-badge .m-science { font-size:0.65rem; color:var(--chalk-dim); line-height:1.3; }
 .milestone-badge .m-pts { font-family:'Inter',sans-serif; font-size:0.65rem; font-weight:700; color:var(--gold); margin-top:4px; }
 .milestone-badge.locked { opacity:0.35; }
@@ -370,17 +371,17 @@ html { scroll-behavior: smooth; }
 .trigger-overlay { display:none; position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.75); z-index:9998; justify-content:center; align-items:center; padding:20px; }
 .trigger-overlay.visible { display:flex; }
 .trigger-box { background:var(--bg-card); border:2px solid var(--accent); border-radius:16px; padding:24px 20px; max-width:360px; width:100%; max-height:70vh; overflow-y:auto; }
-.trigger-box h2 { font-family:'Permanent Marker',cursive; color:var(--accent); font-size:1.1rem; margin:0 0 4px; text-align:center; }
+.trigger-box h2 { font-family:'Permanent Marker',sans-serif; color:var(--accent); font-size:1.1rem; margin:0 0 4px; text-align:center; }
 .trigger-box p { font-size:0.85rem; color:var(--chalk-dim); text-align:center; margin-bottom:14px; }
 .trigger-options { display:flex; flex-direction:column; gap:6px; }
-.trigger-opt { padding:12px; border:2px solid var(--border); border-radius:10px; background:var(--bg); color:var(--chalk); font-family:'Patrick Hand',cursive; font-size:0.95rem; cursor:pointer; text-align:left; transition:all 0.15s; }
+.trigger-opt { padding:12px; border:2px solid var(--border); border-radius:10px; background:var(--bg); color:var(--chalk); font-family:'Patrick Hand',sans-serif; font-size:0.95rem; cursor:pointer; text-align:left; transition:all 0.15s; }
 .trigger-opt:active { transform:scale(0.97); border-color:var(--accent); }
 /* Gratitude form */
 .gratitude-overlay { display:none; position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.75); z-index:9998; justify-content:center; align-items:center; padding:20px; }
 .gratitude-overlay.visible { display:flex; }
 .gratitude-box { background:var(--bg-card); border:2px solid var(--green); border-radius:16px; padding:24px 20px; max-width:360px; width:100%; }
-.gratitude-box h2 { font-family:'Permanent Marker',cursive; color:var(--green); font-size:1.1rem; margin:0 0 12px; text-align:center; }
-.gratitude-box input, .gratitude-box textarea { width:100%; padding:10px; border:2px solid var(--border); border-radius:8px; background:var(--bg); color:var(--chalk); font-family:'Patrick Hand',cursive; font-size:0.95rem; margin-bottom:8px; }
+.gratitude-box h2 { font-family:'Permanent Marker',sans-serif; color:var(--green); font-size:1.1rem; margin:0 0 12px; text-align:center; }
+.gratitude-box input, .gratitude-box textarea { width:100%; padding:10px; border:2px solid var(--border); border-radius:8px; background:var(--bg); color:var(--chalk); font-family:'Patrick Hand',sans-serif; font-size:0.95rem; margin-bottom:8px; }
 .gratitude-box textarea { min-height:60px; resize:vertical; }
 .gratitude-box input::placeholder, .gratitude-box textarea::placeholder { color:var(--chalk-dim); }
 /* If-then plans */
@@ -399,20 +400,20 @@ html { scroll-behavior: smooth; }
 .changelog-overlay { display:none; position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.7); z-index:9999; justify-content:center; align-items:center; padding:20px; }
 .changelog-overlay.visible { display:flex; }
 .changelog-box { background:var(--card); border:2px solid var(--accent); border-radius:16px; padding:24px 20px; max-width:360px; width:100%; max-height:70vh; overflow-y:auto; }
-.changelog-box h2 { font-family:'Permanent Marker',cursive; color:var(--accent); font-size:1.2rem; margin:0 0 4px; }
+.changelog-box h2 { font-family:'Permanent Marker',sans-serif; color:var(--accent); font-size:1.2rem; margin:0 0 4px; }
 .changelog-box .cl-version { font-family:'Inter',sans-serif; font-size:0.75rem; color:var(--gold); margin-bottom:14px; }
 .changelog-box ul { margin:0 0 16px; padding-left:18px; }
-.changelog-box li { font-family:'Patrick Hand',cursive; color:var(--chalk); font-size:0.95rem; line-height:1.5; margin-bottom:4px; }
-.changelog-box .cl-dismiss { display:block; width:100%; padding:10px; border:2px solid var(--accent); border-radius:10px; background:transparent; color:var(--accent); font-family:'Permanent Marker',cursive; font-size:1rem; cursor:pointer; }
+.changelog-box li { font-family:'Patrick Hand',sans-serif; color:var(--chalk); font-size:0.95rem; line-height:1.5; margin-bottom:4px; }
+.changelog-box .cl-dismiss { display:block; width:100%; padding:10px; border:2px solid var(--accent); border-radius:10px; background:transparent; color:var(--accent); font-family:'Permanent Marker',sans-serif; font-size:1rem; cursor:pointer; }
 .changelog-box .cl-dismiss:active { background:rgba(255,107,157,0.15); }
 /* Morning check-in */
 .morning-checkin { text-align:center; margin-bottom:12px; padding:12px; background:rgba(80,200,120,0.08); border:2px solid var(--green); border-radius:12px; }
 .morning-checkin.done { border-color:var(--chalk-dim); background:rgba(168,158,142,0.05); }
-.morning-checkin-btn { padding:10px 24px; border:2px solid var(--green); border-radius:10px; background:transparent; color:var(--green); font-family:'Permanent Marker',cursive; font-size:1rem; cursor:pointer; }
+.morning-checkin-btn { padding:10px 24px; border:2px solid var(--green); border-radius:10px; background:transparent; color:var(--green); font-family:'Permanent Marker',sans-serif; font-size:1rem; cursor:pointer; }
 .morning-checkin-btn:disabled { opacity:0.4; cursor:default; }
 /* Urge delay timer */
 .delay-card { text-align:center; }
-.delay-btn { padding:12px 24px; border:2px solid var(--gold); border-radius:12px; background:transparent; color:var(--gold); font-family:'Permanent Marker',cursive; font-size:1rem; cursor:pointer; }
+.delay-btn { padding:12px 24px; border:2px solid var(--gold); border-radius:12px; background:transparent; color:var(--gold); font-family:'Permanent Marker',sans-serif; font-size:1rem; cursor:pointer; }
 .delay-btn:active { background:rgba(240,192,64,0.15); }
 .delay-active { display:none; }
 .delay-active.visible { display:block; }
@@ -426,12 +427,12 @@ html { scroll-behavior: smooth; }
 .text-overlay { display:none; position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.75); z-index:9998; justify-content:center; align-items:center; padding:20px; }
 .text-overlay.visible { display:flex; }
 .text-overlay-box { background:var(--bg-card); border:2px solid var(--green); border-radius:16px; padding:24px 20px; max-width:360px; width:100%; }
-.text-overlay-box h2 { font-family:'Permanent Marker',cursive; color:var(--green); font-size:1.1rem; margin:0 0 6px; text-align:center; }
+.text-overlay-box h2 { font-family:'Permanent Marker',sans-serif; color:var(--green); font-size:1.1rem; margin:0 0 6px; text-align:center; }
 .text-overlay-box p { font-size:0.85rem; color:var(--chalk-dim); text-align:center; margin-bottom:12px; }
-.text-overlay-box input { width:100%; padding:10px; border:2px solid var(--border); border-radius:8px; background:var(--bg); color:var(--chalk); font-family:'Patrick Hand',cursive; font-size:0.95rem; margin-bottom:8px; }
+.text-overlay-box input { width:100%; padding:10px; border:2px solid var(--border); border-radius:8px; background:var(--bg); color:var(--chalk); font-family:'Patrick Hand',sans-serif; font-size:0.95rem; margin-bottom:8px; }
 .text-overlay-box input::placeholder { color:var(--chalk-dim); }
 /* Accountability check-in */
-.checkin-generate { padding:8px 16px; border:2px solid var(--accent); border-radius:8px; background:transparent; color:var(--accent); font-family:'Patrick Hand',cursive; font-size:0.9rem; cursor:pointer; }
+.checkin-generate { padding:8px 16px; border:2px solid var(--accent); border-radius:8px; background:transparent; color:var(--accent); font-family:'Patrick Hand',sans-serif; font-size:0.9rem; cursor:pointer; }
 .checkin-generate:active { background:rgba(255,107,157,0.15); }
 /* Appreciation streak dots */
 .streak-dots { display:flex; gap:4px; align-items:center; }
@@ -449,26 +450,26 @@ html { scroll-behavior: smooth; }
 .debuff-item { display:flex; align-items:flex-start; gap:10px; padding:8px 0; }
 .debuff-icon { font-size:1.1rem; min-width:28px; text-align:center; }
 .debuff-info { flex:1; }
-.debuff-name { font-family:'Permanent Marker',cursive; font-size:0.75rem; color:var(--red); }
+.debuff-name { font-family:'Permanent Marker',sans-serif; font-size:0.75rem; color:var(--red); }
 .debuff-desc { font-size:0.7rem; color:var(--chalk-dim); line-height:1.3; margin-top:2px; }
 .debuff-bar-track { height:6px; background:var(--bg-deep); border-radius:3px; margin-top:4px; overflow:hidden; }
 .debuff-bar-fill { height:100%; border-radius:3px; transition:width 0.5s ease; }
 .debuff-time { font-size:0.65rem; color:var(--chalk-dim); margin-top:2px; }
-.debuffs-section-title { font-family:'Permanent Marker',cursive; font-size:0.8rem; color:var(--red); margin:8px 0 6px; padding-bottom:4px; border-bottom:1px solid rgba(224,80,80,0.2); }
+.debuffs-section-title { font-family:'Permanent Marker',sans-serif; font-size:0.8rem; color:var(--red); margin:8px 0 6px; padding-bottom:4px; border-bottom:1px solid rgba(224,80,80,0.2); }
 .healthy-reward-item { display:flex; align-items:center; gap:10px; padding:8px 0; }
 .healthy-reward-item .buff-icon { color:var(--green-bright); }
 .healthy-reward-item .buff-name { color:var(--green-bright); }
 /* Vice select step in slip modal */
 .vice-select-grid { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin:10px 0; }
-.vice-select-btn { padding:10px 14px; border:2px solid var(--border); border-radius:10px; background:var(--bg); color:var(--chalk-dim); font-family:'Patrick Hand',cursive; font-size:0.85rem; cursor:pointer; transition:all 0.2s; }
+.vice-select-btn { padding:10px 14px; border:2px solid var(--border); border-radius:10px; background:var(--bg); color:var(--chalk-dim); font-family:'Patrick Hand',sans-serif; font-size:0.85rem; cursor:pointer; transition:all 0.2s; }
 .vice-select-btn.selected { border-color:var(--red); color:var(--red); background:rgba(224,80,80,0.08); }
 .vice-select-btn:active { transform:scale(0.96); }
-.buffs-section-title { font-family:'Permanent Marker',cursive; font-size:0.85rem; color:var(--gold); margin:8px 0 6px; }
+.buffs-section-title { font-family:'Permanent Marker',sans-serif; font-size:0.85rem; color:var(--gold); margin:8px 0 6px; }
 .buff-item { display:flex; align-items:flex-start; gap:8px; padding:8px 10px; margin:4px 0; background:rgba(80,200,120,0.06); border-left:3px solid var(--green); border-radius:0 8px 8px 0; }
 .buff-item.achievement { border-left-color:var(--gold); background:rgba(240,192,64,0.06); }
 .buff-icon { font-size:1.1rem; flex-shrink:0; margin-top:1px; }
 .buff-info { flex:1; }
-.buff-name { font-family:'Permanent Marker',cursive; font-size:0.8rem; color:var(--chalk); }
+.buff-name { font-family:'Permanent Marker',sans-serif; font-size:0.8rem; color:var(--chalk); }
 .buff-desc { font-size:0.75rem; color:var(--chalk-dim); margin-top:1px; }
 .no-buffs { text-align:center; color:var(--chalk-dim); font-size:0.85rem; padding:16px 0; }
 .engagement-info { text-align:center; font-size:0.75rem; color:var(--chalk-dim); margin-top:8px; padding-top:8px; border-top:1px solid var(--border); }
@@ -476,15 +477,15 @@ html { scroll-behavior: smooth; }
 .update-banner { position:fixed; top:0; left:0; right:0; z-index:9999; background:linear-gradient(135deg, #1e3629 0%, #2a5a3a 100%); border-bottom:3px solid var(--gold); padding:16px 20px; box-shadow:0 4px 20px rgba(0,0,0,0.5); animation:bannerSlide 0.4s ease-out; }
 @keyframes bannerSlide { from{transform:translateY(-100%);} to{transform:translateY(0);} }
 .update-banner-inner { max-width:400px; margin:0 auto; text-align:center; }
-.update-banner h3 { font-family:'Permanent Marker',cursive; color:var(--gold); font-size:1.1rem; margin-bottom:6px; }
+.update-banner h3 { font-family:'Permanent Marker',sans-serif; color:var(--gold); font-size:1.1rem; margin-bottom:6px; }
 .update-banner p { font-size:0.85rem; color:var(--chalk); line-height:1.5; margin-bottom:4px; }
 .update-banner .steps { font-size:0.8rem; color:var(--chalk-dim); margin:8px 0; text-align:left; display:inline-block; }
 .update-banner .steps span { display:block; margin:3px 0; }
-.update-banner .dismiss-btn { padding:8px 20px; border:2px solid var(--gold); border-radius:10px; background:transparent; color:var(--gold); font-family:'Permanent Marker',cursive; font-size:0.9rem; cursor:pointer; margin-top:8px; }
+.update-banner .dismiss-btn { padding:8px 20px; border:2px solid var(--gold); border-radius:10px; background:transparent; color:var(--gold); font-family:'Permanent Marker',sans-serif; font-size:0.9rem; cursor:pointer; margin-top:8px; }
 .update-banner .dismiss-btn:active { background:rgba(240,192,64,0.15); }
 .update-banner .copy-link-row { display:flex; gap:6px; margin:10px auto; max-width:300px; }
 .update-banner .copy-link-input { flex:1; padding:8px 10px; border:2px solid var(--border); border-radius:8px; background:var(--bg); color:var(--gold); font-family:'Inter',sans-serif; font-size:0.8rem; text-align:center; -webkit-user-select:all; user-select:all; }
-.update-banner .copy-btn { padding:8px 14px; border:2px solid var(--green); border-radius:8px; background:transparent; color:var(--green); font-family:'Permanent Marker',cursive; font-size:0.8rem; cursor:pointer; white-space:nowrap; }
+.update-banner .copy-btn { padding:8px 14px; border:2px solid var(--green); border-radius:8px; background:transparent; color:var(--green); font-family:'Permanent Marker',sans-serif; font-size:0.8rem; cursor:pointer; white-space:nowrap; }
 .update-banner .copy-btn:active { background:rgba(80,200,120,0.15); }
 .update-banner .pwa-badge { display:inline-block; padding:3px 10px; border-radius:20px; background:rgba(224,80,80,0.2); border:1px solid var(--red); color:var(--red); font-family:'Inter',sans-serif; font-size:0.7rem; font-weight:700; margin-bottom:8px; letter-spacing:0.5px; }
 </style>
@@ -499,7 +500,7 @@ html { scroll-behavior: smooth; }
 <div class="toast" id="toast"></div>
 <div class="app" id="app">
   <div id="setup-screen" class="setup-screen">
-    <h1 style="font-family:'Permanent Marker',cursive;font-size:2rem;color:var(--gold);">DopaMeter</h1>
+    <h1 style="font-family:'Permanent Marker',sans-serif;font-size:2rem;color:var(--gold);">DopaMeter</h1>
     <p style="color:var(--chalk-dim);">Enter your name to get started</p>
     <input type="text" class="name-input" id="setup-name" placeholder="Your name..." maxlength="20" autocomplete="off">
     <p style="color:var(--chalk-dim);margin-top:14px;font-size:0.85rem;">What are you working on?</p>
@@ -521,7 +522,7 @@ html { scroll-behavior: smooth; }
       <button class="setup-btn" id="setup-restore-btn" style="font-size:0.8rem;padding:8px 16px;">Restore</button>
     </div>
     <div id="install-hint" style="max-width:300px;margin-top:12px;padding:14px 16px;background:var(--bg-card);border:2px solid var(--border);border-radius:12px;text-align:left;">
-      <p style="font-family:'Permanent Marker',cursive;font-size:0.85rem;color:var(--gold);margin-bottom:8px;text-align:center;">Install as an App</p>
+      <p style="font-family:'Permanent Marker',sans-serif;font-size:0.85rem;color:var(--gold);margin-bottom:8px;text-align:center;">Install as an App</p>
       <p style="font-size:0.8rem;color:var(--chalk-dim);margin-bottom:6px;"><strong style="color:var(--chalk);">iPhone (Safari):</strong> Tap the Share button (square with arrow) then "Add to Home Screen"</p>
       <p style="font-size:0.8rem;color:var(--chalk-dim);"><strong style="color:var(--chalk);">Android (Chrome):</strong> Tap the three-dot menu then "Add to Home Screen" or look for the install banner</p>
     </div>
@@ -675,7 +676,7 @@ html { scroll-behavior: smooth; }
         </div>
         <div style="text-align:center;margin-bottom:8px;">
           <span style="font-size:0.8rem;color:var(--chalk-dim);">Week Grade:</span>
-          <span style="font-family:'Permanent Marker',cursive;font-size:1.3rem;margin-left:6px;" id="week-grade">F</span>
+          <span style="font-family:'Permanent Marker',sans-serif;font-size:1.3rem;margin-left:6px;" id="week-grade">F</span>
         </div>
         <button class="share-btn" id="share-btn">Share Report Card</button>
       </div>
@@ -809,7 +810,7 @@ html { scroll-behavior: smooth; }
           Your brain keeps score — DopaMeter lets you see it. Watch your dopamine sensitivity recover in real time, earn points for healthy choices, and learn what your habits actually cost your nervous system. Not here to judge. Just here to show you what's happening so you can decide for yourself.
         </p>
 
-        <p style="font-family:'Permanent Marker',cursive;font-size:0.95rem;color:var(--gold);margin-bottom:8px;">How the Meter Works</p>
+        <p style="font-family:'Permanent Marker',sans-serif;font-size:0.95rem;color:var(--gold);margin-bottom:8px;">How the Meter Works</p>
         <p style="font-size:0.85rem;color:var(--chalk);line-height:1.5;margin-bottom:10px;">
           The DopaMeter tracks your dopamine receptor sensitivity in real time. As you stay clean, your receptors upregulate (grow more sensitive) and the meter fills. Each vice hits the meter differently based on its pharmacokinetic profile:
         </p>
@@ -830,14 +831,14 @@ html { scroll-behavior: smooth; }
           <strong style="color:var(--gold);">Not all dopamine is equal.</strong> Supernormal stimuli (porn, gambling, doom scrolling) hijack the reward system with spikes 2-3x above baseline. Natural rewards (partner intimacy, exercise, social bonding) use the system as designed — no crash, no receptor damage. The meter distinguishes between them.
         </p>
 
-        <p style="font-family:'Permanent Marker',cursive;font-size:0.95rem;color:var(--gold);margin-bottom:8px;">Why It Works</p>
+        <p style="font-family:'Permanent Marker',sans-serif;font-size:0.95rem;color:var(--gold);margin-bottom:8px;">Why It Works</p>
         <ul style="list-style:none;padding:0;margin-bottom:16px;">
           <li style="font-size:0.85rem;color:var(--chalk);padding:4px 0;padding-left:16px;position:relative;line-height:1.5;"><span style="position:absolute;left:0;color:var(--gold);">&#8226;</span><strong style="color:var(--green-bright);">Awareness, not willpower</strong> — seeing what a habit costs your nervous system changes how you choose</li>
           <li style="font-size:0.85rem;color:var(--chalk);padding:4px 0;padding-left:16px;position:relative;line-height:1.5;"><span style="position:absolute;left:0;color:var(--gold);">&#8226;</span><strong style="color:var(--green-bright);">Gamification</strong> turns healthy choices into momentum — points and streaks reward you for giving your brain space to recover</li>
           <li style="font-size:0.85rem;color:var(--chalk);padding:4px 0;padding-left:16px;position:relative;line-height:1.5;"><span style="position:absolute;left:0;color:var(--gold);">&#8226;</span><strong style="color:var(--green-bright);">Real science</strong> — every tip is grounded in neuroscience and clinical research, not shame or scare tactics</li>
         </ul>
 
-        <p style="font-family:'Permanent Marker',cursive;font-size:0.95rem;color:var(--gold);margin-bottom:8px;">The Science Behind the Tips</p>
+        <p style="font-family:'Permanent Marker',sans-serif;font-size:0.95rem;color:var(--gold);margin-bottom:8px;">The Science Behind the Tips</p>
         <p style="font-size:0.85rem;color:var(--chalk);line-height:1.5;margin-bottom:10px;">
           Every tip in this app is grounded in clinical research, not Reddit wisdom. Topics include:
         </p>
@@ -852,7 +853,7 @@ html { scroll-behavior: smooth; }
           <li style="font-size:0.85rem;color:var(--chalk);padding:3px 0;padding-left:16px;position:relative;line-height:1.5;"><span style="position:absolute;left:0;color:var(--gold);">&#8226;</span><strong>Practical Substitutes</strong> — cold exposure, breathing exercises, protein, magnesium, exercise</li>
         </ul>
 
-        <p style="font-family:'Permanent Marker',cursive;font-size:0.95rem;color:var(--gold);margin-bottom:8px;">Key References</p>
+        <p style="font-family:'Permanent Marker',sans-serif;font-size:0.95rem;color:var(--gold);margin-bottom:8px;">Key References</p>
         <ul style="list-style:none;padding:0;margin-bottom:16px;">
           <li style="font-size:0.8rem;color:var(--chalk-dim);padding:3px 0;padding-left:16px;position:relative;line-height:1.5;"><span style="position:absolute;left:0;color:var(--gold);">&#8226;</span>Dr. Gabor Mat&#233; — <em>In the Realm of Hungry Ghosts</em> (addiction as disconnection)</li>
           <li style="font-size:0.8rem;color:var(--chalk-dim);padding:3px 0;padding-left:16px;position:relative;line-height:1.5;"><span style="position:absolute;left:0;color:var(--gold);">&#8226;</span>Dr. Anna Lembke — <em>Dopamine Nation</em> (pleasure-pain balance, dopamine fasting)</li>
@@ -863,7 +864,7 @@ html { scroll-behavior: smooth; }
           <li style="font-size:0.8rem;color:var(--chalk-dim);padding:3px 0;padding-left:16px;position:relative;line-height:1.5;"><span style="position:absolute;left:0;color:var(--gold);">&#8226;</span>Peter Gollwitzer — Implementation Intentions (If-Then planning research)</li>
         </ul>
 
-        <p style="font-family:'Permanent Marker',cursive;font-size:0.95rem;color:var(--gold);margin-bottom:8px;">How to Use</p>
+        <p style="font-family:'Permanent Marker',sans-serif;font-size:0.95rem;color:var(--gold);margin-bottom:8px;">How to Use</p>
         <ul style="list-style:none;padding:0;margin-bottom:16px;">
           <li style="font-size:0.85rem;color:var(--chalk);padding:3px 0;padding-left:16px;position:relative;line-height:1.5;"><span style="position:absolute;left:0;color:var(--green);">1.</span> Each partner installs the app on their own phone</li>
           <li style="font-size:0.85rem;color:var(--chalk);padding:3px 0;padding-left:16px;position:relative;line-height:1.5;"><span style="position:absolute;left:0;color:var(--green);">2.</span> Complete daily quests to earn merit points</li>
@@ -1134,7 +1135,10 @@ var CHANGELOG = [
   ]},
 ];
 // Show changelog if user hasn't seen this version; otherwise tip-of-day
+// Skip on fresh install (no user data = setup screen showing)
 (function(){
+  var hasData=!!localStorage.getItem('smokefree_v3');
+  if(!hasData)return; // fresh install, don't block setup screen
   var seen=localStorage.getItem('cs_last_seen_version');
   if(seen===APP_VERSION)return; // tip-of-day handled later via checkTipOfDay()
   var entry=CHANGELOG[0];
@@ -1150,6 +1154,7 @@ var CHANGELOG = [
 })();
 // Tip of the Day — shown once per day when there's no new changelog
 function checkTipOfDay(){
+  if(!localStorage.getItem('smokefree_v3'))return; // no data = setup screen
   var seen=localStorage.getItem('cs_last_seen_version');
   if(seen!==APP_VERSION)return; // changelog takes priority
   var tipDate=localStorage.getItem('cs_last_tip_date');
@@ -2624,7 +2629,7 @@ function doRoll(){
 }
 function showResult(dur,act,loc,int2,dir,tier){isRolling=false;updateRollBtn();renderTiers();const text=`${dur} of ${int2} ${act} ${loc} — ${dir}`;document.getElementById('result-text').textContent=text;document.getElementById('result-card').classList.add('visible');sfxJackpot();bigConfetti();const now2=new Date();const dateStr=now2.toLocaleDateString('en-US',{month:'short',day:'numeric'})+' '+now2.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});state.rollHistory.unshift({text,date:dateStr,tier:tier.name});if(state.rollHistory.length>30)state.rollHistory.length=30;saveState();renderHistory();}
 function pick(a){return a[Math.floor(Math.random()*a.length)];}
-function renderHistory(){const list=document.getElementById('history-list'),card=document.getElementById('history-card');if(!state.rollHistory.length){card.style.display='none';return;}card.style.display='';list.innerHTML='';state.rollHistory.forEach((item,i)=>{const el=document.createElement('div');el.className='history-item';el.style.opacity=item.redeemed?'0.5':'1';el.style.position='relative';el.innerHTML=`<div class="history-text">${item.redeemed?'<span style="color:var(--green);font-size:0.75rem;">&#10003; REDEEMED</span><br>':''}${item.text}<br><small style="color:var(--chalk-dim)">${item.tier}</small></div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex-shrink:0;"><div class="history-date">${item.date}</div>${item.redeemed?'':`<button class="redeem-btn" data-idx="${i}" style="padding:4px 10px;border:1px solid var(--green);border-radius:6px;background:rgba(80,200,120,0.1);color:var(--green);font-family:'Patrick Hand',cursive;font-size:0.75rem;cursor:pointer;">Redeem</button>`}</div>`;list.appendChild(el);});list.querySelectorAll('.redeem-btn').forEach(btn=>{btn.addEventListener('click',(e)=>{e.stopPropagation();const idx=parseInt(btn.dataset.idx,10);state.rollHistory[idx].redeemed=true;state.rollHistory[idx].redeemedDate=new Date().toISOString();saveState();renderHistory();sfxQuestComplete();miniConfetti();showToast('Reward redeemed! Enjoy it.','points');});});}
+function renderHistory(){const list=document.getElementById('history-list'),card=document.getElementById('history-card');if(!state.rollHistory.length){card.style.display='none';return;}card.style.display='';list.innerHTML='';state.rollHistory.forEach((item,i)=>{const el=document.createElement('div');el.className='history-item';el.style.opacity=item.redeemed?'0.5':'1';el.style.position='relative';el.innerHTML=`<div class="history-text">${item.redeemed?'<span style="color:var(--green);font-size:0.75rem;">&#10003; REDEEMED</span><br>':''}${item.text}<br><small style="color:var(--chalk-dim)">${item.tier}</small></div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex-shrink:0;"><div class="history-date">${item.date}</div>${item.redeemed?'':`<button class="redeem-btn" data-idx="${i}" style="padding:4px 10px;border:1px solid var(--green);border-radius:6px;background:rgba(80,200,120,0.1);color:var(--green);font-family:'Patrick Hand',sans-serif;font-size:0.75rem;cursor:pointer;">Redeem</button>`}</div>`;list.appendChild(el);});list.querySelectorAll('.redeem-btn').forEach(btn=>{btn.addEventListener('click',(e)=>{e.stopPropagation();const idx=parseInt(btn.dataset.idx,10);state.rollHistory[idx].redeemed=true;state.rollHistory[idx].redeemedDate=new Date().toISOString();saveState();renderHistory();sfxQuestComplete();miniConfetti();showToast('Reward redeemed! Enjoy it.','points');});});}
 function renderCustom(){renderMenuList('offerings-list',state.offerings,'offerings');renderMenuList('cravings-list',state.cravings,'cravings');}
 function renderMenuList(elId,arr,key){const list=document.getElementById(elId);list.innerHTML='';arr.forEach((r,i)=>{const el=document.createElement('div');el.className='custom-reward-item';el.innerHTML=`<span>${r}</span><button class="remove-btn">&times;</button>`;el.querySelector('.remove-btn').addEventListener('click',()=>{state[key].splice(i,1);saveState();renderCustom();sfxTap();});list.appendChild(el);});}
 document.getElementById('add-offering').addEventListener('click',()=>addToMenu('offering-input','offerings','offering'));
