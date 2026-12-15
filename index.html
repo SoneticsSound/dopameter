@@ -464,22 +464,17 @@ html { scroll-behavior: smooth; }
 .update-banner .steps span { display:block; margin:3px 0; }
 .update-banner .dismiss-btn { padding:8px 20px; border:2px solid var(--gold); border-radius:10px; background:transparent; color:var(--gold); font-family:'Permanent Marker',cursive; font-size:0.9rem; cursor:pointer; margin-top:8px; }
 .update-banner .dismiss-btn:active { background:rgba(240,192,64,0.15); }
+.update-banner .copy-link-row { display:flex; gap:6px; margin:10px auto; max-width:300px; }
+.update-banner .copy-link-input { flex:1; padding:8px 10px; border:2px solid var(--border); border-radius:8px; background:var(--bg); color:var(--gold); font-family:'Inter',sans-serif; font-size:0.8rem; text-align:center; -webkit-user-select:all; user-select:all; }
+.update-banner .copy-btn { padding:8px 14px; border:2px solid var(--green); border-radius:8px; background:transparent; color:var(--green); font-family:'Permanent Marker',cursive; font-size:0.8rem; cursor:pointer; white-space:nowrap; }
+.update-banner .copy-btn:active { background:rgba(80,200,120,0.15); }
+.update-banner .pwa-badge { display:inline-block; padding:3px 10px; border-radius:20px; background:rgba(224,80,80,0.2); border:1px solid var(--red); color:var(--red); font-family:'Inter',sans-serif; font-size:0.7rem; font-weight:700; margin-bottom:8px; letter-spacing:0.5px; }
 </style>
 </head>
 <body>
-<!-- Update notification banner — remove this block after a few weeks -->
+<!-- Update notification banner — detects old PWA bookmarks -->
 <div class="update-banner" id="update-banner" style="display:none;">
-  <div class="update-banner-inner">
-    <h3>&#9889; DopaMeter v4.0</h3>
-    <p>We rebranded! Clean Streak is now <strong>DopaMeter</strong> — same app, new name &amp; icon.</p>
-    <p>To get the new icon on your home screen:</p>
-    <div class="steps">
-      <span><strong>iPhone:</strong> Delete shortcut &#8594; Safari &#8594; Share &#8594; Add to Home Screen</span>
-      <span><strong>Android:</strong> Delete shortcut &#8594; Chrome &#8594; Menu &#8594; Add to Home Screen</span>
-    </div>
-    <p style="font-size:0.75rem;color:var(--chalk-dim);">Your data is safe — nothing is lost.</p>
-    <button class="dismiss-btn" onclick="dismissUpdateBanner()">Got it!</button>
-  </div>
+  <div class="update-banner-inner" id="update-banner-inner"></div>
 </div>
 <canvas id="confetti"></canvas>
 <button class="mute-toggle" id="mute-toggle" title="Toggle sound">&#128266;</button>
@@ -897,17 +892,87 @@ html { scroll-behavior: smooth; }
   </div>
 </div>
 <script>
-// Update notification banner — shows once after rebrand, dismissable via localStorage
+// Update notification banner — detects old PWA bookmarks, shows copyable link
+function isStandaloneMode(){
+  // iOS Safari standalone (home screen PWA)
+  if(window.navigator.standalone===true) return true;
+  // Android / desktop PWA via display-mode media query
+  if(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches) return true;
+  if(window.matchMedia&&window.matchMedia('(display-mode: fullscreen)').matches) return true;
+  return false;
+}
 function dismissUpdateBanner(){
   localStorage.setItem('dopameter_banner_dismissed','1');
   var b=document.getElementById('update-banner');
   if(b){b.style.display='none';}
 }
+function dismissBookmarkBanner(){
+  localStorage.setItem('dopameter_bookmark_updated','1');
+  var b=document.getElementById('update-banner');
+  if(b){b.style.display='none';}
+}
+function copyAppLink(){
+  var url='https://soneticssound.github.io/clean-streak/';
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(url).then(function(){
+      var btn=document.getElementById('copy-link-btn');
+      if(btn){btn.textContent='Copied!';btn.style.borderColor='var(--gold)';btn.style.color='var(--gold)';setTimeout(function(){btn.textContent='Copy';btn.style.borderColor='var(--green)';btn.style.color='var(--green)';},2000);}
+    });
+  }else{
+    // Fallback: select the input text
+    var inp=document.getElementById('copy-link-input');
+    if(inp){inp.select();document.execCommand('copy');var btn=document.getElementById('copy-link-btn');if(btn){btn.textContent='Copied!';setTimeout(function(){btn.textContent='Copy';},2000);}}
+  }
+}
 (function(){
-  // Show banner if user hasn't dismissed it yet
-  if(!localStorage.getItem('dopameter_banner_dismissed')){
-    var b=document.getElementById('update-banner');
-    if(b){b.style.display='block';}
+  var inner=document.getElementById('update-banner-inner');
+  var banner=document.getElementById('update-banner');
+  if(!inner||!banner) return;
+
+  var isPWA=isStandaloneMode();
+  var bookmarkUpdated=localStorage.getItem('dopameter_bookmark_updated');
+  var bannerDismissed=localStorage.getItem('dopameter_banner_dismissed');
+
+  // Priority 1: Old PWA bookmark detected — show until they confirm update
+  if(isPWA&&!bookmarkUpdated){
+    inner.innerHTML=
+      '<div class="pwa-badge">OLD BOOKMARK DETECTED</div>'+
+      '<h3>&#9889; Time to Update!</h3>'+
+      '<p>You\'re running from an old <strong>Clean Streak</strong> shortcut. We\'re <strong>DopaMeter</strong> now — new icon, same app, same data.</p>'+
+      '<p style="font-size:0.85rem;color:var(--gold);margin:6px 0;">Copy this link, then re-add:</p>'+
+      '<div class="copy-link-row">'+
+        '<input class="copy-link-input" id="copy-link-input" value="https://soneticssound.github.io/clean-streak/" readonly onclick="this.select()">'+
+        '<button class="copy-btn" id="copy-link-btn" onclick="copyAppLink()">Copy</button>'+
+      '</div>'+
+      '<div class="steps">'+
+        '<span><strong>1.</strong> Copy the link above</span>'+
+        '<span><strong>2.</strong> Delete this old shortcut from your home screen</span>'+
+        '<span><strong>3.</strong> Open the link in Safari (iPhone) or Chrome (Android)</span>'+
+        '<span><strong>4.</strong> Share &#8594; Add to Home Screen</span>'+
+      '</div>'+
+      '<p style="font-size:0.75rem;color:var(--chalk-dim);">Your data is safe — nothing is lost.</p>'+
+      '<button class="dismiss-btn" onclick="dismissBookmarkBanner()">I\'ve Updated!</button>';
+    banner.style.display='block';
+    return;
+  }
+
+  // Priority 2: General rebrand notice for browser users (shows once)
+  if(!bannerDismissed){
+    inner.innerHTML=
+      '<h3>&#9889; DopaMeter v4.0</h3>'+
+      '<p>We rebranded! Clean Streak is now <strong>DopaMeter</strong> — same app, new name &amp; icon.</p>'+
+      '<p>If you have this on your home screen, re-add it for the new icon:</p>'+
+      '<div class="copy-link-row">'+
+        '<input class="copy-link-input" id="copy-link-input" value="https://soneticssound.github.io/clean-streak/" readonly onclick="this.select()">'+
+        '<button class="copy-btn" id="copy-link-btn" onclick="copyAppLink()">Copy</button>'+
+      '</div>'+
+      '<div class="steps">'+
+        '<span><strong>iPhone:</strong> Delete shortcut &#8594; Safari &#8594; Share &#8594; Add to Home Screen</span>'+
+        '<span><strong>Android:</strong> Delete shortcut &#8594; Chrome &#8594; Menu &#8594; Add to Home Screen</span>'+
+      '</div>'+
+      '<p style="font-size:0.75rem;color:var(--chalk-dim);">Your data is safe — nothing is lost.</p>'+
+      '<button class="dismiss-btn" onclick="dismissUpdateBanner()">Got it!</button>';
+    banner.style.display='block';
   }
 })();
 
