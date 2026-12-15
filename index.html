@@ -426,6 +426,21 @@ html { scroll-behavior: smooth; }
 /* Craving avg display */
 .craving-avg { font-family:'Inter',sans-serif; font-size:1.8rem; font-weight:700; color:var(--accent); }
 /* Update notification banner */
+/* Active Buffs panel */
+.buffs-toggle { cursor:pointer; user-select:none; }
+.buffs-toggle .expand-arrow { font-size:0.7rem; color:var(--chalk-dim); margin-left:6px; transition:transform 0.2s; }
+.buffs-panel { display:none; margin-top:12px; padding-top:12px; border-top:1px solid var(--border); }
+.buffs-panel.visible { display:block; }
+.buffs-section-title { font-family:'Permanent Marker',cursive; font-size:0.85rem; color:var(--gold); margin:8px 0 6px; }
+.buff-item { display:flex; align-items:flex-start; gap:8px; padding:8px 10px; margin:4px 0; background:rgba(80,200,120,0.06); border-left:3px solid var(--green); border-radius:0 8px 8px 0; }
+.buff-item.achievement { border-left-color:var(--gold); background:rgba(240,192,64,0.06); }
+.buff-icon { font-size:1.1rem; flex-shrink:0; margin-top:1px; }
+.buff-info { flex:1; }
+.buff-name { font-family:'Permanent Marker',cursive; font-size:0.8rem; color:var(--chalk); }
+.buff-desc { font-size:0.75rem; color:var(--chalk-dim); margin-top:1px; }
+.no-buffs { text-align:center; color:var(--chalk-dim); font-size:0.85rem; padding:16px 0; }
+.engagement-info { text-align:center; font-size:0.75rem; color:var(--chalk-dim); margin-top:8px; padding-top:8px; border-top:1px solid var(--border); }
+/* Update notification banner */
 .update-banner { position:fixed; top:0; left:0; right:0; z-index:9999; background:linear-gradient(135deg, #1e3629 0%, #2a5a3a 100%); border-bottom:3px solid var(--gold); padding:16px 20px; box-shadow:0 4px 20px rgba(0,0,0,0.5); animation:bannerSlide 0.4s ease-out; }
 @keyframes bannerSlide { from{transform:translateY(-100%);} to{transform:translateY(0);} }
 .update-banner-inner { max-width:400px; margin:0 auto; text-align:center; }
@@ -521,6 +536,14 @@ html { scroll-behavior: smooth; }
         <div class="grade-badge" id="grade-badge">F</div>
         <div class="grade-label">Today's Grade</div>
       </div>
+      <div class="card dopa-meter">
+        <div class="card-title buffs-toggle" onclick="toggleBuffsPanel()"><span class="star">&#9889;</span> DopaMeter <span class="expand-arrow" id="buffs-arrow">&#9656;</span></div>
+        <div class="dopa-bar-track"><div class="dopa-bar-fill" id="dopa-fill" style="width:4%;background:var(--red);"></div></div>
+        <div class="dopa-label"><span class="dopa-status" id="dopa-status">Start a streak</span><span class="dopa-mult" id="dopa-mult"></span></div>
+        <p id="cheatday-info" style="font-size:0.75rem;color:var(--chalk-dim);margin-top:8px;text-align:center;display:none;"></p>
+        <div class="buffs-panel" id="buffs-panel"></div>
+        <div class="engagement-info" id="engagement-info"></div>
+      </div>
       <div class="card" id="card-daily">
         <div class="card-title" data-card="card-daily"><span class="star">&#9733;</span> Daily Quests <span class="chevron">&#9660;</span></div>
         <div class="quest-list" id="quest-list"></div>
@@ -539,12 +562,6 @@ html { scroll-behavior: smooth; }
       </div>
       <div class="bonus-banner pink" id="bonus-100">
         <div class="bonus-text" style="color:var(--accent);">&#127775; PERFECT DAY — +100 Bonus Points!</div>
-      </div>
-      <div class="card dopa-meter">
-        <div class="card-title"><span class="star">&#9889;</span> DopaMeter</div>
-        <div class="dopa-bar-track"><div class="dopa-bar-fill" id="dopa-fill" style="width:4%;background:var(--red);"></div></div>
-        <div class="dopa-label"><span class="dopa-status" id="dopa-status">Start a streak</span><span class="dopa-mult" id="dopa-mult"></span></div>
-        <p id="cheatday-info" style="font-size:0.75rem;color:var(--chalk-dim);margin-top:8px;text-align:center;display:none;"></p>
       </div>
       <div class="card" id="card-milestones">
         <div class="card-title" data-card="card-milestones"><span class="star">&#127942;</span> Streak Milestones <span class="chevron">&#9660;</span></div>
@@ -878,10 +895,18 @@ function dismissUpdateBanner(){
 })();
 
 // Auto-update: fetch server version, reload if this page is stale
-var APP_VERSION='4.1.0';
+var APP_VERSION='4.2.0';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(v){v=v.trim();if(v&&v!==APP_VERSION){window.location.reload();}}).catch(function(){});
 // Changelog — add new entries at the top, oldest at the bottom
 var CHANGELOG = [
+  { version:'4.2.0', notes:[
+    'DopaMeter card moved to the top — it\'s the star of the show',
+    'Tap the DopaMeter to see your Active Buffs — real neuroscience benefits happening right now',
+    'Earned achievements persist as visible buffs, not just fleeting toasts',
+    'Next-buff countdown shows what\'s coming and when',
+    'Activity engagement bonus — earn 20 pts every 3 hours for meaningful activity (up to 80/day)',
+    'Engagement tracker shows remaining bonuses and time until next one',
+  ]},
   { version:'4.1.0', notes:[
     'Cheat Day button — intentional indulgence that doesn\'t reset your streak',
     'Cheat day pattern tracking — see monthly count and recency',
@@ -1511,9 +1536,9 @@ function sfxCrit(){if(muted)return;const ctx=ensureAudio(),now=ctx.currentTime;c
 const muteBtn=document.getElementById('mute-toggle');
 muteBtn.addEventListener('click',()=>{muted=!muted;muteBtn.innerHTML=muted?'&#128263;':'&#128266;';sfxTap();});
 let state=loadState();
-function defaultState(){return{name:'',points:0,completedQuests:[],completedActivities:[],completedConnections:[],streakStart:null,bestStreak:0,totalQuestsCompleted:0,rollHistory:[],customRewards:[],offerings:[],cravings:[],today:todayKey(),weekLog:{},mode:'spicy',tipIndex:0,bonus75:false,bonus100:false,surfCount:0,earnedMilestones:[],triggerLog:[],gratitudeLog:[],sleepGoal:null,ifThenPlans:[],morningCheckins:[],morningStreak:0,appreciationLog:[],appreciationStreak:0,cravingRatings:[],redirectLog:[],anticipationLog:[],vulnerabilityCount:0,questCritLog:{},vices:['weed','scroll'],collapsedSections:[],couplesMode:true,cheatDayLog:[],lastCheatDay:null};}
+function defaultState(){return{name:'',points:0,completedQuests:[],completedActivities:[],completedConnections:[],streakStart:null,bestStreak:0,totalQuestsCompleted:0,rollHistory:[],customRewards:[],offerings:[],cravings:[],today:todayKey(),weekLog:{},mode:'spicy',tipIndex:0,bonus75:false,bonus100:false,surfCount:0,earnedMilestones:[],triggerLog:[],gratitudeLog:[],sleepGoal:null,ifThenPlans:[],morningCheckins:[],morningStreak:0,appreciationLog:[],appreciationStreak:0,cravingRatings:[],redirectLog:[],anticipationLog:[],vulnerabilityCount:0,questCritLog:{},vices:['weed','scroll'],collapsedSections:[],couplesMode:true,cheatDayLog:[],lastCheatDay:null,engagementBonuses:[]};}
 function todayKey(){return new Date().toISOString().slice(0,10);}
-function loadState(){try{const raw=localStorage.getItem('smokefree_v3');if(raw){const s=JSON.parse(raw);if(!s.mode)s.mode='spicy';if(typeof s.tipIndex!=='number')s.tipIndex=0;if(!s.offerings){s.offerings=s.customRewards?[...s.customRewards]:[];}if(!s.cravings)s.cravings=[];if(!s.completedConnections)s.completedConnections=[];if(typeof s.bonus75==='undefined')s.bonus75=false;if(typeof s.bonus100==='undefined')s.bonus100=false;if(typeof s.surfCount!=='number')s.surfCount=0;if(!s.earnedMilestones)s.earnedMilestones=[];if(!s.triggerLog)s.triggerLog=[];if(!s.gratitudeLog)s.gratitudeLog=[];if(typeof s.sleepGoal==='undefined')s.sleepGoal=null;if(!s.ifThenPlans)s.ifThenPlans=[];if(!s.morningCheckins)s.morningCheckins=[];if(typeof s.morningStreak!=='number')s.morningStreak=0;if(!s.appreciationLog)s.appreciationLog=[];if(typeof s.appreciationStreak!=='number')s.appreciationStreak=0;if(!s.cravingRatings)s.cravingRatings=[];if(!s.redirectLog)s.redirectLog=[];if(!s.anticipationLog)s.anticipationLog=[];if(typeof s.vulnerabilityCount!=='number')s.vulnerabilityCount=0;if(!s.questCritLog)s.questCritLog={};if(!s.vices)s.vices=['weed','scroll'];if(!s.collapsedSections)s.collapsedSections=[];if(typeof s.couplesMode==='undefined')s.couplesMode=true;if(!s.cheatDayLog)s.cheatDayLog=[];if(typeof s.lastCheatDay==='undefined')s.lastCheatDay=null;if(s.today!==todayKey()){saveDayToLog(s);s.completedQuests=[];s.completedActivities=[];s.completedConnections=[];s.bonus75=false;s.bonus100=false;s.questCritLog={};s.today=todayKey();}return s;}}catch(e){}return defaultState();}
+function loadState(){try{const raw=localStorage.getItem('smokefree_v3');if(raw){const s=JSON.parse(raw);if(!s.mode)s.mode='spicy';if(typeof s.tipIndex!=='number')s.tipIndex=0;if(!s.offerings){s.offerings=s.customRewards?[...s.customRewards]:[];}if(!s.cravings)s.cravings=[];if(!s.completedConnections)s.completedConnections=[];if(typeof s.bonus75==='undefined')s.bonus75=false;if(typeof s.bonus100==='undefined')s.bonus100=false;if(typeof s.surfCount!=='number')s.surfCount=0;if(!s.earnedMilestones)s.earnedMilestones=[];if(!s.triggerLog)s.triggerLog=[];if(!s.gratitudeLog)s.gratitudeLog=[];if(typeof s.sleepGoal==='undefined')s.sleepGoal=null;if(!s.ifThenPlans)s.ifThenPlans=[];if(!s.morningCheckins)s.morningCheckins=[];if(typeof s.morningStreak!=='number')s.morningStreak=0;if(!s.appreciationLog)s.appreciationLog=[];if(typeof s.appreciationStreak!=='number')s.appreciationStreak=0;if(!s.cravingRatings)s.cravingRatings=[];if(!s.redirectLog)s.redirectLog=[];if(!s.anticipationLog)s.anticipationLog=[];if(typeof s.vulnerabilityCount!=='number')s.vulnerabilityCount=0;if(!s.questCritLog)s.questCritLog={};if(!s.vices)s.vices=['weed','scroll'];if(!s.collapsedSections)s.collapsedSections=[];if(typeof s.couplesMode==='undefined')s.couplesMode=true;if(!s.cheatDayLog)s.cheatDayLog=[];if(typeof s.lastCheatDay==='undefined')s.lastCheatDay=null;if(!s.engagementBonuses)s.engagementBonuses=[];if(s.today!==todayKey()){saveDayToLog(s);s.completedQuests=[];s.completedActivities=[];s.completedConnections=[];s.bonus75=false;s.bonus100=false;s.questCritLog={};s.engagementBonuses=[];s.today=todayKey();}return s;}}catch(e){}return defaultState();}
 function saveDayToLog(s){if(!s.weekLog)s.weekLog={};const qc=(s.completedQuests||[]).length+(s.completedActivities||[]).length+(s.completedConnections||[]).length;s.weekLog[s.today]={pts:calcDayPoints(s),quests:qc,grade:calcGrade(qc)};const keys=Object.keys(s.weekLog).sort();while(keys.length>30)delete s.weekLog[keys.shift()];}
 function calcDayPoints(s){let p=0;(s.completedQuests||[]).forEach(id=>{const q=DAILY_QUESTS.find(x=>x.id===id);if(q)p+=q.pts;});(s.completedActivities||[]).forEach(id=>{const q=ACTIVITY_QUESTS.find(x=>x.id===id);if(q)p+=q.pts;});(s.completedConnections||[]).forEach(id=>{const q=CONNECTION_QUESTS.find(x=>x.id===id);if(q)p+=q.pts;});return p;}
 function calcGrade(n){if(n>=10)return'A+';if(n>=8)return'A';if(n>=6)return'B+';if(n>=4)return'B';if(n>=3)return'C+';if(n>=2)return'C';if(n>=1)return'D';return'F';}
@@ -1614,8 +1639,8 @@ function renderCouplesToggle(){
   if(partnerCard)partnerCard.style.display=state.couplesMode?'':'none';
 }
 document.querySelectorAll('.nav-btn').forEach(btn=>{btn.addEventListener('click',()=>{sfxTap();document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));btn.classList.add('active');document.getElementById(btn.dataset.section).classList.add('active');});});
-function checkNewDay(){if(state.today!==todayKey()){saveDayToLog(state);state.completedQuests=[];state.completedActivities=[];state.completedConnections=[];state.bonus75=false;state.bonus100=false;state.questCritLog={};state.today=todayKey();saveState();}}
-function renderAll(){checkNewDay();renderStats();renderGrade();renderQuests();renderActivities();renderConnections();renderTiers();renderHistory();renderCustom();renderStreak();renderWeekly();renderTip();renderDopaMeter();renderBonus();renderMilestones();renderTriggerStats();renderIfThenPlans();renderGratitudeLog();renderSleepUI();showRandomIfThen();renderMorningCheckin();renderCravingAvg();renderAppreciationLog();renderRedirectLog();renderAnticipationLog();renderViceSettings();renderCouplesToggle();}
+function checkNewDay(){if(state.today!==todayKey()){saveDayToLog(state);state.completedQuests=[];state.completedActivities=[];state.completedConnections=[];state.bonus75=false;state.bonus100=false;state.questCritLog={};state.engagementBonuses=[];state.today=todayKey();saveState();}}
+function renderAll(){checkNewDay();renderStats();renderGrade();renderQuests();renderActivities();renderConnections();renderTiers();renderHistory();renderCustom();renderStreak();renderWeekly();renderTip();renderDopaMeter();renderBonus();renderMilestones();renderTriggerStats();renderIfThenPlans();renderGratitudeLog();renderSleepUI();showRandomIfThen();renderMorningCheckin();renderCravingAvg();renderAppreciationLog();renderRedirectLog();renderAnticipationLog();renderViceSettings();renderCouplesToggle();renderEngagementInfo();}
 function renderStats(){document.getElementById('stat-points').textContent=state.points;const rp=document.getElementById('roller-points');if(rp)rp.textContent=state.points;document.getElementById('stat-quests').textContent=state.totalQuestsCompleted;const h=Math.floor(state.bestStreak/3600),m=Math.floor((state.bestStreak%3600)/60);document.getElementById('stat-best').textContent=h>0?`${h}h${m>0?m+'m':''}`:`${m}m`;}
 function renderGrade(){const n=state.completedQuests.length+state.completedActivities.length+(state.completedConnections||[]).length;const grade=calcGrade(n),color=gradeColor(grade);const b=document.getElementById('grade-badge');b.innerHTML=`<span style="font-size:1.6rem;line-height:1;">${gradeEmoji(grade)}</span><span style="font-size:1.4rem;">${grade}</span>`;b.style.borderColor=color;b.style.color=color;b.style.background=color+'18';b.style.boxShadow=`0 0 20px ${color}33`;}
 function getQuestArr(type){return type==='quest'?state.completedQuests:type==='activity'?state.completedActivities:(state.completedConnections||[]);}
@@ -1626,7 +1651,105 @@ function renderQuests(){const list=document.getElementById('quest-list');list.in
 });}
 function renderActivities(){const list=document.getElementById('activity-list');list.innerHTML='';filterByVice(ACTIVITY_QUESTS).forEach(q=>list.appendChild(buildQuestItem(q,'activity')));}
 function renderConnections(){const card=document.getElementById('card-connection');if(card)card.style.display=state.couplesMode?'':'none';const list=document.getElementById('connection-list');list.innerHTML='';if(!state.couplesMode)return;filterByVice(CONNECTION_QUESTS).forEach(q=>list.appendChild(buildQuestItem(q,'connection')));}
-function renderDopaMeter(){const fill=document.getElementById('dopa-fill'),status=document.getElementById('dopa-status'),mult=document.getElementById('dopa-mult');if(!state.streakStart){fill.style.width='4%';fill.style.background='var(--red)';status.textContent='Start a streak to begin';mult.textContent='';const cdI=document.getElementById('cheatday-info');if(state.cheatDayLog&&state.cheatDayLog.length>0){const l30=state.cheatDayLog.filter(e=>Date.now()-new Date(e.date).getTime()<30*24*60*60*1000);const ld=state.lastCheatDay?Math.floor((Date.now()-new Date(state.lastCheatDay).getTime())/(1000*60*60*24)):null;if(ld!==null){cdI.style.display='';cdI.textContent=l30.length+' cheat day'+(l30.length!==1?'s':'')+' this month'+(ld===0?' — last: today':ld===1?' — last: yesterday':' — last: '+ld+'d ago');}else{cdI.style.display='none';}}else{cdI.style.display='none';}return;}const hrs=(Date.now()-new Date(state.streakStart).getTime())/3600000;let pct,color,label,mx;if(hrs<1){pct=5;color='#e05050';label='Recalibrating...';mx='0.5x';}else if(hrs<6){pct=10+((hrs-1)/5)*20;color='#e08040';label='Pushing through';mx='0.7x';}else if(hrs<12){pct=30+((hrs-6)/6)*30;color='#f0c040';label='Starting to feel it';mx='1.0x';}else if(hrs<24){pct=60+((hrs-12)/12)*25;color='#90c8c8';label='Getting sharper';mx='1.5x';}else if(hrs<48){pct=85+((hrs-24)/24)*10;color='#50c878';label='Amplified';mx='2.0x';}else{pct=98;color='var(--gold)';label='Everything hits different';mx='3.0x';}fill.style.width=Math.min(pct,98)+'%';fill.style.background=color;status.textContent=label;mult.textContent=mx+' sensitivity';const cdInfo=document.getElementById('cheatday-info');if(state.cheatDayLog&&state.cheatDayLog.length>0){const last30=state.cheatDayLog.filter(e=>Date.now()-new Date(e.date).getTime()<30*24*60*60*1000);const lastDate=state.lastCheatDay?Math.floor((Date.now()-new Date(state.lastCheatDay).getTime())/(1000*60*60*24)):null;if(lastDate!==null){cdInfo.style.display='';cdInfo.textContent=last30.length+' cheat day'+(last30.length!==1?'s':'')+' this month'+(lastDate===0?' — last: today':lastDate===1?' — last: yesterday':' — last: '+lastDate+'d ago');}else{cdInfo.style.display='none';}}else{cdInfo.style.display='none';}}
+function renderDopaMeter(){const fill=document.getElementById('dopa-fill'),status=document.getElementById('dopa-status'),mult=document.getElementById('dopa-mult');if(!state.streakStart){fill.style.width='4%';fill.style.background='var(--red)';status.textContent='Start a streak to begin';mult.textContent='';const cdI=document.getElementById('cheatday-info');if(state.cheatDayLog&&state.cheatDayLog.length>0){const l30=state.cheatDayLog.filter(e=>Date.now()-new Date(e.date).getTime()<30*24*60*60*1000);const ld=state.lastCheatDay?Math.floor((Date.now()-new Date(state.lastCheatDay).getTime())/(1000*60*60*24)):null;if(ld!==null){cdI.style.display='';cdI.textContent=l30.length+' cheat day'+(l30.length!==1?'s':'')+' this month'+(ld===0?' — last: today':ld===1?' — last: yesterday':' — last: '+ld+'d ago');}else{cdI.style.display='none';}}else{cdI.style.display='none';}renderBuffsPanel();return;}const hrs=(Date.now()-new Date(state.streakStart).getTime())/3600000;let pct,color,label,mx;if(hrs<1){pct=5;color='#e05050';label='Recalibrating...';mx='0.5x';}else if(hrs<6){pct=10+((hrs-1)/5)*20;color='#e08040';label='Pushing through';mx='0.7x';}else if(hrs<12){pct=30+((hrs-6)/6)*30;color='#f0c040';label='Starting to feel it';mx='1.0x';}else if(hrs<24){pct=60+((hrs-12)/12)*25;color='#90c8c8';label='Getting sharper';mx='1.5x';}else if(hrs<48){pct=85+((hrs-24)/24)*10;color='#50c878';label='Amplified';mx='2.0x';}else{pct=98;color='var(--gold)';label='Everything hits different';mx='3.0x';}fill.style.width=Math.min(pct,98)+'%';fill.style.background=color;status.textContent=label;mult.textContent=mx+' sensitivity';const cdInfo=document.getElementById('cheatday-info');if(state.cheatDayLog&&state.cheatDayLog.length>0){const last30=state.cheatDayLog.filter(e=>Date.now()-new Date(e.date).getTime()<30*24*60*60*1000);const lastDate=state.lastCheatDay?Math.floor((Date.now()-new Date(state.lastCheatDay).getTime())/(1000*60*60*24)):null;if(lastDate!==null){cdInfo.style.display='';cdInfo.textContent=last30.length+' cheat day'+(last30.length!==1?'s':'')+' this month'+(lastDate===0?' — last: today':lastDate===1?' — last: yesterday':' — last: '+lastDate+'d ago');}else{cdInfo.style.display='none';}}else{cdInfo.style.display='none';}renderBuffsPanel();}
+// Neuroscience buffs — real things happening at each streak threshold
+const NEURO_BUFFS = [
+  {hrs:0.5, icon:'\u{1F9E0}', name:'Neural Reset', desc:'Your brain chose a different path. New connections forming.'},
+  {hrs:1, icon:'\u{1F30A}', name:'Craving Peak Passed', desc:'The worst urge cycle is behind you.'},
+  {hrs:3, icon:'\u{2697}️', name:'Chemistry Shift', desc:'Your body is recalibrating its reward system.'},
+  {hrs:6, icon:'\u{2764}️', name:'Heart Rate Normal', desc:'Cardiovascular system returning to baseline.'},
+  {hrs:12, icon:'\u{1FAC1}', name:'Oxygen Restored', desc:'Blood oxygen back to normal levels.'},
+  {hrs:24, icon:'\u{1F319}', name:'REM Sleep Unlocked', desc:'Your sleep cycles are restoring. Vivid dreams incoming.'},
+  {hrs:48, icon:'\u{1F443}', name:'Senses Sharpening', desc:'Taste and smell nerve endings regenerating.'},
+  {hrs:72, icon:'\u{1F9EC}', name:'Receptors Growing', desc:'Dopamine receptor density measurably increasing.'},
+  {hrs:168, icon:'\u{1F525}', name:'Testosterone Peak', desc:'Hormones at 145% of baseline.'},
+  {hrs:336, icon:'\u{1F3AF}', name:'Impulse Control', desc:'Prefrontal cortex regaining executive function.'},
+  {hrs:720, icon:'\u{1F451}', name:'Full Reset', desc:'Dopamine baseline fully restored.'},
+];
+function toggleBuffsPanel(){
+  const panel=document.getElementById('buffs-panel');
+  const arrow=document.getElementById('buffs-arrow');
+  const visible=panel.classList.toggle('visible');
+  arrow.innerHTML=visible?'▾':'▸';
+  sfxTap();
+}
+function renderBuffsPanel(){
+  const panel=document.getElementById('buffs-panel');
+  if(!panel||!panel.classList.contains('visible'))return;
+  const hrs=state.streakStart?(Date.now()-new Date(state.streakStart).getTime())/3600000:0;
+  let html='';
+  if(!state.streakStart){
+    html='<div class="no-buffs">Start a streak to activate buffs</div>';
+  }else{
+    // Active neuroscience buffs
+    const activeBuffs=NEURO_BUFFS.filter(b=>hrs>=b.hrs);
+    if(activeBuffs.length>0){
+      html+='<div class="buffs-section-title">Active Buffs</div>';
+      activeBuffs.reverse().forEach(b=>{
+        html+=`<div class="buff-item"><div class="buff-icon">${b.icon}</div><div class="buff-info"><div class="buff-name">${b.name}</div><div class="buff-desc">${b.desc}</div></div></div>`;
+      });
+    }
+    // Upcoming buff teaser
+    const nextBuff=NEURO_BUFFS.find(b=>hrs<b.hrs);
+    if(nextBuff){
+      const hrsLeft=nextBuff.hrs-hrs;
+      const timeStr=hrsLeft>=1?Math.floor(hrsLeft)+'h '+Math.round((hrsLeft%1)*60)+'m':Math.round(hrsLeft*60)+'m';
+      html+=`<div style="text-align:center;font-size:0.75rem;color:var(--chalk-dim);margin-top:8px;">Next buff: ${nextBuff.icon} ${nextBuff.name} in ${timeStr}</div>`;
+    }
+    // Earned achievements this streak
+    const earned=(state.earnedMilestones||[]);
+    if(earned.length>0){
+      html+='<div class="buffs-section-title" style="margin-top:12px;">Achievements Earned</div>';
+      earned.forEach(id=>{
+        const ms=MILESTONES.find(m=>m.id===id);
+        if(ms)html+=`<div class="buff-item achievement"><div class="buff-icon">${ms.icon}</div><div class="buff-info"><div class="buff-name">${ms.name}</div><div class="buff-desc">${ms.science}</div></div></div>`;
+      });
+    }
+  }
+  panel.innerHTML=html;
+  // Show engagement bonus info
+  renderEngagementInfo();
+}
+// Activity engagement bonus — 20 pts every 3 hours for meaningful activity, max 4/day
+function checkEngagementBonus(){
+  if(!state.engagementBonuses)state.engagementBonuses=[];
+  const today=todayKey();
+  const todayBonuses=state.engagementBonuses.filter(ts=>new Date(ts).toISOString().slice(0,10)===today);
+  if(todayBonuses.length>=4)return;
+  const lastBonus=todayBonuses.length>0?todayBonuses[todayBonuses.length-1]:0;
+  const hoursSinceLast=lastBonus?(Date.now()-lastBonus)/(1000*60*60):999;
+  if(hoursSinceLast>=3){
+    state.engagementBonuses.push(Date.now());
+    state.points+=20;
+    saveState();renderStats();
+    showToast('⚡ Active User Bonus! +20 pts','points');
+    showPointsPopup('+20');
+  }
+}
+function renderEngagementInfo(){
+  const el=document.getElementById('engagement-info');
+  if(!el)return;
+  if(!state.engagementBonuses)state.engagementBonuses=[];
+  const today=todayKey();
+  const todayBonuses=state.engagementBonuses.filter(ts=>new Date(ts).toISOString().slice(0,10)===today);
+  const remaining=4-todayBonuses.length;
+  if(remaining<=0){
+    el.textContent='⚡ All 4 daily engagement bonuses earned!';
+  }else{
+    const lastBonus=todayBonuses.length>0?todayBonuses[todayBonuses.length-1]:0;
+    if(lastBonus){
+      const minsAgo=Math.floor((Date.now()-lastBonus)/(1000*60));
+      const minsLeft=Math.max(0,180-minsAgo);
+      if(minsLeft>0){
+        el.textContent=`⚡ ${remaining} bonus${remaining!==1?'es':''} left today — next in ${minsLeft}m`;
+      }else{
+        el.textContent=`⚡ ${remaining} bonus${remaining!==1?'es':''} left today — complete a quest to earn!`;
+      }
+    }else{
+      el.textContent=`⚡ ${remaining} engagement bonus${remaining!==1?'es':''} available — complete a quest!`;
+    }
+  }
+}
 function renderBonus(){const total=filterByVice(DAILY_QUESTS).length+filterByVice(ACTIVITY_QUESTS).length+filterByVice(CONNECTION_QUESTS).length;const done=state.completedQuests.length+state.completedActivities.length+(state.completedConnections||[]).length;const pct=done/total;const b75=document.getElementById('bonus-75'),b100=document.getElementById('bonus-100');b75.classList.toggle('visible',pct>=0.75&&!state.bonus75&&pct<1);b100.classList.toggle('visible',pct>=1&&!state.bonus100);if(pct>=0.75&&!state.bonus75){state.bonus75=true;state.points+=50;saveState();renderStats();showToast('75% Complete! +50 bonus points!','points');miniConfetti();}if(pct>=1&&!state.bonus100){state.bonus100=true;state.points+=100;saveState();renderStats();showToast('PERFECT DAY! +100 bonus points!','points');bigConfetti();}}
 // Milestone rendering
 function renderMilestones(){
@@ -1737,6 +1860,7 @@ function toggleQuest(quest,type){
     if(quest.id==='conn-vuln')state.vulnerabilityCount=(state.vulnerabilityCount||0)+1;
     if(cr.isCrit){sfxCrit();showCritPopup(cr.bonus);showToast(`CRITICAL HIT! +${cr.pts} pts!`,'crit');showPointsPopup(`CRIT +${cr.pts}`);}
     else{sfxQuestComplete();miniConfetti();showPointsPopup(`+${cr.pts}`);}
+    checkEngagementBonus();
   }
   // Quest chain: checking a higher tier auto-checks predecessors, unchecking auto-unchecks successors
   const ALL_CHAINS=[WEED_CHAIN,NIC_CHAIN];
@@ -1918,8 +2042,10 @@ document.getElementById('grat-save').addEventListener('click',()=>{
     if(cr.isCrit){sfxCrit();showCritPopup(cr.bonus);showToast(`Gratitude logged — CRIT! +${cr.pts} pts!`,'crit');}
     else{sfxQuestComplete();miniConfetti();showToast('Gratitude logged! +'+q.pts+' pts','points');}
     showPointsPopup(`+${cr.pts}`);
+    checkEngagementBonus();
   }else{
     sfxQuestComplete();showToast('Gratitude saved!');
+    checkEngagementBonus();
   }
   saveState();
   document.getElementById('gratitude-overlay').classList.remove('visible');
@@ -2230,7 +2356,8 @@ function openTextOverlay(quest,type){
       if(cr.isCrit){sfxCrit();showCritPopup(cr.bonus);showToast(config.label+' — CRIT! +'+cr.pts+' pts!','crit');}
       else{sfxQuestComplete();miniConfetti();showToast(config.label+'! +'+quest.pts+' pts','points');}
       showPointsPopup(`+${cr.pts}`);
-    }else{sfxQuestComplete();showToast(config.label+'!');}
+      checkEngagementBonus();
+    }else{sfxQuestComplete();showToast(config.label+'!');checkEngagementBonus();}
     // Track appreciation streak
     if(quest.id==='conn-appreciate'){
       checkAppreciationStreak();
