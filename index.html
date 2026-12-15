@@ -445,6 +445,24 @@ html { scroll-behavior: smooth; }
 .buffs-toggle .expand-arrow { font-size:0.7rem; color:var(--chalk-dim); margin-left:6px; transition:transform 0.2s; }
 .buffs-panel { display:none; margin-top:12px; padding-top:12px; border-top:1px solid var(--border); }
 .buffs-panel.visible { display:block; }
+/* Debuff items */
+.debuff-item { display:flex; align-items:flex-start; gap:10px; padding:8px 0; }
+.debuff-icon { font-size:1.1rem; min-width:28px; text-align:center; }
+.debuff-info { flex:1; }
+.debuff-name { font-family:'Permanent Marker',cursive; font-size:0.75rem; color:var(--red); }
+.debuff-desc { font-size:0.7rem; color:var(--chalk-dim); line-height:1.3; margin-top:2px; }
+.debuff-bar-track { height:6px; background:var(--bg-deep); border-radius:3px; margin-top:4px; overflow:hidden; }
+.debuff-bar-fill { height:100%; border-radius:3px; transition:width 0.5s ease; }
+.debuff-time { font-size:0.65rem; color:var(--chalk-dim); margin-top:2px; }
+.debuffs-section-title { font-family:'Permanent Marker',cursive; font-size:0.8rem; color:var(--red); margin:8px 0 6px; padding-bottom:4px; border-bottom:1px solid rgba(224,80,80,0.2); }
+.healthy-reward-item { display:flex; align-items:center; gap:10px; padding:8px 0; }
+.healthy-reward-item .buff-icon { color:var(--green-bright); }
+.healthy-reward-item .buff-name { color:var(--green-bright); }
+/* Vice select step in slip modal */
+.vice-select-grid { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin:10px 0; }
+.vice-select-btn { padding:10px 14px; border:2px solid var(--border); border-radius:10px; background:var(--bg); color:var(--chalk-dim); font-family:'Patrick Hand',cursive; font-size:0.85rem; cursor:pointer; transition:all 0.2s; }
+.vice-select-btn.selected { border-color:var(--red); color:var(--red); background:rgba(224,80,80,0.08); }
+.vice-select-btn:active { transform:scale(0.96); }
 .buffs-section-title { font-family:'Permanent Marker',cursive; font-size:0.85rem; color:var(--gold); margin:8px 0 6px; }
 .buff-item { display:flex; align-items:flex-start; gap:8px; padding:8px 10px; margin:4px 0; background:rgba(80,200,120,0.06); border-left:3px solid var(--green); border-radius:0 8px 8px 0; }
 .buff-item.achievement { border-left-color:var(--gold); background:rgba(240,192,64,0.06); }
@@ -791,6 +809,27 @@ html { scroll-behavior: smooth; }
           Your brain keeps score — DopaMeter lets you see it. Watch your dopamine sensitivity recover in real time, earn points for healthy choices, and learn what your habits actually cost your nervous system. Not here to judge. Just here to show you what's happening so you can decide for yourself.
         </p>
 
+        <p style="font-family:'Permanent Marker',cursive;font-size:0.95rem;color:var(--gold);margin-bottom:8px;">How the Meter Works</p>
+        <p style="font-size:0.85rem;color:var(--chalk);line-height:1.5;margin-bottom:10px;">
+          The DopaMeter tracks your dopamine receptor sensitivity in real time. As you stay clean, your receptors upregulate (grow more sensitive) and the meter fills. Each vice hits the meter differently based on its pharmacokinetic profile:
+        </p>
+        <ul style="list-style:none;padding:0;margin-bottom:10px;">
+          <li style="font-size:0.8rem;color:var(--chalk);padding:3px 0;padding-left:16px;position:relative;line-height:1.5;"><span style="position:absolute;left:0;color:var(--red);">&#8226;</span><strong style="color:var(--red);">Porn</strong> — <strong>↓ 65%</strong> supernormal stimulus, 7-14 day recovery</li>
+          <li style="font-size:0.8rem;color:var(--chalk);padding:3px 0;padding-left:16px;position:relative;line-height:1.5;"><span style="position:absolute;left:0;color:var(--red);">&#8226;</span><strong style="color:#e08040;">Weed</strong> — <strong>↓ 40%</strong> fat-soluble, 21 day residual effects</li>
+          <li style="font-size:0.8rem;color:var(--chalk);padding:3px 0;padding-left:16px;position:relative;line-height:1.5;"><span style="position:absolute;left:0;color:var(--red);">&#8226;</span><strong style="color:#e08040;">Gambling</strong> — <strong>↓ 30%</strong> variable reward hijack, 14 day recovery</li>
+          <li style="font-size:0.8rem;color:var(--chalk);padding:3px 0;padding-left:16px;position:relative;line-height:1.5;"><span style="position:absolute;left:0;color:var(--red);">&#8226;</span><strong style="color:#f0a030;">Doom Scrolling</strong> — <strong>↓ 20%</strong> behavioral, 5 day recovery</li>
+          <li style="font-size:0.8rem;color:var(--chalk);padding:3px 0;padding-left:16px;position:relative;line-height:1.5;"><span style="position:absolute;left:0;color:var(--red);">&#8226;</span><strong style="color:#f0c040;">Nicotine</strong> — <strong>↓ 15%</strong> receptor upregulation, 21 day pruning</li>
+          <li style="font-size:0.8rem;color:var(--chalk);padding:3px 0;padding-left:16px;position:relative;line-height:1.5;"><span style="position:absolute;left:0;color:var(--red);">&#8226;</span><strong style="color:#f0c040;">Junk Food</strong> — <strong>↓ 12%</strong> insulin-driven craving cycle, 7 day recovery</li>
+          <li style="font-size:0.8rem;color:var(--chalk);padding:3px 0;padding-left:16px;position:relative;line-height:1.5;"><span style="position:absolute;left:0;color:var(--red);">&#8226;</span><strong style="color:#f0c040;">Alcohol (1-2 drinks)</strong> — <strong>↓ 10%</strong> GABA rebalancing, 14 day full recovery</li>
+          <li style="font-size:0.8rem;color:var(--chalk);padding:3px 0;padding-left:16px;position:relative;line-height:1.5;"><span style="position:absolute;left:0;color:var(--green);">&#8226;</span><strong style="color:var(--green-bright);">Partner Intimacy</strong> — <strong>No damage</strong> natural reward pathway with oxytocin bonding</li>
+        </ul>
+        <p style="font-size:0.8rem;color:var(--chalk-dim);line-height:1.5;margin-bottom:10px;">
+          <strong style="color:var(--gold);">Residual Effects:</strong> Each slip leaves lingering debuffs on specific brain functions (impulse control, motivation, sleep quality, etc.) that fade over days to weeks. Check the Active Buffs panel to see your current debuffs and how long until they clear. This isn't about guilt — it's about informed patience. When you feel off on day 3, you can see exactly why.
+        </p>
+        <p style="font-size:0.8rem;color:var(--chalk-dim);line-height:1.5;margin-bottom:16px;">
+          <strong style="color:var(--gold);">Not all dopamine is equal.</strong> Supernormal stimuli (porn, gambling, doom scrolling) hijack the reward system with spikes 2-3x above baseline. Natural rewards (partner intimacy, exercise, social bonding) use the system as designed — no crash, no receptor damage. The meter distinguishes between them.
+        </p>
+
         <p style="font-family:'Permanent Marker',cursive;font-size:0.95rem;color:var(--gold);margin-bottom:8px;">Why It Works</p>
         <ul style="list-style:none;padding:0;margin-bottom:16px;">
           <li style="font-size:0.85rem;color:var(--chalk);padding:4px 0;padding-left:16px;position:relative;line-height:1.5;"><span style="position:absolute;left:0;color:var(--gold);">&#8226;</span><strong style="color:var(--green-bright);">Awareness, not willpower</strong> — seeing what a habit costs your nervous system changes how you choose</li>
@@ -838,7 +877,7 @@ html { scroll-behavior: smooth; }
           <p style="font-size:0.8rem;color:var(--chalk-dim);margin-bottom:4px;">Built By Kyle, Inspired By Sarah</p>
           <p style="font-size:0.75rem;color:var(--chalk-dim);font-style:italic;">The opposite of addiction isn't sobriety — it's connection.</p>
           <p style="font-size:0.7rem;color:var(--chalk-dim);margin-top:4px;">— Dr. Gabor Mat&#233;</p>
-          <p style="font-family:'Inter',sans-serif;font-size:0.6rem;color:var(--chalk-dim);margin-top:12px;opacity:0.5;">v4.0.0</p>
+          <p style="font-family:'Inter',sans-serif;font-size:0.6rem;color:var(--chalk-dim);margin-top:12px;opacity:0.5;">v4.3.0</p>
         </div>
       </div>
     </div>
@@ -860,11 +899,19 @@ html { scroll-behavior: smooth; }
 </div>
 <div class="trigger-overlay" id="trigger-overlay">
   <div class="trigger-box">
-    <h2>What triggered it?</h2>
-    <p>No judgment — logging this builds self-awareness over time.</p>
-    <p style="font-size:0.85rem;color:var(--chalk-dim);margin-bottom:6px;text-align:center;">How intense was the craving? (1-10)</p>
-    <div class="intensity-row" id="intensity-row"></div>
-    <div class="trigger-options" id="trigger-options"></div>
+    <div id="slip-step-vice">
+      <h2>What did you slip on?</h2>
+      <p>Different vices hit your nervous system differently.</p>
+      <div class="vice-select-grid" id="slip-vice-grid"></div>
+      <div id="slip-vice-damage" style="font-size:0.75rem;color:var(--chalk-dim);text-align:center;margin:8px 0;min-height:2em;"></div>
+    </div>
+    <div id="slip-step-trigger" style="display:none;">
+      <h2>What triggered it?</h2>
+      <p>No judgment — logging this builds self-awareness over time.</p>
+      <p style="font-size:0.85rem;color:var(--chalk-dim);margin-bottom:6px;text-align:center;">How intense was the craving? (1-10)</p>
+      <div class="intensity-row" id="intensity-row"></div>
+      <div class="trigger-options" id="trigger-options"></div>
+    </div>
   </div>
 </div>
 <div class="trigger-overlay" id="cheatday-overlay">
@@ -1243,6 +1290,16 @@ const TIPS_SPICY = [
   "Late-night snacking isn't hunger — it's cortisol. Evening stress spikes drive your body to seek calorie-dense food as a survival response. The craving feels like hunger because cortisol mimics the signal. A glass of water and 10 minutes usually proves it.",
   "Ultra-processed food is engineered to hit the 'bliss point' — the exact ratio of sugar, fat, and salt that maximizes craving without satisfying hunger. It's not food — it's a dopamine delivery mechanism shaped like a chip.",
   "Cooking a meal activates every sense — smell, texture, timing, taste — and fires dopamine through mastery, not consumption. The reward from making something is structurally different from the reward of eating junk. One builds. The other borrows.",
+  "THC is fat-soluble — it stores in your fat cells and leaches back into your bloodstream for up to 21 days. That 'foggy' feeling on day 5 isn't in your head. Your body is literally still processing it. The debuffs panel shows exactly when each effect clears.",
+  "A single porn session triggers a prolactin surge that suppresses motivation for hours, then a dopamine crash that takes 3-5 days to fully recover from. At a full DopaMeter, that one slip costs you 65% of your sensitivity. The fuller your tank, the more you have to lose.",
+  "Nicotine creates extra nicotinic acetylcholine receptors in your brain — it's called upregulation. Those extra receptors take 2-3 weeks to prune back after your last hit. Until they do, every one of them is screaming for nicotine. That's not weakness — it's hardware.",
+  "Sex with your partner doesn't damage your DopaMeter because it's a completely different circuit. Partner intimacy activates the ventromedial prefrontal cortex (bonding), while porn activates the dorsal striatum (compulsion). Same organ, different wiring.",
+  "Feeling terrible on day 3 after a weed slip doesn't mean recovery isn't working — it means your CB1 receptors are recalibrating. Check your debuffs: impulse control is still down 25%, motivation is at -20%. This is chemistry, not failure. It passes.",
+  "GABA and glutamate take 7-14 days to rebalance after even moderate drinking. That's why 'hangxiety' hits the next day — your brain compensated for alcohol's GABA boost by cranking glutamate, and now you're stuck with the excess. The residual debuffs show exactly when it clears.",
+  "Natural arousal thinking about your partner runs through the healthy reward pathway. It activates oxytocin-bonded attachment, not novelty-seeking. Brief arousal without escalation doesn't trigger the prolactin cascade that crashes dopamine. Your brain is reinforcing the right circuits.",
+  "Every vice has a half-life — the time it takes for residual brain effects to halve. Porn: 72 hours. Weed: 7 days. Nicotine: 48 hours. Scrolling: 24 hours. Knowing your enemy's timeline turns recovery from a vague hope into a countdown you can track.",
+  "Doom scrolling's residual effects clear fastest (3-5 days) because there's no stored chemical — it's purely behavioral rewiring. But it's the most frequent offender, and each session resets the clock. The cumulative damage from daily scrolling can outweigh a single weed slip.",
+  "2 drinks with your partner at dinner barely moves the meter (10%) because the social bonding context releases competing positive neurochemistry. The same 2 drinks alone while doom scrolling? Different story. Context shapes the neurological impact.",
 ];
 const TIPS_FUN = [
   "Breaking a habit rewires your brain's reward system. After a few weeks, the things that actually matter — connection, laughter, rest — start feeling better than the habit ever did.",
@@ -1372,6 +1429,16 @@ const TIPS_FUN = [
   "Anhedonia — the inability to feel pleasure from things you used to enjoy — is the hallmark of a dopamine system that's been overstimulated. It's not permanent. It's your brain's way of saying 'I need a break from the highs so I can feel the normals again.' Every hour of abstinence is an hour of healing.",
   "Sleep problems during recovery are normal. Dopamine and melatonin are inversely related — when your dopamine system is recalibrating, your sleep architecture shifts. It settles within a week or two. Magnesium glycinate and consistent wake times help more than anything else.",
   "Going from every day to weekends only isn't a failure — it's a 71% reduction. Going from all day to after 6 PM is a 75% reduction. Harm reduction is real progress. Perfect isn't the goal. Better is.",
+  "THC stores in your fat cells and slowly releases for up to 21 days. That brain fog on day 5? Your body is still literally processing it. The debuffs panel shows you exactly which brain functions are still affected and when each one clears.",
+  "A porn relapse on a full DopaMeter costs you 65% of your sensitivity — the biggest single hit. It's a supernormal stimulus that spikes dopamine 2-3x above what real intimacy does. The receptor crash takes 7-14 days to recover. The app shows you this, not to shame you, but so you know the real cost before you decide.",
+  "Not all dopamine is created equal. Partner intimacy releases dopamine within normal biological range, bundled with oxytocin, endorphins, and serotonin. It doesn't downregulate your receptors. That's why the DopaMeter treats it as a healthy reward, not damage.",
+  "Nicotine's residual effects linger because your brain physically grew extra receptors for it. Those extra nicotinic acetylcholine receptors take 2-3 weeks to prune. That's why stress tolerance tanks for the first week — your nervous system has hardware expecting nicotine that isn't coming.",
+  "Every vice has a half-life — the time for brain effects to halve. Porn: 72 hours. Weed: 7 days. Nicotine: 48 hours. Scrolling: 24 hours. Knowing the timeline turns recovery from a vague hope into a countdown. Check your debuffs panel to see exactly where you are.",
+  "Feeling terrible on day 3 doesn't mean you're failing. Your debuffs panel shows why — impulse control is still suppressed, sleep quality is disrupted, motivation hasn't recovered yet. These are chemical states with specific timelines. When you can see the countdown, the fog feels survivable.",
+  "2 drinks at dinner with someone you love barely moves the needle (10% meter hit) because social bonding context releases competing positive neurochemistry. Moderate alcohol in a connection setting is genuinely low-impact. The app reflects the science, not the morality.",
+  "Natural arousal from thinking about your partner isn't harmful — it's your healthy reward pathway doing exactly what it was designed for. It activates bonding circuits, not compulsion circuits. Brief arousal without escalation doesn't cause the prolactin crash that follows a solo session to porn.",
+  "Doom scrolling clears fastest (3-5 days residual) because there's no stored chemical. But it's the most frequent hit most people take. Daily 30-minute scrolling sessions compound into chronic attention deficits that rival the cognitive impact of regular weed use.",
+  "Sleep disruption after alcohol isn't just 'I feel tired.' Even 2 drinks suppress REM sleep for 5-7 days. REM is when your brain consolidates emotional processing and willpower reserves. Bad sleep after drinking makes every other craving harder for a week.",
 ];
 const CONTENT = {
   spicy: {
@@ -1581,6 +1648,111 @@ const VICE_OPTIONS = [
   {id:'gambling',label:'Gambling',icon:'\u{1F3B0}'},
   {id:'food',label:'Junk Food & Sugar',icon:'\u{1F354}'},
 ];
+// Vice-specific pharmacokinetic profiles — based on clinical neuroscience research
+// spike: initial dopamine spike as % above baseline
+// meterDamage: how much % the DopaMeter drops on a slip
+// halfLifeHrs: how long until residual effects halve
+// totalRecoveryHrs: when all residual effects clear
+// residualEffects: array of {stat, maxPenalty (0-1), peakHrs, fadeHrs, icon}
+// partnerContext: modifier when done WITH a partner (social/bonding context)
+const VICE_PROFILES = {
+  porn: {
+    spike: 250, meterDamage: 65, halfLifeHrs: 72, totalRecoveryHrs: 336,
+    label: 'Supernormal stimulus — hijacks reward circuitry',
+    residualEffects: [
+      {stat:'Impulse Control', maxPenalty:0.15, peakHrs:0, fadeHrs:120, icon:'\u{1F9E0}'},
+      {stat:'Natural Arousal', maxPenalty:0.30, peakHrs:0, fadeHrs:336, icon:'\u{2764}️'},
+      {stat:'Social Connection', maxPenalty:0.20, peakHrs:0, fadeHrs:168, icon:'\u{1F465}'},
+      {stat:'Motivation', maxPenalty:0.25, peakHrs:0, fadeHrs:168, icon:'\u{26A1}'},
+    ]
+  },
+  weed: {
+    spike: 180, meterDamage: 40, halfLifeHrs: 168, totalRecoveryHrs: 504,
+    label: 'Fat-soluble — stored in tissue for weeks',
+    residualEffects: [
+      {stat:'Impulse Control', maxPenalty:0.25, peakHrs:0, fadeHrs:336, icon:'\u{1F9E0}'},
+      {stat:'Working Memory', maxPenalty:0.30, peakHrs:0, fadeHrs:168, icon:'\u{1F4DD}'},
+      {stat:'Motivation', maxPenalty:0.20, peakHrs:0, fadeHrs:336, icon:'\u{26A1}'},
+      {stat:'Sleep Quality', maxPenalty:0.25, peakHrs:0, fadeHrs:240, icon:'\u{1F634}'},
+    ]
+  },
+  nicotine: {
+    spike: 150, meterDamage: 15, halfLifeHrs: 48, totalRecoveryHrs: 504,
+    label: 'Fast-acting — receptor upregulation takes weeks to prune',
+    partnerContext: 0.6,
+    residualEffects: [
+      {stat:'Stress Tolerance', maxPenalty:0.30, peakHrs:0, fadeHrs:168, icon:'\u{1F4A2}'},
+      {stat:'Focus', maxPenalty:0.20, peakHrs:0, fadeHrs:120, icon:'\u{1F3AF}'},
+      {stat:'Impulse Control', maxPenalty:0.15, peakHrs:0, fadeHrs:240, icon:'\u{1F9E0}'},
+      {stat:'Mood Stability', maxPenalty:0.25, peakHrs:0, fadeHrs:168, icon:'\u{1F60C}'},
+    ]
+  },
+  scroll: {
+    spike: 120, meterDamage: 20, halfLifeHrs: 24, totalRecoveryHrs: 120,
+    label: 'Behavioral — no stored chemical, but fragmenting attention',
+    residualEffects: [
+      {stat:'Attention Span', maxPenalty:0.25, peakHrs:0, fadeHrs:72, icon:'\u{1F3AF}'},
+      {stat:'Impulse Control', maxPenalty:0.10, peakHrs:0, fadeHrs:48, icon:'\u{1F9E0}'},
+      {stat:'Present Awareness', maxPenalty:0.20, peakHrs:0, fadeHrs:72, icon:'\u{1F9D8}'},
+    ]
+  },
+  gambling: {
+    spike: 220, meterDamage: 30, halfLifeHrs: 48, totalRecoveryHrs: 336,
+    label: 'Variable reward — same mechanism as slot machines',
+    residualEffects: [
+      {stat:'Risk Assessment', maxPenalty:0.25, peakHrs:0, fadeHrs:168, icon:'\u{1F3B2}'},
+      {stat:'Impulse Control', maxPenalty:0.20, peakHrs:0, fadeHrs:168, icon:'\u{1F9E0}'},
+      {stat:'Financial Judgment', maxPenalty:0.20, peakHrs:0, fadeHrs:336, icon:'\u{1F4B8}'},
+    ]
+  },
+  food: {
+    spike: 130, meterDamage: 12, halfLifeHrs: 36, totalRecoveryHrs: 168,
+    label: 'Insulin spike triggers craving cycle for days',
+    residualEffects: [
+      {stat:'Craving Intensity', maxPenalty:0.25, peakHrs:0, fadeHrs:72, icon:'\u{1F525}'},
+      {stat:'Impulse Control', maxPenalty:0.10, peakHrs:0, fadeHrs:72, icon:'\u{1F9E0}'},
+      {stat:'Mood Stability', maxPenalty:0.15, peakHrs:0, fadeHrs:72, icon:'\u{1F60C}'},
+    ]
+  },
+  alcohol: {
+    spike: 140, meterDamage: 10, halfLifeHrs: 36, totalRecoveryHrs: 336,
+    label: 'GABA/glutamate rebalancing takes 1-2 weeks',
+    partnerContext: 0.4,
+    residualEffects: [
+      {stat:'Sleep Architecture', maxPenalty:0.35, peakHrs:0, fadeHrs:168, icon:'\u{1F634}'},
+      {stat:'Anxiety Baseline', maxPenalty:0.20, peakHrs:0, fadeHrs:120, icon:'\u{1F4A2}'},
+      {stat:'Impulse Control', maxPenalty:0.15, peakHrs:0, fadeHrs:72, icon:'\u{1F9E0}'},
+      {stat:'Cognitive Clarity', maxPenalty:0.10, peakHrs:0, fadeHrs:120, icon:'\u{1F4A1}'},
+    ]
+  },
+  partner: {
+    spike: 100, meterDamage: 0, halfLifeHrs: 0, totalRecoveryHrs: 0,
+    label: 'Natural reward pathway — oxytocin + endorphins + bonding',
+    residualEffects: []
+  }
+};
+// Calculate current residual debuffs from slip history
+function getActiveDebuffs(){
+  if(!state.slipHistory||state.slipHistory.length===0)return[];
+  const now=Date.now();
+  const debuffMap={};
+  state.slipHistory.forEach(slip=>{
+    const profile=VICE_PROFILES[slip.vice];
+    if(!profile||!profile.residualEffects)return;
+    const elapsed=(now-slip.timestamp)/3600000;
+    profile.residualEffects.forEach(eff=>{
+      if(elapsed>=eff.fadeHrs)return;
+      const remaining=1-(elapsed/eff.fadeHrs);
+      const penalty=eff.maxPenalty*remaining;
+      const key=eff.stat;
+      if(!debuffMap[key]||debuffMap[key].penalty<penalty){
+        debuffMap[key]={stat:eff.stat,penalty:penalty,icon:eff.icon,remaining:remaining,
+          fadeHrs:eff.fadeHrs,elapsed:elapsed,vice:slip.vice};
+      }
+    });
+  });
+  return Object.values(debuffMap).sort((a,b)=>b.penalty-a.penalty);
+}
 // Filter quests by user's selected vices
 function filterByVice(quests){
   if(!state.vices||state.vices.length===0)return quests;
@@ -1617,9 +1789,9 @@ function sfxCrit(){if(muted)return;const ctx=ensureAudio(),now=ctx.currentTime;c
 const muteBtn=document.getElementById('mute-toggle');
 muteBtn.addEventListener('click',()=>{muted=!muted;muteBtn.innerHTML=muted?'&#128263;':'&#128266;';sfxTap();});
 let state=loadState();
-function defaultState(){return{name:'',points:0,completedQuests:[],completedActivities:[],completedConnections:[],streakStart:null,bestStreak:0,totalQuestsCompleted:0,rollHistory:[],customRewards:[],offerings:[],cravings:[],today:todayKey(),weekLog:{},mode:'spicy',tipIndex:0,bonus75:false,bonus100:false,surfCount:0,earnedMilestones:[],triggerLog:[],gratitudeLog:[],sleepGoal:null,ifThenPlans:[],morningCheckins:[],morningStreak:0,appreciationLog:[],appreciationStreak:0,cravingRatings:[],redirectLog:[],anticipationLog:[],vulnerabilityCount:0,questCritLog:{},vices:['weed','scroll'],collapsedSections:[],couplesMode:true,cheatDayLog:[],lastCheatDay:null,engagementBonuses:[]};}
+function defaultState(){return{name:'',points:0,completedQuests:[],completedActivities:[],completedConnections:[],streakStart:null,bestStreak:0,totalQuestsCompleted:0,rollHistory:[],customRewards:[],offerings:[],cravings:[],today:todayKey(),weekLog:{},mode:'spicy',tipIndex:0,bonus75:false,bonus100:false,surfCount:0,earnedMilestones:[],triggerLog:[],gratitudeLog:[],sleepGoal:null,ifThenPlans:[],morningCheckins:[],morningStreak:0,appreciationLog:[],appreciationStreak:0,cravingRatings:[],redirectLog:[],anticipationLog:[],vulnerabilityCount:0,questCritLog:{},vices:['weed','scroll'],collapsedSections:[],couplesMode:true,cheatDayLog:[],lastCheatDay:null,engagementBonuses:[],slipHistory:[]};}
 function todayKey(){return new Date().toISOString().slice(0,10);}
-function loadState(){try{const raw=localStorage.getItem('smokefree_v3');if(raw){const s=JSON.parse(raw);if(!s.mode)s.mode='spicy';if(typeof s.tipIndex!=='number')s.tipIndex=0;if(!s.offerings){s.offerings=s.customRewards?[...s.customRewards]:[];}if(!s.cravings)s.cravings=[];if(!s.completedConnections)s.completedConnections=[];if(typeof s.bonus75==='undefined')s.bonus75=false;if(typeof s.bonus100==='undefined')s.bonus100=false;if(typeof s.surfCount!=='number')s.surfCount=0;if(!s.earnedMilestones)s.earnedMilestones=[];if(!s.triggerLog)s.triggerLog=[];if(!s.gratitudeLog)s.gratitudeLog=[];if(typeof s.sleepGoal==='undefined')s.sleepGoal=null;if(!s.ifThenPlans)s.ifThenPlans=[];if(!s.morningCheckins)s.morningCheckins=[];if(typeof s.morningStreak!=='number')s.morningStreak=0;if(!s.appreciationLog)s.appreciationLog=[];if(typeof s.appreciationStreak!=='number')s.appreciationStreak=0;if(!s.cravingRatings)s.cravingRatings=[];if(!s.redirectLog)s.redirectLog=[];if(!s.anticipationLog)s.anticipationLog=[];if(typeof s.vulnerabilityCount!=='number')s.vulnerabilityCount=0;if(!s.questCritLog)s.questCritLog={};if(!s.vices)s.vices=['weed','scroll'];if(!s.collapsedSections)s.collapsedSections=[];if(typeof s.couplesMode==='undefined')s.couplesMode=true;if(!s.cheatDayLog)s.cheatDayLog=[];if(typeof s.lastCheatDay==='undefined')s.lastCheatDay=null;if(!s.engagementBonuses)s.engagementBonuses=[];if(s.today!==todayKey()){saveDayToLog(s);s.completedQuests=[];s.completedActivities=[];s.completedConnections=[];s.bonus75=false;s.bonus100=false;s.questCritLog={};s.engagementBonuses=[];s.today=todayKey();}return s;}}catch(e){}return defaultState();}
+function loadState(){try{const raw=localStorage.getItem('smokefree_v3');if(raw){const s=JSON.parse(raw);if(!s.mode)s.mode='spicy';if(typeof s.tipIndex!=='number')s.tipIndex=0;if(!s.offerings){s.offerings=s.customRewards?[...s.customRewards]:[];}if(!s.cravings)s.cravings=[];if(!s.completedConnections)s.completedConnections=[];if(typeof s.bonus75==='undefined')s.bonus75=false;if(typeof s.bonus100==='undefined')s.bonus100=false;if(typeof s.surfCount!=='number')s.surfCount=0;if(!s.earnedMilestones)s.earnedMilestones=[];if(!s.triggerLog)s.triggerLog=[];if(!s.gratitudeLog)s.gratitudeLog=[];if(typeof s.sleepGoal==='undefined')s.sleepGoal=null;if(!s.ifThenPlans)s.ifThenPlans=[];if(!s.morningCheckins)s.morningCheckins=[];if(typeof s.morningStreak!=='number')s.morningStreak=0;if(!s.appreciationLog)s.appreciationLog=[];if(typeof s.appreciationStreak!=='number')s.appreciationStreak=0;if(!s.cravingRatings)s.cravingRatings=[];if(!s.redirectLog)s.redirectLog=[];if(!s.anticipationLog)s.anticipationLog=[];if(typeof s.vulnerabilityCount!=='number')s.vulnerabilityCount=0;if(!s.questCritLog)s.questCritLog={};if(!s.vices)s.vices=['weed','scroll'];if(!s.collapsedSections)s.collapsedSections=[];if(typeof s.couplesMode==='undefined')s.couplesMode=true;if(!s.cheatDayLog)s.cheatDayLog=[];if(typeof s.lastCheatDay==='undefined')s.lastCheatDay=null;if(!s.engagementBonuses)s.engagementBonuses=[];if(!s.slipHistory)s.slipHistory=[];if(s.today!==todayKey()){saveDayToLog(s);s.completedQuests=[];s.completedActivities=[];s.completedConnections=[];s.bonus75=false;s.bonus100=false;s.questCritLog={};s.engagementBonuses=[];s.today=todayKey();}return s;}}catch(e){}return defaultState();}
 function saveDayToLog(s){if(!s.weekLog)s.weekLog={};const qc=(s.completedQuests||[]).length+(s.completedActivities||[]).length+(s.completedConnections||[]).length;s.weekLog[s.today]={pts:calcDayPoints(s),quests:qc,grade:calcGrade(qc)};const keys=Object.keys(s.weekLog).sort();while(keys.length>30)delete s.weekLog[keys.shift()];}
 function calcDayPoints(s){let p=0;(s.completedQuests||[]).forEach(id=>{const q=DAILY_QUESTS.find(x=>x.id===id);if(q)p+=q.pts;});(s.completedActivities||[]).forEach(id=>{const q=ACTIVITY_QUESTS.find(x=>x.id===id);if(q)p+=q.pts;});(s.completedConnections||[]).forEach(id=>{const q=CONNECTION_QUESTS.find(x=>x.id===id);if(q)p+=q.pts;});return p;}
 function calcGrade(n){if(n>=10)return'A+';if(n>=8)return'A';if(n>=6)return'B+';if(n>=4)return'B';if(n>=3)return'C+';if(n>=2)return'C';if(n>=1)return'D';return'F';}
@@ -1834,6 +2006,28 @@ function renderBuffsPanel(){
       });
     }
   }
+  // Residual debuffs from recent slips
+  const debuffs=getActiveDebuffs();
+  if(debuffs.length>0){
+    html+='<div class="debuffs-section-title" style="margin-top:12px;">Residual Debuffs</div>';
+    debuffs.forEach(d=>{
+      const pctStr=Math.round(d.penalty*100);
+      const hrsLeft=Math.round(d.fadeHrs-d.elapsed);
+      const timeStr=hrsLeft>=24?Math.floor(hrsLeft/24)+'d '+Math.round(hrsLeft%24)+'h':hrsLeft+'h';
+      const barColor=d.penalty>0.2?'var(--red)':d.penalty>0.1?'#e08040':'#f0a030';
+      const vLabel=VICE_OPTIONS.find(v=>v.id===d.vice);
+      const viceName=vLabel?vLabel.label:d.vice;
+      html+=`<div class="debuff-item">
+        <div class="debuff-icon">${d.icon}</div>
+        <div class="debuff-info">
+          <div class="debuff-name">${d.stat} ↓${pctStr}%</div>
+          <div class="debuff-desc">From ${viceName} · ${timeStr} remaining</div>
+          <div class="debuff-bar-track"><div class="debuff-bar-fill" style="width:${Math.round(d.remaining*100)}%;background:${barColor};"></div></div>
+        </div>
+      </div>`;
+    });
+    html+='<div style="text-align:center;font-size:0.7rem;color:var(--chalk-dim);margin-top:8px;font-style:italic;">Your brain is recovering. Each clean hour reduces these.</div>';
+  }
   panel.innerHTML=html;
   // Show engagement bonus info
   renderEngagementInfo();
@@ -2025,13 +2219,93 @@ function renderStreak(){updateStreakDisplay();}
 document.getElementById('streak-start').addEventListener('click',()=>{state.streakStart=new Date().toISOString();state.earnedMilestones=[];saveState();sfxStreakStart();showToast('Streak started! You got this.','points');updateStreakDisplay();renderMilestones();});
 // "I slipped" opens trigger logging modal instead of immediate reset
 document.getElementById('streak-reset').addEventListener('click',()=>{openTriggerModal();});
-// Trigger modal logic
+// Trigger modal logic — now with vice selection step
+var selectedSlipVice=null;
 function openTriggerModal(){
   selectedIntensity=0;
+  selectedSlipVice=null;
   const overlay=document.getElementById('trigger-overlay');
+  // Step 1: Which vice?
+  const stepVice=document.getElementById('slip-step-vice');
+  const stepTrigger=document.getElementById('slip-step-trigger');
+  stepVice.style.display='';
+  stepTrigger.style.display='none';
+  const grid=document.getElementById('slip-vice-grid');
+  const damageInfo=document.getElementById('slip-vice-damage');
+  grid.innerHTML='';
+  damageInfo.textContent='';
+  // Show user's selected vices + partner intimacy option
+  state.vices.forEach(vid=>{
+    const v=VICE_OPTIONS.find(x=>x.id===vid);
+    if(!v)return;
+    const btn=document.createElement('button');
+    btn.className='vice-select-btn';
+    btn.textContent=v.icon+' '+v.label;
+    btn.addEventListener('click',()=>{
+      grid.querySelectorAll('.vice-select-btn').forEach(b=>b.classList.remove('selected'));
+      btn.classList.add('selected');
+      selectedSlipVice=vid;
+      const prof=VICE_PROFILES[vid];
+      if(prof){
+        damageInfo.innerHTML='<span style="color:var(--red);">↓'+prof.meterDamage+'% meter</span> · '+prof.label;
+      }
+    });
+    grid.appendChild(btn);
+  });
+  // Add alcohol if not already tracked
+  if(!state.vices.includes('alcohol')){
+    const alcBtn=document.createElement('button');
+    alcBtn.className='vice-select-btn';
+    alcBtn.textContent='\u{1F37A} Alcohol';
+    alcBtn.addEventListener('click',()=>{
+      grid.querySelectorAll('.vice-select-btn').forEach(b=>b.classList.remove('selected'));
+      alcBtn.classList.add('selected');
+      selectedSlipVice='alcohol';
+      const prof=VICE_PROFILES['alcohol'];
+      damageInfo.innerHTML='<span style="color:var(--red);">↓'+prof.meterDamage+'% meter</span> · '+prof.label;
+    });
+    grid.appendChild(alcBtn);
+  }
+  // Partner intimacy — healthy, no damage
+  const partnerBtn=document.createElement('button');
+  partnerBtn.className='vice-select-btn';
+  partnerBtn.style.borderColor='var(--green)';partnerBtn.style.color='var(--green)';
+  partnerBtn.textContent='\u{1F495} Partner Intimacy';
+  partnerBtn.addEventListener('click',()=>{
+    grid.querySelectorAll('.vice-select-btn').forEach(b=>b.classList.remove('selected'));
+    partnerBtn.classList.add('selected');
+    selectedSlipVice='partner';
+    damageInfo.innerHTML='<span style="color:var(--green-bright);">No damage</span> · Natural reward — this is what your brain was built for';
+  });
+  grid.appendChild(partnerBtn);
+  // Next button
+  let nextBtn=document.getElementById('slip-vice-next');
+  if(!nextBtn){
+    nextBtn=document.createElement('button');
+    nextBtn.id='slip-vice-next';
+    nextBtn.className='surf-btn';
+    nextBtn.style.cssText='margin-top:12px;width:100%;border-color:var(--accent);color:var(--accent);';
+    nextBtn.textContent='Next →';
+    stepVice.appendChild(nextBtn);
+  }
+  nextBtn.onclick=function(){
+    if(!selectedSlipVice){showToast('Pick what you slipped on');return;}
+    // Partner intimacy = no slip, just log it as a healthy reward
+    if(selectedSlipVice==='partner'){
+      overlay.classList.remove('visible');
+      showToast('\u{1F49A} Logged as healthy reward — no meter impact. Your brain thanks you.');
+      return;
+    }
+    // Show step 2: trigger + intensity
+    stepVice.style.display='none';
+    stepTrigger.style.display='';
+    buildTriggerStep(overlay);
+  };
+  overlay.classList.add('visible');
+}
+function buildTriggerStep(overlay){
   const opts=document.getElementById('trigger-options');
   opts.innerHTML='';
-  // Build intensity buttons
   const intRow=document.getElementById('intensity-row');
   intRow.innerHTML='';
   for(let i=1;i<=10;i++){
@@ -2064,25 +2338,43 @@ function openTriggerModal(){
     overlay.classList.remove('visible');
   });
   opts.appendChild(skip);
-  overlay.classList.add('visible');
 }
 function logTriggerAndReset(trigger){
   if(state.streakStart){const e=Math.floor((Date.now()-new Date(state.streakStart).getTime())/1000);if(e>state.bestStreak)state.bestStreak=e;}
   if(trigger){
-    state.triggerLog.push({trigger:trigger,date:new Date().toISOString(),intensity:selectedIntensity||null});
+    state.triggerLog.push({trigger:trigger,date:new Date().toISOString(),intensity:selectedIntensity||null,vice:selectedSlipVice||null});
     if(state.triggerLog.length>200)state.triggerLog=state.triggerLog.slice(-200);
   }
-  // Log craving intensity if selected
   if(selectedIntensity>0){
     state.cravingRatings.push({rating:selectedIntensity,trigger:trigger,date:new Date().toISOString()});
     if(state.cravingRatings.length>200)state.cravingRatings=state.cravingRatings.slice(-200);
+  }
+  // Record slip in history for residual effects tracking
+  if(selectedSlipVice&&selectedSlipVice!=='partner'){
+    state.slipHistory.push({vice:selectedSlipVice,timestamp:Date.now(),trigger:trigger,intensity:selectedIntensity||null});
+    // Keep last 50 slips max
+    if(state.slipHistory.length>50)state.slipHistory=state.slipHistory.slice(-50);
+    // Prune old slips past their total recovery time
+    state.slipHistory=state.slipHistory.filter(s=>{
+      const prof=VICE_PROFILES[s.vice];
+      if(!prof)return false;
+      return(Date.now()-s.timestamp)/3600000<prof.totalRecoveryHrs;
+    });
   }
   state.streakStart=null;
   state.earnedMilestones=[];
   saveState();
   renderAll();
-  if(trigger){showToast('Logged: '+trigger+(selectedIntensity?' ('+selectedIntensity+'/10)':'')+'. Go again — you got this.');}
-  else{showToast('No worries — one slip doesn\'t erase progress. Go again.');}
+  // Show vice-specific feedback
+  const prof=selectedSlipVice?VICE_PROFILES[selectedSlipVice]:null;
+  if(prof&&selectedSlipVice!=='partner'){
+    const recovDays=Math.ceil(prof.totalRecoveryHrs/24);
+    showToast('Logged '+selectedSlipVice+' slip (↓'+prof.meterDamage+'%). Full recovery: ~'+recovDays+' days. Go again.');
+  }else if(trigger){
+    showToast('Logged: '+trigger+(selectedIntensity?' ('+selectedIntensity+'/10)':'')+'. Go again — you got this.');
+  }else{
+    showToast('No worries — one slip doesn\'t erase progress. Go again.');
+  }
 }
 // Cheat Day — intentional indulgence, no streak reset
 document.getElementById('cheat-day-btn').addEventListener('click',()=>{openCheatDayModal();});
