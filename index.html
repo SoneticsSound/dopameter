@@ -496,6 +496,12 @@ html { scroll-behavior: smooth; }
     <p style="color:var(--chalk-dim);font-size:0.7rem;max-width:260px;margin-bottom:12px;">Pick at least one. You can change this later in Settings.</p>
     <button class="setup-btn" id="setup-go">Let's Go</button>
     <p style="color:var(--chalk-dim);font-size:0.8rem;max-width:280px;">Your brain keeps score. Now you can too.</p>
+    <div id="restore-hint" style="max-width:300px;margin-top:12px;padding:12px 16px;background:rgba(240,192,64,0.08);border:1px solid var(--gold);border-radius:10px;display:none;">
+      <p style="font-size:0.8rem;color:var(--gold);margin-bottom:6px;font-weight:600;">Returning user?</p>
+      <p style="font-size:0.75rem;color:var(--chalk-dim);margin-bottom:8px;">If you had a backup code, paste it here to restore your data:</p>
+      <input type="text" class="custom-input" id="setup-restore-input" placeholder="Paste backup code..." style="font-size:0.8rem;margin-bottom:6px;" autocomplete="off">
+      <button class="setup-btn" id="setup-restore-btn" style="font-size:0.8rem;padding:8px 16px;">Restore</button>
+    </div>
     <div id="install-hint" style="max-width:300px;margin-top:12px;padding:14px 16px;background:var(--bg-card);border:2px solid var(--border);border-radius:12px;text-align:left;">
       <p style="font-family:'Permanent Marker',cursive;font-size:0.85rem;color:var(--gold);margin-bottom:8px;text-align:center;">Install as an App</p>
       <p style="font-size:0.8rem;color:var(--chalk-dim);margin-bottom:6px;"><strong style="color:var(--chalk);">iPhone (Safari):</strong> Tap the Share button (square with arrow) then "Add to Home Screen"</p>
@@ -763,6 +769,15 @@ html { scroll-behavior: smooth; }
             <button class="add-btn" id="sleep-save" style="padding:8px 14px;">Save</button>
           </div>
         </div>
+        <div style="margin-top:14px;padding-top:14px;border-top:1px solid var(--border);">
+          <span style="font-size:0.95rem;color:var(--chalk);font-weight:600;">Backup &amp; Restore</span>
+          <p style="font-size:0.75rem;color:var(--chalk-dim);margin:4px 0 10px;">Save your data before updating your home screen shortcut. Your backup includes all points, streaks, quests, and history.</p>
+          <div style="display:flex;gap:8px;margin-bottom:8px;">
+            <button class="settings-btn" id="btn-backup" style="border-color:var(--green);color:var(--green);flex:1;">Backup Data</button>
+            <button class="settings-btn" id="btn-restore" style="border-color:var(--gold);color:var(--gold);flex:1;">Restore Data</button>
+          </div>
+          <input type="text" class="custom-input" id="restore-input" placeholder="Paste backup code here..." style="display:none;margin-bottom:8px;" autocomplete="off">
+        </div>
         <div class="settings-row">
           <button class="settings-btn" id="btn-new-day">New Day Reset</button>
           <button class="settings-btn danger" id="btn-clear-all">Clear All Data</button>
@@ -929,48 +944,28 @@ function copyAppLink(){
   var banner=document.getElementById('update-banner');
   if(!inner||!banner) return;
 
-  var isPWA=isStandaloneMode();
-  var bookmarkUpdated=localStorage.getItem('dopameter_bookmark_updated');
   var bannerDismissed=localStorage.getItem('dopameter_banner_dismissed');
+  var hasData=!!localStorage.getItem('smokefree_v3');
 
-  // Priority 1: Old PWA bookmark detected — show until they confirm update
-  if(isPWA&&!bookmarkUpdated){
-    inner.innerHTML=
-      '<div class="pwa-badge">OLD BOOKMARK DETECTED</div>'+
-      '<h3>&#9889; Time to Update!</h3>'+
-      '<p>You\'re running from an old <strong>Clean Streak</strong> shortcut. We\'re <strong>DopaMeter</strong> now — new icon, same app, same data.</p>'+
-      '<p style="font-size:0.85rem;color:var(--gold);margin:6px 0;">Copy this link, then re-add:</p>'+
-      '<div class="copy-link-row">'+
-        '<input class="copy-link-input" id="copy-link-input" value="https://soneticssound.github.io/dopameter/" readonly onclick="this.select()">'+
-        '<button class="copy-btn" id="copy-link-btn" onclick="copyAppLink()">Copy</button>'+
-      '</div>'+
-      '<div class="steps">'+
-        '<span><strong>1.</strong> Copy the link above</span>'+
-        '<span><strong>2.</strong> Delete this old shortcut from your home screen</span>'+
-        '<span><strong>3.</strong> Open the link in Safari (iPhone) or Chrome (Android)</span>'+
-        '<span><strong>4.</strong> Share &#8594; Add to Home Screen</span>'+
-      '</div>'+
-      '<p style="font-size:0.75rem;color:var(--chalk-dim);">Your data is safe — nothing is lost.</p>'+
-      '<button class="dismiss-btn" onclick="dismissBookmarkBanner()">I\'ve Updated!</button>';
-    banner.style.display='block';
+  // If user has existing data, mark banners as seen — they're already using DopaMeter
+  if(hasData&&!bannerDismissed){
+    // Existing user who already has the app working — no need to nag them
+    // They've clearly already updated or don't need to
+    localStorage.setItem('dopameter_banner_dismissed','1');
+    localStorage.setItem('dopameter_bookmark_updated','1');
     return;
   }
 
-  // Priority 2: General rebrand notice for browser users (shows once)
+  // Only show rebrand notice to users who have NEVER dismissed it and have no data
+  // (fresh install from new link — they don't need update instructions)
+  // Skip the banner entirely for fresh installs
+  if(!hasData) return;
+
+  // General rebrand notice — only if somehow they have data but haven't dismissed
   if(!bannerDismissed){
     inner.innerHTML=
-      '<h3>&#9889; DopaMeter v4.0</h3>'+
-      '<p>We rebranded! Clean Streak is now <strong>DopaMeter</strong> — same app, new name &amp; icon.</p>'+
-      '<p>If you have this on your home screen, re-add it for the new icon:</p>'+
-      '<div class="copy-link-row">'+
-        '<input class="copy-link-input" id="copy-link-input" value="https://soneticssound.github.io/dopameter/" readonly onclick="this.select()">'+
-        '<button class="copy-btn" id="copy-link-btn" onclick="copyAppLink()">Copy</button>'+
-      '</div>'+
-      '<div class="steps">'+
-        '<span><strong>iPhone:</strong> Delete shortcut &#8594; Safari &#8594; Share &#8594; Add to Home Screen</span>'+
-        '<span><strong>Android:</strong> Delete shortcut &#8594; Chrome &#8594; Menu &#8594; Add to Home Screen</span>'+
-      '</div>'+
-      '<p style="font-size:0.75rem;color:var(--chalk-dim);">Your data is safe — nothing is lost.</p>'+
+      '<h3>&#9889; Welcome to DopaMeter</h3>'+
+      '<p>Clean Streak got a new name and a new look. Same app, same data, same mission.</p>'+
       '<button class="dismiss-btn" onclick="dismissUpdateBanner()">Got it!</button>';
     banner.style.display='block';
   }
@@ -1654,7 +1649,11 @@ function renderTip(){const tips=getTips();const idx=state.tipIndex%tips.length;d
 document.getElementById('tip-card').addEventListener('click',()=>{const tips=getTips();let newIdx;do{newIdx=Math.floor(Math.random()*tips.length);}while(newIdx===state.tipIndex&&tips.length>1);state.tipIndex=newIdx;saveState();sfxTap();renderTip();});
 const setupScreen=document.getElementById('setup-screen'),mainApp=document.getElementById('main-app');
 let selectedTier=null,isRolling=false,streakInterval=null,delayInterval=null,delaySeconds=600,textOverlayCallback=null,selectedIntensity=0;
-if(state.name)showApp();else{setupScreen.style.display='flex';mainApp.style.display='none';}
+if(state.name){showApp();}else{
+  setupScreen.style.display='flex';mainApp.style.display='none';
+  // Show restore hint on setup screen for returning users who lost data
+  var rh=document.getElementById('restore-hint');if(rh)rh.style.display='block';
+}
 // Vice picker toggle on setup screen
 document.querySelectorAll('#vice-picker .vice-btn').forEach(btn=>{
   btn.addEventListener('click',()=>{btn.classList.toggle('selected');});
@@ -1666,6 +1665,18 @@ document.getElementById('setup-go').addEventListener('click',()=>{
   state.name=name;state.vices=picked;saveState();showApp();
 });
 document.getElementById('setup-name').addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('setup-go').click();});
+// Restore from setup screen
+document.getElementById('setup-restore-btn').addEventListener('click',()=>{
+  var inp=document.getElementById('setup-restore-input'),raw=inp.value.trim();
+  if(!raw){showToast('Paste your backup code first.');return;}
+  try{
+    var json=JSON.parse(decodeURIComponent(escape(atob(raw))));
+    if(!json.name&&!json.points&&json.points!==0)throw new Error('bad');
+    localStorage.setItem('smokefree_v3',JSON.stringify(json));
+    state=loadState();showApp();
+    showToast('Welcome back, '+state.name+'! All data restored.','points');
+  }catch(e){showToast('Invalid backup code. Try copying it again.');}
+});
 function showApp(){setupScreen.style.display='none';mainApp.style.display='block';document.getElementById('mute-toggle').style.display='block';document.getElementById('greeting').textContent=`Keep going, ${state.name}!`;updateModeUI();// Randomize tip on load
 state.tipIndex=Math.floor(Math.random()*getTips().length);renderAll();startStreakTimer();checkTipOfDay();restoreCollapsed();}
 // Collapsible card sections
@@ -2307,6 +2318,43 @@ document.getElementById('share-btn').addEventListener('click',()=>{sfxTap();cons
 document.getElementById('btn-new-day').addEventListener('click',()=>{if(!confirm('Reset today\'s quests? Points and history stay.'))return;saveDayToLog(state);state.completedQuests=[];state.completedActivities=[];state.completedConnections=[];state.questCritLog={};state.bonus75=false;state.bonus100=false;state.today=todayKey();// Also reset morning check-in for today so it can be re-done
 const mcIdx=state.morningCheckins.indexOf(todayKey());if(mcIdx>=0)state.morningCheckins.splice(mcIdx,1);state.morningStreak=Math.max(0,state.morningStreak-1);saveState();renderAll();showToast('New day! Fresh start.');});
 document.getElementById('btn-clear-all').addEventListener('click',()=>{if(!confirm('Clear ALL data? This cannot be undone.'))return;if(!confirm('Are you really sure?'))return;localStorage.removeItem('smokefree_v3');state=defaultState();mainApp.style.display='none';setupScreen.style.display='flex';document.getElementById('mute-toggle').style.display='none';});
+// Backup: encode entire state as base64 and copy to clipboard
+document.getElementById('btn-backup').addEventListener('click',()=>{
+  sfxTap();
+  var raw=localStorage.getItem('smokefree_v3');
+  if(!raw){showToast('No data to backup.');return;}
+  var encoded=btoa(unescape(encodeURIComponent(raw)));
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(encoded).then(function(){
+      sfxJackpot();showToast('Backup code copied! Paste it somewhere safe.','points');
+    });
+  }else{
+    var ta=document.createElement('textarea');ta.value=encoded;ta.style.cssText='position:fixed;left:-9999px';
+    document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);
+    sfxJackpot();showToast('Backup code copied!','points');
+  }
+});
+// Restore: show input field, decode base64 and restore state
+document.getElementById('btn-restore').addEventListener('click',()=>{
+  sfxTap();
+  var inp=document.getElementById('restore-input');
+  if(inp.style.display==='none'){
+    inp.style.display='block';inp.focus();inp.placeholder='Paste your backup code here, then tap Restore again...';
+    showToast('Paste your backup code, then tap Restore again.');
+  }else{
+    var raw=inp.value.trim();
+    if(!raw){showToast('Paste your backup code first.');return;}
+    try{
+      var json=JSON.parse(decodeURIComponent(escape(atob(raw))));
+      if(!json.name&&!json.points&&json.points!==0)throw new Error('bad');
+      if(!confirm('Restore data for "'+json.name+'"? This replaces your current data.'))return;
+      localStorage.setItem('smokefree_v3',JSON.stringify(json));
+      state=loadState();inp.value='';inp.style.display='none';
+      renderAll();sfxJackpot();bigConfetti();
+      showToast('Data restored! Welcome back, '+state.name+'!','points');
+    }catch(e){showToast('Invalid backup code. Try copying it again.');}
+  }
+});
 let toastTimeout=null;
 function showToast(msg,cls){const el=document.getElementById('toast');el.textContent=msg;el.className='toast visible'+(cls?' '+cls:'');sfxToast();clearTimeout(toastTimeout);toastTimeout=setTimeout(()=>{el.classList.remove('visible');},2500);}
 function showPointsPopup(text){const el=document.createElement('div');el.className='points-popup';el.textContent=text;el.style.left=(window.innerWidth/2-30)+'px';el.style.top=(window.innerHeight/2-40)+'px';document.body.appendChild(el);setTimeout(()=>el.remove(),1000);}
