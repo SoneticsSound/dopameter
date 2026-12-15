@@ -121,6 +121,20 @@ body::before {
   background: rgba(224,80,80,0.1); box-shadow: 0 0 20px rgba(224,80,80,0.2); transition: all 0.3s;
 }
 .grade-label { font-size: 0.85rem; color: var(--chalk-dim); margin-top: 6px; }
+.grade-badge { cursor:pointer; }
+/* Grade legend popup */
+.grade-overlay { display:none; position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.75); z-index:9998; justify-content:center; align-items:center; padding:20px; }
+.grade-overlay.visible { display:flex; }
+.grade-legend-box { background:var(--bg-card); border:2px solid var(--gold); border-radius:16px; padding:20px 16px; max-width:320px; width:100%; }
+.grade-legend-box h2 { font-family:'Permanent Marker',cursive; color:var(--gold); font-size:1.1rem; margin:0 0 12px; text-align:center; }
+.grade-row { display:flex; align-items:center; gap:10px; padding:7px 8px; border-radius:8px; margin:3px 0; }
+.grade-row.current { background:rgba(240,192,64,0.12); border:1px solid var(--gold); }
+.grade-row-emoji { font-size:1.3rem; width:28px; text-align:center; }
+.grade-row-letter { font-family:'Permanent Marker',cursive; font-size:1rem; width:32px; }
+.grade-row-info { flex:1; font-size:0.8rem; color:var(--chalk-dim); }
+.grade-row-range { font-family:'Inter',sans-serif; font-size:0.7rem; color:var(--chalk-dim); opacity:0.7; }
+.grade-legend-close { display:block; margin:12px auto 0; padding:8px 24px; border:2px solid var(--gold); border-radius:10px; background:transparent; color:var(--gold); font-family:'Permanent Marker',cursive; font-size:0.9rem; cursor:pointer; }
+.grade-legend-close:active { background:rgba(240,192,64,0.15); }
 .quest-list { display: flex; flex-direction: column; gap: 6px; }
 .quest-item {
   display: flex; align-items: center; gap: 10px; padding: 10px 12px; background: var(--bg);
@@ -540,9 +554,9 @@ html { scroll-behavior: smooth; }
         <div class="stat-box"><div class="value" id="stat-quests">0</div><div class="label">Quests</div></div>
         <div class="stat-box"><div class="value" id="stat-best">0m</div><div class="label">Best Streak</div></div>
       </div>
-      <div class="grade-container">
+      <div class="grade-container" onclick="showGradeLegend()">
         <div class="grade-badge" id="grade-badge">F</div>
-        <div class="grade-label">Today's Grade</div>
+        <div class="grade-label">Today's Grade <span style="font-size:0.7rem;opacity:0.6;">tap for legend</span></div>
       </div>
       <div class="card" id="card-daily">
         <div class="card-title" data-card="card-daily"><span class="star">&#9733;</span> Daily Quests <span class="chevron">&#9660;</span></div>
@@ -867,6 +881,9 @@ html { scroll-behavior: smooth; }
       <button class="surf-btn" id="grat-cancel" style="flex:1;border-color:var(--chalk-dim);color:var(--chalk-dim);font-size:0.8rem;">Cancel</button>
     </div>
   </div>
+</div>
+<div class="grade-overlay" id="grade-overlay" onclick="if(event.target===this)closeGradeLegend()">
+  <div class="grade-legend-box" id="grade-legend-box"></div>
 </div>
 <div class="text-overlay" id="text-overlay">
   <div class="text-overlay-box">
@@ -1643,6 +1660,37 @@ function checkNewDay(){if(state.today!==todayKey()){saveDayToLog(state);state.co
 function renderAll(){checkNewDay();renderStats();renderGrade();renderQuests();renderActivities();renderConnections();renderTiers();renderHistory();renderCustom();renderStreak();renderWeekly();renderTip();renderDopaMeter();renderBonus();renderMilestones();renderTriggerStats();renderIfThenPlans();renderGratitudeLog();renderSleepUI();showRandomIfThen();renderMorningCheckin();renderCravingAvg();renderAppreciationLog();renderRedirectLog();renderAnticipationLog();renderViceSettings();renderCouplesToggle();renderEngagementInfo();}
 function renderStats(){document.getElementById('stat-points').textContent=state.points;const rp=document.getElementById('roller-points');if(rp)rp.textContent=state.points;document.getElementById('stat-quests').textContent=state.totalQuestsCompleted;const h=Math.floor(state.bestStreak/3600),m=Math.floor((state.bestStreak%3600)/60);document.getElementById('stat-best').textContent=h>0?`${h}h${m>0?m+'m':''}`:`${m}m`;}
 function renderGrade(){const n=state.completedQuests.length+state.completedActivities.length+(state.completedConnections||[]).length;const grade=calcGrade(n),color=gradeColor(grade);const b=document.getElementById('grade-badge');b.innerHTML=`<span style="font-size:1.6rem;line-height:1;">${gradeEmoji(grade)}</span><span style="font-size:1.4rem;">${grade}</span>`;b.style.borderColor=color;b.style.color=color;b.style.background=color+'18';b.style.boxShadow=`0 0 20px ${color}33`;}
+// Grade legend popup — shows all grade tiers with emojis and descriptors
+var GRADE_LEGEND=[
+  {grade:'A+',range:'10+',emoji:'\u{1F607}',desc:'Angelic — absolutely crushed it',color:'#50c878'},
+  {grade:'A',range:'8-9',emoji:'\u{1F525}',desc:'On fire — serious momentum',color:'#50c878'},
+  {grade:'B+',range:'6-7',emoji:'\u{1F4AA}',desc:'Strong — putting in real work',color:'#70c8a8'},
+  {grade:'B',range:'4-5',emoji:'\u{1F624}',desc:'Determined — grinding it out',color:'#90c8c8'},
+  {grade:'C+',range:'3',emoji:'\u{1FAE1}',desc:'Getting there — every quest counts',color:'#f0c040'},
+  {grade:'C',range:'2',emoji:'\u{1F62C}',desc:'Hanging on — keep pushing',color:'#f0a030'},
+  {grade:'D',range:'1',emoji:'\u{1F60F}',desc:'Showed up — that\'s something',color:'#e08040'},
+  {grade:'F',range:'0',emoji:'\u{1F608}',desc:'No quests yet — tap one to start',color:'#e05050'},
+];
+function showGradeLegend(){
+  sfxTap();
+  var currentN=state.completedQuests.length+state.completedActivities.length+(state.completedConnections||[]).length;
+  var currentGrade=calcGrade(currentN);
+  var box=document.getElementById('grade-legend-box');
+  var html='<h2>Grade Legend</h2>';
+  GRADE_LEGEND.forEach(function(g){
+    var isCurrent=g.grade===currentGrade;
+    html+='<div class="grade-row'+(isCurrent?' current':'')+'">';
+    html+='<div class="grade-row-emoji">'+g.emoji+'</div>';
+    html+='<div class="grade-row-letter" style="color:'+g.color+'">'+g.grade+'</div>';
+    html+='<div><div class="grade-row-info" style="color:'+(isCurrent?'var(--chalk)':'var(--chalk-dim)')+'">'+g.desc+'</div>';
+    html+='<div class="grade-row-range">'+g.range+' quests</div></div>';
+    html+='</div>';
+  });
+  html+='<button class="grade-legend-close" onclick="closeGradeLegend()">Got it!</button>';
+  box.innerHTML=html;
+  document.getElementById('grade-overlay').classList.add('visible');
+}
+function closeGradeLegend(){document.getElementById('grade-overlay').classList.remove('visible');}
 function getQuestArr(type){return type==='quest'?state.completedQuests:type==='activity'?state.completedActivities:(state.completedConnections||[]);}
 function buildQuestItem(q,type){const done=getQuestArr(type).includes(q.id);const el=document.createElement('div');el.className=`quest-item${done?' completed':''}`;el.dataset.qid=q.id;el.innerHTML=`<div class="quest-check">${done?'&#10003;':''}</div><div class="quest-info"><div class="quest-name">${q.name}</div></div><div class="quest-pts">+${q.pts}</div>`;el.addEventListener('click',()=>toggleQuest(q,type));return el;}
 function renderQuests(){const list=document.getElementById('quest-list');list.innerHTML='';filterByVice(DAILY_QUESTS).forEach(q=>{
