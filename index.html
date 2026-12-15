@@ -900,8 +900,8 @@ html { scroll-behavior: smooth; }
 <div class="trigger-overlay" id="trigger-overlay">
   <div class="trigger-box">
     <div id="slip-step-vice">
-      <h2>What did you slip on?</h2>
-      <p>Different vices hit your nervous system differently.</p>
+      <h2>Log an Event</h2>
+      <p>Different activities hit your nervous system differently.</p>
       <div class="vice-select-grid" id="slip-vice-grid"></div>
       <div id="slip-vice-damage" style="font-size:0.75rem;color:var(--chalk-dim);text-align:center;margin:8px 0;min-height:2em;"></div>
     </div>
@@ -1789,9 +1789,9 @@ function sfxCrit(){if(muted)return;const ctx=ensureAudio(),now=ctx.currentTime;c
 const muteBtn=document.getElementById('mute-toggle');
 muteBtn.addEventListener('click',()=>{muted=!muted;muteBtn.innerHTML=muted?'&#128263;':'&#128266;';sfxTap();});
 let state=loadState();
-function defaultState(){return{name:'',points:0,completedQuests:[],completedActivities:[],completedConnections:[],streakStart:null,bestStreak:0,totalQuestsCompleted:0,rollHistory:[],customRewards:[],offerings:[],cravings:[],today:todayKey(),weekLog:{},mode:'spicy',tipIndex:0,bonus75:false,bonus100:false,surfCount:0,earnedMilestones:[],triggerLog:[],gratitudeLog:[],sleepGoal:null,ifThenPlans:[],morningCheckins:[],morningStreak:0,appreciationLog:[],appreciationStreak:0,cravingRatings:[],redirectLog:[],anticipationLog:[],vulnerabilityCount:0,questCritLog:{},vices:['weed','scroll'],collapsedSections:[],couplesMode:true,cheatDayLog:[],lastCheatDay:null,engagementBonuses:[],slipHistory:[]};}
+function defaultState(){return{name:'',points:0,completedQuests:[],completedActivities:[],completedConnections:[],streakStart:null,bestStreak:0,totalQuestsCompleted:0,rollHistory:[],customRewards:[],offerings:[],cravings:[],today:todayKey(),weekLog:{},mode:'spicy',tipIndex:0,bonus75:false,bonus100:false,surfCount:0,earnedMilestones:[],triggerLog:[],gratitudeLog:[],sleepGoal:null,ifThenPlans:[],morningCheckins:[],morningStreak:0,appreciationLog:[],appreciationStreak:0,cravingRatings:[],redirectLog:[],anticipationLog:[],vulnerabilityCount:0,questCritLog:{},vices:['weed','scroll'],collapsedSections:[],couplesMode:true,cheatDayLog:[],lastCheatDay:null,engagementBonuses:[],slipHistory:[],healthyRewards:[]};}
 function todayKey(){return new Date().toISOString().slice(0,10);}
-function loadState(){try{const raw=localStorage.getItem('smokefree_v3');if(raw){const s=JSON.parse(raw);if(!s.mode)s.mode='spicy';if(typeof s.tipIndex!=='number')s.tipIndex=0;if(!s.offerings){s.offerings=s.customRewards?[...s.customRewards]:[];}if(!s.cravings)s.cravings=[];if(!s.completedConnections)s.completedConnections=[];if(typeof s.bonus75==='undefined')s.bonus75=false;if(typeof s.bonus100==='undefined')s.bonus100=false;if(typeof s.surfCount!=='number')s.surfCount=0;if(!s.earnedMilestones)s.earnedMilestones=[];if(!s.triggerLog)s.triggerLog=[];if(!s.gratitudeLog)s.gratitudeLog=[];if(typeof s.sleepGoal==='undefined')s.sleepGoal=null;if(!s.ifThenPlans)s.ifThenPlans=[];if(!s.morningCheckins)s.morningCheckins=[];if(typeof s.morningStreak!=='number')s.morningStreak=0;if(!s.appreciationLog)s.appreciationLog=[];if(typeof s.appreciationStreak!=='number')s.appreciationStreak=0;if(!s.cravingRatings)s.cravingRatings=[];if(!s.redirectLog)s.redirectLog=[];if(!s.anticipationLog)s.anticipationLog=[];if(typeof s.vulnerabilityCount!=='number')s.vulnerabilityCount=0;if(!s.questCritLog)s.questCritLog={};if(!s.vices)s.vices=['weed','scroll'];if(!s.collapsedSections)s.collapsedSections=[];if(typeof s.couplesMode==='undefined')s.couplesMode=true;if(!s.cheatDayLog)s.cheatDayLog=[];if(typeof s.lastCheatDay==='undefined')s.lastCheatDay=null;if(!s.engagementBonuses)s.engagementBonuses=[];if(!s.slipHistory)s.slipHistory=[];if(s.today!==todayKey()){saveDayToLog(s);s.completedQuests=[];s.completedActivities=[];s.completedConnections=[];s.bonus75=false;s.bonus100=false;s.questCritLog={};s.engagementBonuses=[];s.today=todayKey();}return s;}}catch(e){}return defaultState();}
+function loadState(){try{const raw=localStorage.getItem('smokefree_v3');if(raw){const s=JSON.parse(raw);if(!s.mode)s.mode='spicy';if(typeof s.tipIndex!=='number')s.tipIndex=0;if(!s.offerings){s.offerings=s.customRewards?[...s.customRewards]:[];}if(!s.cravings)s.cravings=[];if(!s.completedConnections)s.completedConnections=[];if(typeof s.bonus75==='undefined')s.bonus75=false;if(typeof s.bonus100==='undefined')s.bonus100=false;if(typeof s.surfCount!=='number')s.surfCount=0;if(!s.earnedMilestones)s.earnedMilestones=[];if(!s.triggerLog)s.triggerLog=[];if(!s.gratitudeLog)s.gratitudeLog=[];if(typeof s.sleepGoal==='undefined')s.sleepGoal=null;if(!s.ifThenPlans)s.ifThenPlans=[];if(!s.morningCheckins)s.morningCheckins=[];if(typeof s.morningStreak!=='number')s.morningStreak=0;if(!s.appreciationLog)s.appreciationLog=[];if(typeof s.appreciationStreak!=='number')s.appreciationStreak=0;if(!s.cravingRatings)s.cravingRatings=[];if(!s.redirectLog)s.redirectLog=[];if(!s.anticipationLog)s.anticipationLog=[];if(typeof s.vulnerabilityCount!=='number')s.vulnerabilityCount=0;if(!s.questCritLog)s.questCritLog={};if(!s.vices)s.vices=['weed','scroll'];if(!s.collapsedSections)s.collapsedSections=[];if(typeof s.couplesMode==='undefined')s.couplesMode=true;if(!s.cheatDayLog)s.cheatDayLog=[];if(typeof s.lastCheatDay==='undefined')s.lastCheatDay=null;if(!s.engagementBonuses)s.engagementBonuses=[];if(!s.slipHistory)s.slipHistory=[];if(!s.healthyRewards)s.healthyRewards=[];if(s.today!==todayKey()){saveDayToLog(s);s.completedQuests=[];s.completedActivities=[];s.completedConnections=[];s.bonus75=false;s.bonus100=false;s.questCritLog={};s.engagementBonuses=[];s.today=todayKey();}return s;}}catch(e){}return defaultState();}
 function saveDayToLog(s){if(!s.weekLog)s.weekLog={};const qc=(s.completedQuests||[]).length+(s.completedActivities||[]).length+(s.completedConnections||[]).length;s.weekLog[s.today]={pts:calcDayPoints(s),quests:qc,grade:calcGrade(qc)};const keys=Object.keys(s.weekLog).sort();while(keys.length>30)delete s.weekLog[keys.shift()];}
 function calcDayPoints(s){let p=0;(s.completedQuests||[]).forEach(id=>{const q=DAILY_QUESTS.find(x=>x.id===id);if(q)p+=q.pts;});(s.completedActivities||[]).forEach(id=>{const q=ACTIVITY_QUESTS.find(x=>x.id===id);if(q)p+=q.pts;});(s.completedConnections||[]).forEach(id=>{const q=CONNECTION_QUESTS.find(x=>x.id===id);if(q)p+=q.pts;});return p;}
 function calcGrade(n){if(n>=10)return'A+';if(n>=8)return'A';if(n>=6)return'B+';if(n>=4)return'B';if(n>=3)return'C+';if(n>=2)return'C';if(n>=1)return'D';return'F';}
@@ -2004,6 +2004,19 @@ function renderBuffsPanel(){
         const ms=MILESTONES.find(m=>m.id===id);
         if(ms)html+=`<div class="buff-item achievement"><div class="buff-icon">${ms.icon}</div><div class="buff-info"><div class="buff-name">${ms.name}</div><div class="buff-desc">${ms.science}</div></div></div>`;
       });
+    }
+  }
+  // Healthy rewards — partner intimacy buffs (last 48 hours)
+  const recentRewards=(state.healthyRewards||[]).filter(r=>Date.now()-r.timestamp<48*3600000);
+  if(recentRewards.length>0){
+    html+='<div class="buffs-section-title" style="margin-top:12px;color:var(--green-bright);border-color:rgba(80,200,120,0.3);">Healthy Rewards</div>';
+    const partnerCount=recentRewards.filter(r=>r.type==='partner').length;
+    if(partnerCount>0){
+      const lastPartner=recentRewards.filter(r=>r.type==='partner').sort((a,b)=>b.timestamp-a.timestamp)[0];
+      const hrsAgo=Math.floor((Date.now()-lastPartner.timestamp)/3600000);
+      const timeAgo=hrsAgo<1?'just now':hrsAgo+'h ago';
+      html+=`<div class="buff-item"><div class="buff-icon">\u{1F495}</div><div class="buff-info"><div class="buff-name" style="color:var(--green-bright);">Oxytocin Boost</div><div class="buff-desc">Partner intimacy logged ${timeAgo}. Bonding hormones active, stress reduced, reward pathways reinforced.</div></div></div>`;
+      if(partnerCount>1)html+=`<div style="text-align:center;font-size:0.7rem;color:var(--green-bright);margin-top:4px;">${partnerCount}x partner intimacy in 48h — your bonding circuits are thriving</div>`;
     }
   }
   // Residual debuffs from recent slips
@@ -2290,10 +2303,24 @@ function openTriggerModal(){
   }
   nextBtn.onclick=function(){
     if(!selectedSlipVice){showToast('Pick what you slipped on');return;}
-    // Partner intimacy = no slip, just log it as a healthy reward
+    // Partner intimacy = no slip, healthy reward with buff + points
     if(selectedSlipVice==='partner'){
       overlay.classList.remove('visible');
-      showToast('\u{1F49A} Logged as healthy reward — no meter impact. Your brain thanks you.');
+      // Award points like an activity quest
+      var partnerPts=25;
+      var crit=critCheck(partnerPts);
+      state.points+=crit.pts;
+      state.totalQuestsCompleted++;
+      // Log as healthy reward event for buffs panel
+      if(!state.healthyRewards)state.healthyRewards=[];
+      state.healthyRewards.push({type:'partner',timestamp:Date.now()});
+      if(state.healthyRewards.length>50)state.healthyRewards=state.healthyRewards.slice(-50);
+      saveState();renderAll();
+      if(crit.isCrit){
+        sfxCrit();showToast('\u{1F49A} Partner intimacy logged! CRIT +'+crit.pts+'pts! Oxytocin flowing.');
+      }else{
+        sfxComplete();showToast('\u{1F49A} +'+partnerPts+'pts — healthy reward logged. Your brain thanks you.');
+      }
       return;
     }
     // Show step 2: trigger + intensity
