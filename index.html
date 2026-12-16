@@ -456,6 +456,13 @@ html { scroll-behavior: smooth; }
 .debuff-bar-fill { height:100%; border-radius:3px; transition:width 0.5s ease; }
 .debuff-time { font-size:0.65rem; color:var(--chalk-dim); margin-top:2px; }
 .debuffs-section-title { font-family:'Permanent Marker',sans-serif; font-size:0.8rem; color:var(--red); margin:8px 0 6px; padding-bottom:4px; border-bottom:1px solid rgba(224,80,80,0.2); }
+.neuro-stats { margin-bottom:12px; }
+.neuro-stat-row { display:flex; align-items:center; gap:8px; margin:6px 0; }
+.neuro-stat-icon { font-size:1rem; width:20px; text-align:center; flex-shrink:0; }
+.neuro-stat-label { font-size:0.72rem; color:var(--chalk-dim); width:85px; flex-shrink:0; }
+.neuro-stat-bar-track { flex:1; height:10px; background:var(--bg-deep); border-radius:5px; overflow:hidden; position:relative; }
+.neuro-stat-bar-fill { height:100%; border-radius:5px; transition:width 0.6s ease; }
+.neuro-stat-pct { font-size:0.7rem; color:var(--chalk); width:36px; text-align:right; flex-shrink:0; font-weight:600; }
 .healthy-reward-item { display:flex; align-items:center; gap:10px; padding:8px 0; }
 .healthy-reward-item .buff-icon { color:var(--green-bright); }
 .healthy-reward-item .buff-name { color:var(--green-bright); }
@@ -878,7 +885,7 @@ html { scroll-behavior: smooth; }
           <p style="font-size:0.8rem;color:var(--chalk-dim);margin-bottom:4px;">Built By Kyle, Inspired By Sarah</p>
           <p style="font-size:0.75rem;color:var(--chalk-dim);font-style:italic;">The opposite of addiction isn't sobriety — it's connection.</p>
           <p style="font-size:0.7rem;color:var(--chalk-dim);margin-top:4px;">— Dr. Gabor Mat&#233;</p>
-          <p style="font-family:'Inter',sans-serif;font-size:0.6rem;color:var(--chalk-dim);margin-top:12px;opacity:0.5;">v4.3.0</p>
+          <p style="font-family:'Inter',sans-serif;font-size:0.6rem;color:var(--chalk-dim);margin-top:12px;opacity:0.5;">v4.4.0</p>
         </div>
       </div>
     </div>
@@ -1020,10 +1027,18 @@ function copyAppLink(){
 })();
 
 // Auto-update: fetch server version, reload if this page is stale
-var APP_VERSION='4.2.0';
+var APP_VERSION='4.4.0';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(v){v=v.trim();if(v&&v!==APP_VERSION){window.location.reload();}}).catch(function(){});
 // Changelog — add new entries at the top, oldest at the bottom
 var CHANGELOG = [
+  { version:'4.4.0', notes:[
+    'Neurological Stats dashboard — 5 live stat bars show your brain function in real time',
+    'Dopamine Baseline, Impulse Control, Natural Arousal, Motivation, Social Connection',
+    'Stats recover with clean time and drop when you slip — see the real cost',
+    'Debuff penalties from slips show as red arrows on affected stats',
+    'Oxytocin boost from partner intimacy raises all stats',
+    'Fixed redirect loop from service worker on repo rename',
+  ]},
   { version:'4.2.0', notes:[
     'DopaMeter card moved to the top — it\'s the star of the show',
     'Tap the DopaMeter to see your Active Buffs — real neuroscience benefits happening right now',
@@ -1978,13 +1993,67 @@ function toggleBuffsPanel(){
   arrow.innerHTML=visible?'▾':'▸';
   sfxTap();
 }
+// Neurological stat bars — calculates current brain function from streak time + active debuffs
+function renderNeuroStats(hrs){
+  // Base stats recover with clean time (same curve as the DopaMeter)
+  function baseFromHrs(h){
+    if(h<1)return 0.05;
+    if(h<6)return 0.10+((h-1)/5)*0.20;
+    if(h<12)return 0.30+((h-6)/6)*0.30;
+    if(h<24)return 0.60+((h-12)/12)*0.25;
+    if(h<48)return 0.85+((h-24)/24)*0.10;
+    return 0.98;
+  }
+  const base=state.streakStart?baseFromHrs(hrs):0.05;
+  // Define the five neurological stats
+  const STATS=[
+    {key:'Dopamine Baseline', icon:'\u{26A1}', base:base},
+    {key:'Impulse Control',   icon:'\u{1F9E0}', base:Math.min(base*1.05,0.98)},
+    {key:'Natural Arousal',   icon:'\u{2764}️', base:Math.min(base*0.90,0.98)},
+    {key:'Motivation',        icon:'\u{1F525}', base:Math.min(base*0.95,0.98)},
+    {key:'Social Connection', icon:'\u{1F465}', base:Math.min(base*1.02,0.98)},
+  ];
+  // Get active debuffs and apply penalties
+  const debuffs=getActiveDebuffs();
+  const debuffMap={};
+  debuffs.forEach(d=>{debuffMap[d.stat]=d.penalty;});
+  // Check for oxytocin boost from recent partner intimacy
+  const recentPartner=(state.healthyRewards||[]).filter(r=>r.type==='partner'&&Date.now()-r.timestamp<48*3600000);
+  const oxyBoost=recentPartner.length>0?0.05*Math.min(recentPartner.length,3):0;
+  let out='<div class="neuro-stats"><div class="buffs-section-title">Neurological Stats</div>';
+  STATS.forEach(s=>{
+    const penalty=debuffMap[s.key]||0;
+    // Apply debuff penalty and oxytocin boost
+    let val=Math.max(0.02,Math.min(0.98,s.base-penalty+oxyBoost));
+    const pct=Math.round(val*100);
+    // Color: red < 30, orange < 50, yellow < 70, green < 85, gold >= 85
+    let color;
+    if(pct<30)color='#e05050';
+    else if(pct<50)color='#e08040';
+    else if(pct<70)color='#f0c040';
+    else if(pct<85)color='#50c878';
+    else color='var(--gold)';
+    // Show debuff indicator if this stat is penalized
+    const penaltyStr=penalty>0?' <span style="color:var(--red);font-size:0.65rem;">↓'+Math.round(penalty*100)+'%</span>':'';
+    out+=`<div class="neuro-stat-row">
+      <div class="neuro-stat-icon">${s.icon}</div>
+      <div class="neuro-stat-label">${s.key}${penaltyStr}</div>
+      <div class="neuro-stat-bar-track"><div class="neuro-stat-bar-fill" style="width:${pct}%;background:${color};"></div></div>
+      <div class="neuro-stat-pct" style="color:${color};">${pct}%</div>
+    </div>`;
+  });
+  out+='</div>';
+  return out;
+}
 function renderBuffsPanel(){
   const panel=document.getElementById('buffs-panel');
   if(!panel||!panel.classList.contains('visible'))return;
   const hrs=state.streakStart?(Date.now()-new Date(state.streakStart).getTime())/3600000:0;
   let html='';
+  // --- Neurological stat bars: show current brain function levels ---
+  html+=renderNeuroStats(hrs);
   if(!state.streakStart){
-    html='<div class="no-buffs">Start a streak to activate buffs</div>';
+    html+='<div class="no-buffs">Start a streak to activate buffs</div>';
   }else{
     // Active neuroscience buffs
     const activeBuffs=NEURO_BUFFS.filter(b=>hrs>=b.hrs);
