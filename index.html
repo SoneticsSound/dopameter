@@ -443,7 +443,8 @@ html { scroll-behavior: smooth; }
 /* Update notification banner */
 /* Active Buffs panel */
 .buffs-toggle { cursor:pointer; user-select:none; }
-.buffs-toggle .expand-arrow { font-size:0.7rem; color:var(--chalk-dim); margin-left:6px; transition:transform 0.2s; }
+.buffs-toggle .expand-arrow { font-size:1.1rem; color:var(--gold); margin-left:8px; transition:transform 0.2s; }
+.buffs-toggle:active .expand-arrow { transform:scale(1.3); }
 .buffs-panel { display:none; margin-top:12px; padding-top:12px; border-top:1px solid var(--border); }
 .buffs-panel.visible { display:block; }
 /* Debuff items */
@@ -1993,6 +1994,104 @@ function toggleBuffsPanel(){
   arrow.innerHTML=visible?'▾':'▸';
   sfxTap();
 }
+// Stat explanation data — what each vice does to each neurological stat
+const STAT_EXPLANATIONS={
+  'Dopamine Baseline':{
+    icon:'\u{26A1}',
+    desc:'Your brain\'s resting reward sensitivity. Higher = everyday pleasures feel rewarding. Lower = nothing feels like enough.',
+    viceEffects:{
+      porn:'Supernormal stimulus causes massive spike (250%) followed by receptor downregulation. Your brain literally reduces the number of dopamine receptors to protect itself.',
+      weed:'THC floods CB1 receptors, which modulate dopamine release. Daily use suppresses natural dopamine production, leaving your baseline chronically low.',
+      nicotine:'Nicotine directly triggers dopamine release in the nucleus accumbens. Frequent use trains your brain to expect external stimulation.',
+      scroll:'Variable reward pattern (like a slot machine) keeps dopamine spiking in micro-doses. Your brain adapts by raising the threshold for satisfaction.',
+      gambling:'Massive dopamine spikes from anticipation of reward. The near-miss effect is neurologically identical to a win, keeping you hooked.',
+      alcohol:'Alcohol increases dopamine indirectly through GABA. Chronic use depletes dopamine reserves and downregulates receptors.',
+      food:'Sugar triggers dopamine release similar to mild drugs. Binge eating creates a spike-crash cycle that lowers baseline over time.',
+    }
+  },
+  'Impulse Control':{
+    icon:'\u{1F9E0}',
+    desc:'Your prefrontal cortex\'s ability to override urges. This is the brain\'s brake pedal — when it\'s weak, you act before you think.',
+    viceEffects:{
+      porn:'Weakens prefrontal cortex executive function. The more you override your own "I should stop" signal, the weaker that signal gets.',
+      weed:'THC impairs prefrontal cortex activity for days after use. Impulse control is literally the last function to recover.',
+      nicotine:'Creates powerful conditioned response — specific situations trigger automatic reaching behavior that bypasses conscious choice.',
+      scroll:'Trains your thumb to open apps without conscious decision. The behavior becomes automatic, bypassing the prefrontal cortex entirely.',
+      gambling:'Risk assessment circuits get recalibrated. What felt like a bad bet starts feeling reasonable.',
+      alcohol:'Alcohol directly suppresses prefrontal cortex function. Even moderate drinking reduces impulse control for 24-72 hours.',
+      food:'Sugar cravings activate the same compulsive circuits as harder substances. The "just one more" loop is neurologically identical.',
+    }
+  },
+  'Natural Arousal':{
+    icon:'\u{2764}️',
+    desc:'Your ability to be aroused by real people and genuine intimacy. This is about your body responding to actual human connection, not pixels.',
+    viceEffects:{
+      porn:'This is the big one. Porn-induced erectile dysfunction (PIED) is real. Your brain gets calibrated to novelty and intensity that reality can\'t match. Recovery takes 2-14 weeks.',
+      weed:'Can reduce testosterone over time and dull physical sensation. Some report enhanced experience, but chronic use typically reduces natural drive.',
+      alcohol:'Whiskey dick is neuroscience — alcohol suppresses signals between brain and body. Chronic use reduces testosterone production.',
+    }
+  },
+  'Motivation':{
+    icon:'\u{1F525}',
+    desc:'Your drive to pursue goals, create things, and engage with life. Motivation runs on dopamine — when the tank is empty, nothing feels worth doing.',
+    viceEffects:{
+      porn:'Post-orgasm prolactin surge creates the "what am I doing with my life" feeling. High prolactin suppresses motivation for hours to days.',
+      weed:'Amotivational syndrome is well-documented. THC satisfies the reward circuit without requiring effort, training your brain that effort isn\'t necessary.',
+      nicotine:'Nicotine temporarily boosts focus and motivation, then crashes below baseline. The withdrawal makes everything feel harder than it should.',
+      scroll:'Micro-rewards from scrolling satisfy the brain\'s novelty-seeking without producing anything. Why build when you can browse?',
+      gambling:'The highs from wins make normal accomplishments feel boring by comparison. Why work for $20/hour when you could win $500?',
+    }
+  },
+  'Social Connection':{
+    icon:'\u{1F465}',
+    desc:'Your desire and ability to connect with other humans. Isolation is both a symptom and a cause of dopamine dysfunction.',
+    viceEffects:{
+      porn:'Creates shame-based isolation. Also satisfies intimacy needs artificially, reducing drive to pursue real relationships.',
+      weed:'Can feel social but actually reduces emotional depth of interactions. Chronic use correlates with smaller social circles.',
+      scroll:'Replaces real social interaction with parasocial relationships. Following someone\'s life is not the same as being in it.',
+      alcohol:'Feels social in the moment but creates avoidance patterns when sober. "I need a drink to be social" = your natural social skills atrophying.',
+    }
+  },
+};
+// Show stat explanation popup when tapping a stat name
+function showStatPopup(statKey){
+  const info=STAT_EXPLANATIONS[statKey];
+  if(!info)return;
+  // Build vice impact list from user's tracked vices
+  let viceHtml='';
+  const allVices=[...new Set([...(state.vices||[]),'alcohol'])];
+  allVices.forEach(vid=>{
+    const effect=info.viceEffects[vid];
+    if(!effect)return;
+    const v=VICE_OPTIONS.find(x=>x.id===vid);
+    const vName=v?v.label:vid;
+    const prof=VICE_PROFILES[vid];
+    const eff=prof?prof.residualEffects.find(e=>e.stat===statKey):null;
+    const penalty=eff?'↓'+Math.round(eff.maxPenalty*100)+'% for '+Math.round(eff.fadeHrs/24)+'d':'';
+    viceHtml+=`<div style="margin:8px 0;padding:8px 10px;background:rgba(224,80,80,0.08);border-left:3px solid var(--red);border-radius:0 6px 6px 0;">
+      <div style="font-size:0.8rem;font-weight:600;color:var(--chalk);">${vName}${penalty?' <span style="color:var(--red);font-size:0.7rem;">'+penalty+'</span>':''}</div>
+      <div style="font-size:0.72rem;color:var(--chalk-dim);line-height:1.4;margin-top:4px;">${effect}</div>
+    </div>`;
+  });
+  // Create overlay popup
+  let popup=document.getElementById('stat-popup');
+  if(!popup){
+    popup=document.createElement('div');
+    popup.id='stat-popup';
+    popup.style.cssText='position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,0.7);padding:16px;';
+    document.body.appendChild(popup);
+  }
+  popup.innerHTML=`<div style="background:var(--bg-card);border:1px solid var(--border);border-radius:16px;padding:20px;max-width:380px;width:100%;max-height:80vh;overflow-y:auto;-webkit-overflow-scrolling:touch;">
+    <div style="font-size:1.3rem;text-align:center;margin-bottom:4px;">${info.icon}</div>
+    <div style="font-family:'Permanent Marker',sans-serif;font-size:1.1rem;color:var(--gold);text-align:center;margin-bottom:8px;">${statKey}</div>
+    <div style="font-size:0.8rem;color:var(--chalk);line-height:1.5;margin-bottom:12px;">${info.desc}</div>
+    <div style="font-family:'Permanent Marker',sans-serif;font-size:0.8rem;color:var(--red);margin-bottom:6px;">How Your Vices Affect This</div>
+    ${viceHtml||'<div style="font-size:0.75rem;color:var(--chalk-dim);">None of your tracked vices directly impact this stat.</div>'}
+    <button onclick="document.getElementById('stat-popup').style.display='none'" style="margin-top:12px;width:100%;padding:10px;background:transparent;border:1px solid var(--border);border-radius:10px;color:var(--chalk);font-size:0.85rem;cursor:pointer;">Got it</button>
+  </div>`;
+  popup.style.display='flex';
+  popup.addEventListener('click',e=>{if(e.target===popup)popup.style.display='none';});
+}
 // Neurological stat bars — calculates current brain function from streak time + active debuffs
 function renderNeuroStats(hrs){
   // Base stats recover with clean time (same curve as the DopaMeter)
@@ -2035,9 +2134,12 @@ function renderNeuroStats(hrs){
     else color='var(--gold)';
     // Show debuff indicator if this stat is penalized
     const penaltyStr=penalty>0?' <span style="color:var(--red);font-size:0.65rem;">↓'+Math.round(penalty*100)+'%</span>':'';
+    const hasInfo=STAT_EXPLANATIONS[s.key]?true:false;
+    const tapStyle=hasInfo?'cursor:pointer;text-decoration:underline;text-decoration-style:dotted;text-underline-offset:2px;':'';
+    const tapAttr=hasInfo?` onclick="showStatPopup('${s.key}')"`:''
     out+=`<div class="neuro-stat-row">
       <div class="neuro-stat-icon">${s.icon}</div>
-      <div class="neuro-stat-label">${s.key}${penaltyStr}</div>
+      <div class="neuro-stat-label" style="${tapStyle}"${tapAttr}>${s.key}${penaltyStr}</div>
       <div class="neuro-stat-bar-track"><div class="neuro-stat-bar-fill" style="width:${pct}%;background:${color};"></div></div>
       <div class="neuro-stat-pct" style="color:${color};">${pct}%</div>
     </div>`;
@@ -2307,12 +2409,26 @@ document.getElementById('streak-start').addEventListener('click',()=>{state.stre
 // "I slipped" opens trigger logging modal instead of immediate reset
 document.getElementById('streak-reset').addEventListener('click',()=>{openTriggerModal();});
 // Trigger modal logic — now with vice selection step
+var selectedSlipVices=[];
 var selectedSlipVice=null;
+// Encouraging slip messages — you logged it, that's the win
+const SLIP_ENCOURAGEMENT=[
+  'Logged it. Awareness is the whole game — you\'re still playing.',
+  'One slip doesn\'t delete progress. Your brain remembers every clean hour.',
+  'You came back and logged it. Most people never do that.',
+  'The fact that you\'re tracking this means you\'re already different.',
+  'Every relapse teaches you something. What was the trigger?',
+  'Your streak reset, not your growth. Those aren\'t the same thing.',
+  'Logged. Now you know exactly what it costs. Knowledge is power.',
+  'This is data, not defeat. You\'re still in the fight.',
+  'Recovery isn\'t a straight line. It\'s a staircase with landings.',
+  'You didn\'t hide from it — you logged it. That takes guts.',
+];
 function openTriggerModal(){
   selectedIntensity=0;
   selectedSlipVice=null;
+  selectedSlipVices=[];
   const overlay=document.getElementById('trigger-overlay');
-  // Step 1: Which vice?
   const stepVice=document.getElementById('slip-step-vice');
   const stepTrigger=document.getElementById('slip-step-trigger');
   stepVice.style.display='';
@@ -2320,8 +2436,29 @@ function openTriggerModal(){
   const grid=document.getElementById('slip-vice-grid');
   const damageInfo=document.getElementById('slip-vice-damage');
   grid.innerHTML='';
-  damageInfo.textContent='';
-  // Show user's selected vices + partner intimacy option
+  damageInfo.textContent='Select one or more';
+  // Helper to update damage preview for multi-select
+  function updateDamagePreview(){
+    if(selectedSlipVices.length===0){damageInfo.textContent='Select one or more';return;}
+    if(selectedSlipVices.includes('partner')&&selectedSlipVices.length===1){
+      damageInfo.innerHTML='<span style="color:var(--green-bright);">No damage</span> · Natural reward — this is what your brain was built for';
+      return;
+    }
+    const vices=selectedSlipVices.filter(v=>v!=='partner');
+    let totalDmg=0;
+    const labels=[];
+    vices.forEach(vid=>{
+      const prof=VICE_PROFILES[vid];
+      if(prof){totalDmg+=prof.meterDamage;labels.push(vid);}
+    });
+    if(vices.length>1){
+      damageInfo.innerHTML='<span style="color:var(--red);">↓'+totalDmg+'% combined</span> · '+labels.join(' + ')+' — stacking hits harder';
+    }else{
+      const prof=VICE_PROFILES[vices[0]];
+      damageInfo.innerHTML='<span style="color:var(--red);">↓'+prof.meterDamage+'% meter</span> · '+prof.label;
+    }
+  }
+  // Show user's vices as multi-select toggles
   state.vices.forEach(vid=>{
     const v=VICE_OPTIONS.find(x=>x.id===vid);
     if(!v)return;
@@ -2329,13 +2466,11 @@ function openTriggerModal(){
     btn.className='vice-select-btn';
     btn.textContent=v.icon+' '+v.label;
     btn.addEventListener('click',()=>{
-      grid.querySelectorAll('.vice-select-btn').forEach(b=>b.classList.remove('selected'));
-      btn.classList.add('selected');
-      selectedSlipVice=vid;
-      const prof=VICE_PROFILES[vid];
-      if(prof){
-        damageInfo.innerHTML='<span style="color:var(--red);">↓'+prof.meterDamage+'% meter</span> · '+prof.label;
-      }
+      const idx=selectedSlipVices.indexOf(vid);
+      if(idx>-1){selectedSlipVices.splice(idx,1);btn.classList.remove('selected');}
+      else{selectedSlipVices.push(vid);btn.classList.add('selected');}
+      selectedSlipVice=selectedSlipVices[0]||null;
+      updateDamagePreview();
     });
     grid.appendChild(btn);
   });
@@ -2345,11 +2480,11 @@ function openTriggerModal(){
     alcBtn.className='vice-select-btn';
     alcBtn.textContent='\u{1F37A} Alcohol';
     alcBtn.addEventListener('click',()=>{
-      grid.querySelectorAll('.vice-select-btn').forEach(b=>b.classList.remove('selected'));
-      alcBtn.classList.add('selected');
-      selectedSlipVice='alcohol';
-      const prof=VICE_PROFILES['alcohol'];
-      damageInfo.innerHTML='<span style="color:var(--red);">↓'+prof.meterDamage+'% meter</span> · '+prof.label;
+      const idx=selectedSlipVices.indexOf('alcohol');
+      if(idx>-1){selectedSlipVices.splice(idx,1);alcBtn.classList.remove('selected');}
+      else{selectedSlipVices.push('alcohol');alcBtn.classList.add('selected');}
+      selectedSlipVice=selectedSlipVices[0]||null;
+      updateDamagePreview();
     });
     grid.appendChild(alcBtn);
   }
@@ -2359,10 +2494,11 @@ function openTriggerModal(){
   partnerBtn.style.borderColor='var(--green)';partnerBtn.style.color='var(--green)';
   partnerBtn.textContent='\u{1F495} Partner Intimacy';
   partnerBtn.addEventListener('click',()=>{
-    grid.querySelectorAll('.vice-select-btn').forEach(b=>b.classList.remove('selected'));
-    partnerBtn.classList.add('selected');
-    selectedSlipVice='partner';
-    damageInfo.innerHTML='<span style="color:var(--green-bright);">No damage</span> · Natural reward — this is what your brain was built for';
+    const idx=selectedSlipVices.indexOf('partner');
+    if(idx>-1){selectedSlipVices.splice(idx,1);partnerBtn.classList.remove('selected');}
+    else{selectedSlipVices.push('partner');partnerBtn.classList.add('selected');}
+    selectedSlipVice=selectedSlipVices[0]||null;
+    updateDamagePreview();
   });
   grid.appendChild(partnerBtn);
   // Next button
@@ -2376,16 +2512,14 @@ function openTriggerModal(){
     stepVice.appendChild(nextBtn);
   }
   nextBtn.onclick=function(){
-    if(!selectedSlipVice){showToast('Pick what you slipped on');return;}
-    // Partner intimacy = no slip, healthy reward with buff + points
-    if(selectedSlipVice==='partner'){
+    if(selectedSlipVices.length===0){showToast('Pick what you slipped on');return;}
+    // Partner-only = healthy reward path
+    if(selectedSlipVices.length===1&&selectedSlipVices[0]==='partner'){
       overlay.classList.remove('visible');
-      // Award points like an activity quest
       var partnerPts=25;
       var crit=critCheck(partnerPts);
       state.points+=crit.pts;
       state.totalQuestsCompleted++;
-      // Log as healthy reward event for buffs panel
       if(!state.healthyRewards)state.healthyRewards=[];
       state.healthyRewards.push({type:'partner',timestamp:Date.now()});
       if(state.healthyRewards.length>50)state.healthyRewards=state.healthyRewards.slice(-50);
@@ -2397,7 +2531,14 @@ function openTriggerModal(){
       }
       return;
     }
-    // Show step 2: trigger + intensity
+    // If partner was selected alongside vices, log the partner reward too
+    if(selectedSlipVices.includes('partner')){
+      if(!state.healthyRewards)state.healthyRewards=[];
+      state.healthyRewards.push({type:'partner',timestamp:Date.now()});
+      if(state.healthyRewards.length>50)state.healthyRewards=state.healthyRewards.slice(-50);
+    }
+    // Set selectedSlipVice to first non-partner vice for trigger step
+    selectedSlipVice=selectedSlipVices.filter(v=>v!=='partner')[0]||selectedSlipVices[0];
     stepVice.style.display='none';
     stepTrigger.style.display='';
     buildTriggerStep(overlay);
@@ -2442,39 +2583,47 @@ function buildTriggerStep(overlay){
 }
 function logTriggerAndReset(trigger){
   if(state.streakStart){const e=Math.floor((Date.now()-new Date(state.streakStart).getTime())/1000);if(e>state.bestStreak)state.bestStreak=e;}
+  // Log trigger for all selected vices
+  const vicesLogged=selectedSlipVices.filter(v=>v!=='partner');
   if(trigger){
-    state.triggerLog.push({trigger:trigger,date:new Date().toISOString(),intensity:selectedIntensity||null,vice:selectedSlipVice||null});
+    vicesLogged.forEach(vid=>{
+      state.triggerLog.push({trigger:trigger,date:new Date().toISOString(),intensity:selectedIntensity||null,vice:vid});
+    });
     if(state.triggerLog.length>200)state.triggerLog=state.triggerLog.slice(-200);
   }
   if(selectedIntensity>0){
     state.cravingRatings.push({rating:selectedIntensity,trigger:trigger,date:new Date().toISOString()});
     if(state.cravingRatings.length>200)state.cravingRatings=state.cravingRatings.slice(-200);
   }
-  // Record slip in history for residual effects tracking
-  if(selectedSlipVice&&selectedSlipVice!=='partner'){
-    state.slipHistory.push({vice:selectedSlipVice,timestamp:Date.now(),trigger:trigger,intensity:selectedIntensity||null});
-    // Keep last 50 slips max
-    if(state.slipHistory.length>50)state.slipHistory=state.slipHistory.slice(-50);
-    // Prune old slips past their total recovery time
-    state.slipHistory=state.slipHistory.filter(s=>{
-      const prof=VICE_PROFILES[s.vice];
-      if(!prof)return false;
-      return(Date.now()-s.timestamp)/3600000<prof.totalRecoveryHrs;
-    });
-  }
+  // Record each vice as a separate slip for residual tracking
+  vicesLogged.forEach(vid=>{
+    state.slipHistory.push({vice:vid,timestamp:Date.now(),trigger:trigger,intensity:selectedIntensity||null});
+  });
+  if(state.slipHistory.length>50)state.slipHistory=state.slipHistory.slice(-50);
+  state.slipHistory=state.slipHistory.filter(s=>{
+    const prof=VICE_PROFILES[s.vice];
+    if(!prof)return false;
+    return(Date.now()-s.timestamp)/3600000<prof.totalRecoveryHrs;
+  });
   state.streakStart=null;
   state.earnedMilestones=[];
   saveState();
   renderAll();
-  // Show vice-specific feedback
-  const prof=selectedSlipVice?VICE_PROFILES[selectedSlipVice]:null;
-  if(prof&&selectedSlipVice!=='partner'){
-    const recovDays=Math.ceil(prof.totalRecoveryHrs/24);
-    showToast('Logged '+selectedSlipVice+' slip (↓'+prof.meterDamage+'%). Full recovery: ~'+recovDays+' days. Go again.');
-  }else if(trigger){
-    showToast('Logged: '+trigger+(selectedIntensity?' ('+selectedIntensity+'/10)':'')+'. Go again — you got this.');
+  // Encouraging feedback with damage info
+  const encourage=SLIP_ENCOURAGEMENT[Math.floor(Math.random()*SLIP_ENCOURAGEMENT.length)];
+  if(vicesLogged.length>1){
+    let totalDmg=0;
+    vicesLogged.forEach(vid=>{const p=VICE_PROFILES[vid];if(p)totalDmg+=p.meterDamage;});
+    showToast(encourage+' ('+vicesLogged.join(' + ')+' ↓'+totalDmg+'%)');
+  }else if(vicesLogged.length===1){
+    const prof=VICE_PROFILES[vicesLogged[0]];
+    if(prof){
+      showToast(encourage+' (↓'+prof.meterDamage+'%)');
+    }else{
+      showToast(encourage);
+    }
   }else{
-    showToast('No worries — one slip doesn\'t erase progress. Go again.');
+    showToast(encourage);
   }
 }
 // Cheat Day — intentional indulgence, no streak reset
