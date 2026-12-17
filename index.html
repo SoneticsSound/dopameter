@@ -830,13 +830,24 @@ html { scroll-behavior: smooth; }
           <li style="font-size:0.8rem;color:var(--chalk);padding:3px 0;padding-left:16px;position:relative;line-height:1.5;"><span style="position:absolute;left:0;color:var(--red);">&#8226;</span><strong style="color:#f0c040;">Nicotine</strong> — <strong>↓ 15%</strong> receptor upregulation, 21 day pruning</li>
           <li style="font-size:0.8rem;color:var(--chalk);padding:3px 0;padding-left:16px;position:relative;line-height:1.5;"><span style="position:absolute;left:0;color:var(--red);">&#8226;</span><strong style="color:#f0c040;">Junk Food</strong> — <strong>↓ 12%</strong> insulin-driven craving cycle, 7 day recovery</li>
           <li style="font-size:0.8rem;color:var(--chalk);padding:3px 0;padding-left:16px;position:relative;line-height:1.5;"><span style="position:absolute;left:0;color:var(--red);">&#8226;</span><strong style="color:#f0c040;">Alcohol (1-2 drinks)</strong> — <strong>↓ 10%</strong> GABA rebalancing, 14 day full recovery</li>
-          <li style="font-size:0.8rem;color:var(--chalk);padding:3px 0;padding-left:16px;position:relative;line-height:1.5;"><span style="position:absolute;left:0;color:var(--green);">&#8226;</span><strong style="color:var(--green-bright);">Partner Intimacy</strong> — <strong>No damage</strong> natural reward pathway with oxytocin bonding</li>
+          <li style="font-size:0.8rem;color:var(--chalk);padding:3px 0;padding-left:16px;position:relative;line-height:1.5;"><span style="position:absolute;left:0;color:var(--green);">&#8226;</span><strong style="color:var(--green-bright);">Partner Intimacy</strong> — <strong>No damage.</strong> Natural reward pathway with oxytocin bonding. This includes sex with your partner, physical intimacy, <em>and</em> solo arousal to thoughts of your partner (no screen, no visual aid). These use your brain's healthy bonding circuits — not the novelty-seeking compulsion loop that porn triggers. Enjoy them guilt-free; they're literally what the reward system was built for.</li>
         </ul>
+
+        <p style="font-family:'Permanent Marker',sans-serif;font-size:0.9rem;color:var(--green-bright);margin-bottom:8px;">What Can I Enjoy Guilt-Free?</p>
+        <p style="font-size:0.8rem;color:var(--chalk-dim);line-height:1.5;margin-bottom:8px;">
+          If you're wondering what's safe, here's the short version:
+        </p>
+        <ul style="list-style:none;padding:0;margin-bottom:10px;">
+          <li style="font-size:0.8rem;color:var(--chalk);padding:3px 0;padding-left:16px;position:relative;line-height:1.5;"><span style="position:absolute;left:0;color:var(--green);">&#9679;</span><strong style="color:var(--green-bright);">Green — enjoy freely:</strong> Sex with your partner, solo arousal to thoughts of your partner, physical touch &amp; cuddling, exercise, cold showers, socializing, cooking a real meal, being in nature</li>
+          <li style="font-size:0.8rem;color:var(--chalk);padding:3px 0;padding-left:16px;position:relative;line-height:1.5;"><span style="position:absolute;left:0;color:#f0c040;">&#9679;</span><strong style="color:#f0c040;">Yellow — be mindful:</strong> Social media (time-boxed), caffeine, gaming (casual), solo masturbation with no fantasy escalation</li>
+          <li style="font-size:0.8rem;color:var(--chalk);padding:3px 0;padding-left:16px;position:relative;line-height:1.5;"><span style="position:absolute;left:0;color:var(--red);">&#9679;</span><strong style="color:var(--red);">Red — tracked as slips:</strong> Porn, compulsive doom scrolling, gambling, binge eating junk food, heavy drinking, nicotine, weed (tracked individually based on your goals)</li>
+        </ul>
+        <p style="font-size:0.75rem;color:var(--chalk-dim);line-height:1.4;margin-bottom:10px;">
+          The key distinction: <strong style="color:var(--chalk);">natural rewards</strong> (partner-focused arousal, exercise, bonding) release dopamine within normal biological range alongside oxytocin and endorphins. They don't downregulate your receptors. <strong style="color:var(--chalk);">Supernormal stimuli</strong> (porn, gambling, infinite scroll) spike dopamine 2-3x above baseline through novelty, which is what causes the crash and the craving cycle. If you're not sure about a specific behavior, ask yourself: "Does this need novelty to work?" If yes, it's pulling from the wrong circuit.
+        </p>
+
         <p style="font-size:0.8rem;color:var(--chalk-dim);line-height:1.5;margin-bottom:10px;">
           <strong style="color:var(--gold);">Residual Effects:</strong> Each slip leaves lingering debuffs on specific brain functions (impulse control, motivation, sleep quality, etc.) that fade over days to weeks. Check the Active Buffs panel to see your current debuffs and how long until they clear. This isn't about guilt — it's about informed patience. When you feel off on day 3, you can see exactly why.
-        </p>
-        <p style="font-size:0.8rem;color:var(--chalk-dim);line-height:1.5;margin-bottom:16px;">
-          <strong style="color:var(--gold);">Not all dopamine is equal.</strong> Supernormal stimuli (porn, gambling, doom scrolling) hijack the reward system with spikes 2-3x above baseline. Natural rewards (partner intimacy, exercise, social bonding) use the system as designed — no crash, no receptor damage. The meter distinguishes between them.
         </p>
 
         <p style="font-family:'Permanent Marker',sans-serif;font-size:0.95rem;color:var(--gold);margin-bottom:8px;">Your Neurological Stats</p>
@@ -1038,10 +1049,15 @@ function copyAppLink(){
 })();
 
 // Auto-update: fetch server version, reload if this page is stale
-var APP_VERSION='4.4.0';
+var APP_VERSION='4.4.1';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(v){v=v.trim();if(v&&v!==APP_VERSION){var key='cs_reload_'+v;if(!sessionStorage.getItem(key)){sessionStorage.setItem(key,'1');window.location.reload(true);}else{console.log('Update available ('+v+') but reload did not clear cache. User may need to clear browser data.');}}}).catch(function(){});
 // Changelog — add new entries at the top, oldest at the bottom
 var CHANGELOG = [
+  { version:'4.4.1', notes:[
+    'Partner Intimacy clarified — includes solo arousal to thoughts of your partner (guilt-free)',
+    '"What Can I Enjoy Guilt-Free?" section added to About — green/yellow/red quick reference',
+    '"Does this need novelty to work?" — the one question to ask when unsure',
+  ]},
   { version:'4.4.0', notes:[
     'Neurological Stats dashboard — 5 live stat bars show your brain function in real time',
     'Dopamine Baseline, Impulse Control, Natural Arousal, Motivation, Social Connection',
@@ -2458,7 +2474,7 @@ function openTriggerModal(){
   function updateDamagePreview(){
     if(selectedSlipVices.length===0){damageInfo.textContent='Select one or more';return;}
     if(selectedSlipVices.includes('partner')&&selectedSlipVices.length===1){
-      damageInfo.innerHTML='<span style="color:var(--green-bright);">No damage</span> · Natural reward — this is what your brain was built for';
+      damageInfo.innerHTML='<span style="color:var(--green-bright);">No damage</span> · Healthy reward pathway — enjoy this guilt-free';
       return;
     }
     const vices=selectedSlipVices.filter(v=>v!=='partner');
@@ -2509,7 +2525,7 @@ function openTriggerModal(){
   const partnerBtn=document.createElement('button');
   partnerBtn.className='vice-select-btn';
   partnerBtn.style.borderColor='var(--green)';partnerBtn.style.color='var(--green)';
-  partnerBtn.textContent='\u{1F495} Partner Intimacy';
+  partnerBtn.innerHTML='\u{1F495} Partner Intimacy<br><span style="font-size:0.65rem;opacity:0.7;">With partner, or solo to thoughts of them</span>';
   partnerBtn.addEventListener('click',()=>{
     const idx=selectedSlipVices.indexOf('partner');
     if(idx>-1){selectedSlipVices.splice(idx,1);partnerBtn.classList.remove('selected');}
