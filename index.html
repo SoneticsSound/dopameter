@@ -693,6 +693,12 @@ html { scroll-behavior: smooth; }
         <p style="font-size:0.85rem;color:var(--chalk-dim);margin-bottom:10px;">What's tripping you up most? Awareness is the first step.</p>
         <div id="trigger-stats"></div>
       </div>
+      <div class="card" id="slip-history-card" style="display:none;">
+        <div class="card-title"><span class="star">&#128203;</span> Slip History</div>
+        <p style="font-size:0.85rem;color:var(--chalk-dim);margin-bottom:6px;">Your pattern over time — not judgment, just data.</p>
+        <div id="slip-history-summary" style="margin-bottom:10px;"></div>
+        <div id="slip-history-list"></div>
+      </div>
       <div class="card">
         <div class="card-title"><span class="star">&#9889;</span> If-Then Plans</div>
         <p style="font-size:0.85rem;color:var(--chalk-dim);margin-bottom:10px;">Pre-commit to specific responses. 2-3x more effective than willpower alone (Gollwitzer).</p>
@@ -815,21 +821,21 @@ html { scroll-behavior: smooth; }
       <div class="card">
         <div class="card-title"><span class="star">&#9733;</span> About DopaMeter</div>
         <p style="font-size:0.95rem;color:var(--chalk);line-height:1.6;margin-bottom:14px;">
-          Your brain keeps score — DopaMeter lets you see it. Watch your dopamine sensitivity recover in real time, earn points for healthy choices, and learn what your habits actually cost your nervous system. Not here to judge. Just here to show you what's happening so you can decide for yourself.
+          Your brain keeps score — DopaMeter lets you see it. See estimated effects of your habits based on neuroscience research, earn points for healthy choices, and learn what your habits actually cost your nervous system. Not here to judge. Just here to show you what's happening so you can decide for yourself.
         </p>
 
         <p style="font-family:'Permanent Marker',sans-serif;font-size:0.95rem;color:var(--gold);margin-bottom:8px;">How the Meter Works</p>
         <p style="font-size:0.85rem;color:var(--chalk);line-height:1.5;margin-bottom:10px;">
-          The DopaMeter tracks your dopamine receptor sensitivity in real time. As you stay clean, your receptors upregulate (grow more sensitive) and the meter fills. Each vice hits the meter differently based on its pharmacokinetic profile:
+          The DopaMeter shows estimated dopamine sensitivity based on published neuroscience research. These aren't real-time measurements — they're modeled estimates of what your brain may be experiencing based on how long you've been clean and what research suggests about recovery timelines. Each habit affects the system differently:
         </p>
         <ul style="list-style:none;padding:0;margin-bottom:10px;">
-          <li style="font-size:0.8rem;color:var(--chalk);padding:3px 0;padding-left:16px;position:relative;line-height:1.5;"><span style="position:absolute;left:0;color:var(--red);">&#8226;</span><strong style="color:var(--red);">Porn</strong> — <strong>↓ 65%</strong> supernormal stimulus, 7-14 day recovery</li>
-          <li style="font-size:0.8rem;color:var(--chalk);padding:3px 0;padding-left:16px;position:relative;line-height:1.5;"><span style="position:absolute;left:0;color:var(--red);">&#8226;</span><strong style="color:#e08040;">Weed</strong> — <strong>↓ 40%</strong> fat-soluble, 21 day residual effects</li>
-          <li style="font-size:0.8rem;color:var(--chalk);padding:3px 0;padding-left:16px;position:relative;line-height:1.5;"><span style="position:absolute;left:0;color:var(--red);">&#8226;</span><strong style="color:#e08040;">Gambling</strong> — <strong>↓ 30%</strong> variable reward hijack, 14 day recovery</li>
-          <li style="font-size:0.8rem;color:var(--chalk);padding:3px 0;padding-left:16px;position:relative;line-height:1.5;"><span style="position:absolute;left:0;color:var(--red);">&#8226;</span><strong style="color:#f0a030;">Doom Scrolling</strong> — <strong>↓ 20%</strong> behavioral, 5 day recovery</li>
-          <li style="font-size:0.8rem;color:var(--chalk);padding:3px 0;padding-left:16px;position:relative;line-height:1.5;"><span style="position:absolute;left:0;color:var(--red);">&#8226;</span><strong style="color:#f0c040;">Nicotine</strong> — <strong>↓ 15%</strong> receptor upregulation, 21 day pruning</li>
-          <li style="font-size:0.8rem;color:var(--chalk);padding:3px 0;padding-left:16px;position:relative;line-height:1.5;"><span style="position:absolute;left:0;color:var(--red);">&#8226;</span><strong style="color:#f0c040;">Junk Food</strong> — <strong>↓ 12%</strong> insulin-driven craving cycle, 7 day recovery</li>
-          <li style="font-size:0.8rem;color:var(--chalk);padding:3px 0;padding-left:16px;position:relative;line-height:1.5;"><span style="position:absolute;left:0;color:var(--red);">&#8226;</span><strong style="color:#f0c040;">Alcohol (1-2 drinks)</strong> — <strong>↓ 10%</strong> GABA rebalancing, 14 day full recovery</li>
+          <li style="font-size:0.8rem;color:var(--chalk);padding:3px 0;padding-left:16px;position:relative;line-height:1.5;"><span style="position:absolute;left:0;color:var(--red);">&#8226;</span><strong style="color:var(--red);">Porn</strong> — <strong>High impact</strong> supernormal stimulus, estimated 7-14 day recovery (Park et al. 2016)</li>
+          <li style="font-size:0.8rem;color:var(--chalk);padding:3px 0;padding-left:16px;position:relative;line-height:1.5;"><span style="position:absolute;left:0;color:var(--red);">&#8226;</span><strong style="color:#e08040;">Weed</strong> — <strong>Moderate impact</strong> fat-soluble, estimated 21 day residual effects (Crean et al. 2011)</li>
+          <li style="font-size:0.8rem;color:var(--chalk);padding:3px 0;padding-left:16px;position:relative;line-height:1.5;"><span style="position:absolute;left:0;color:var(--red);">&#8226;</span><strong style="color:#e08040;">Gambling</strong> — <strong>High impact</strong> variable reward hijack, estimated 14 day recovery (Clark et al. 2009)</li>
+          <li style="font-size:0.8rem;color:var(--chalk);padding:3px 0;padding-left:16px;position:relative;line-height:1.5;"><span style="position:absolute;left:0;color:var(--red);">&#8226;</span><strong style="color:#f0a030;">Doom Scrolling</strong> — <strong>Low-Moderate impact</strong> behavioral, estimated 5 day recovery (Loh &amp; Kanai 2016)</li>
+          <li style="font-size:0.8rem;color:var(--chalk);padding:3px 0;padding-left:16px;position:relative;line-height:1.5;"><span style="position:absolute;left:0;color:var(--red);">&#8226;</span><strong style="color:#f0c040;">Nicotine</strong> — <strong>Moderate impact</strong> receptor upregulation, estimated 21 day pruning (Benowitz 2010)</li>
+          <li style="font-size:0.8rem;color:var(--chalk);padding:3px 0;padding-left:16px;position:relative;line-height:1.5;"><span style="position:absolute;left:0;color:var(--red);">&#8226;</span><strong style="color:#f0c040;">Junk Food</strong> — <strong>Low impact</strong> insulin-driven craving cycle, estimated 7 day recovery (Avena et al. 2008)</li>
+          <li style="font-size:0.8rem;color:var(--chalk);padding:3px 0;padding-left:16px;position:relative;line-height:1.5;"><span style="position:absolute;left:0;color:var(--red);">&#8226;</span><strong style="color:#f0c040;">Alcohol (1-2 drinks)</strong> — <strong>Low-Moderate impact</strong> GABA rebalancing, estimated 14 day full recovery (Koob &amp; Volkow 2016)</li>
           <li style="font-size:0.8rem;color:var(--chalk);padding:3px 0;padding-left:16px;position:relative;line-height:1.5;"><span style="position:absolute;left:0;color:var(--green);">&#8226;</span><strong style="color:var(--green-bright);">Partner Intimacy</strong> — <strong>No damage.</strong> Natural reward pathway with oxytocin bonding. This includes sex with your partner, physical intimacy, <em>and</em> solo arousal to thoughts of your partner (no screen, no visual aid). These use your brain's healthy bonding circuits — not the novelty-seeking compulsion loop that porn triggers. Enjoy them guilt-free; they're literally what the reward system was built for.</li>
         </ul>
 
@@ -1049,10 +1055,23 @@ function copyAppLink(){
 })();
 
 // Auto-update: fetch server version, reload if this page is stale
-var APP_VERSION='4.4.1';
+var APP_VERSION='4.5.0';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(v){v=v.trim();if(v&&v!==APP_VERSION){var key='cs_reload_'+v;if(!sessionStorage.getItem(key)){sessionStorage.setItem(key,'1');window.location.reload(true);}else{console.log('Update available ('+v+') but reload did not clear cache. User may need to clear browser data.');}}}).catch(function(){});
 // Changelog — add new entries at the top, oldest at the bottom
 var CHANGELOG = [
+  { version:'4.5.0', notes:[
+    'Scoring rewrite — all numbers now labeled as estimates, not measurements',
+    'Vice profiles rewritten with severity tiers (High/Moderate/Low) and cited research',
+    'Buffs are now vice-aware — only relevant buffs show based on your tracked habits',
+    'Each buff includes its research source citation',
+    'Smoking-related buffs (heart rate, oxygen, senses) now apply to both nicotine and weed',
+    'Stat bars show (est.) labels — these are estimates, not readings',
+    'Stat explanations softened to "research suggests" with citations',
+    'Sensitivity multiplier numbers removed — descriptive labels instead',
+    'Slip History section in Report tab — see patterns, longest clean stretch, trends',
+    'Progress-aware slip feedback — toasts show trend data ("longest clean stretch yet") instead of damage %',
+    'About section rewritten — honest about what the app estimates vs measures',
+  ]},
   { version:'4.4.1', notes:[
     'Partner Intimacy clarified — includes solo arousal to thoughts of your partner (guilt-free)',
     '"What Can I Enjoy Guilt-Free?" section added to About — green/yellow/red quick reference',
@@ -1338,7 +1357,7 @@ const TIPS_SPICY = [
   "Ultra-processed food is engineered to hit the 'bliss point' — the exact ratio of sugar, fat, and salt that maximizes craving without satisfying hunger. It's not food — it's a dopamine delivery mechanism shaped like a chip.",
   "Cooking a meal activates every sense — smell, texture, timing, taste — and fires dopamine through mastery, not consumption. The reward from making something is structurally different from the reward of eating junk. One builds. The other borrows.",
   "THC is fat-soluble — it stores in your fat cells and leaches back into your bloodstream for up to 21 days. That 'foggy' feeling on day 5 isn't in your head. Your body is literally still processing it. The debuffs panel shows exactly when each effect clears.",
-  "A single porn session triggers a prolactin surge that suppresses motivation for hours, then a dopamine crash that takes 3-5 days to fully recover from. At a full DopaMeter, that one slip costs you 65% of your sensitivity. The fuller your tank, the more you have to lose.",
+  "A single porn session triggers a prolactin surge that suppresses motivation for hours, then a dopamine crash that research suggests takes days to fully recover from. The fuller your meter, the more progress you're risking. But one slip doesn't erase the clean time you built.",
   "Nicotine creates extra nicotinic acetylcholine receptors in your brain — it's called upregulation. Those extra receptors take 2-3 weeks to prune back after your last hit. Until they do, every one of them is screaming for nicotine. That's not weakness — it's hardware.",
   "Sex with your partner doesn't damage your DopaMeter because it's a completely different circuit. Partner intimacy activates the ventromedial prefrontal cortex (bonding), while porn activates the dorsal striatum (compulsion). Same organ, different wiring.",
   "Feeling terrible on day 3 after a weed slip doesn't mean recovery isn't working — it means your CB1 receptors are recalibrating. Check your debuffs: impulse control is still down 25%, motivation is at -20%. This is chemistry, not failure. It passes.",
@@ -1477,7 +1496,7 @@ const TIPS_FUN = [
   "Sleep problems during recovery are normal. Dopamine and melatonin are inversely related — when your dopamine system is recalibrating, your sleep architecture shifts. It settles within a week or two. Magnesium glycinate and consistent wake times help more than anything else.",
   "Going from every day to weekends only isn't a failure — it's a 71% reduction. Going from all day to after 6 PM is a 75% reduction. Harm reduction is real progress. Perfect isn't the goal. Better is.",
   "THC stores in your fat cells and slowly releases for up to 21 days. That brain fog on day 5? Your body is still literally processing it. The debuffs panel shows you exactly which brain functions are still affected and when each one clears.",
-  "A porn relapse on a full DopaMeter costs you 65% of your sensitivity — the biggest single hit. It's a supernormal stimulus that spikes dopamine 2-3x above what real intimacy does. The receptor crash takes 7-14 days to recover. The app shows you this, not to shame you, but so you know the real cost before you decide.",
+  "A porn relapse is a high-impact event — it's a supernormal stimulus that research suggests spikes dopamine well above what real intimacy produces. Recovery is estimated at 1-2 weeks. The app shows you this, not to shame you, but so you know the estimated cost before you decide.",
   "Not all dopamine is created equal. Partner intimacy releases dopamine within normal biological range, bundled with oxytocin, endorphins, and serotonin. It doesn't downregulate your receptors. That's why the DopaMeter treats it as a healthy reward, not damage.",
   "Nicotine's residual effects linger because your brain physically grew extra receptors for it. Those extra nicotinic acetylcholine receptors take 2-3 weeks to prune. That's why stress tolerance tanks for the first week — your nervous system has hardware expecting nicotine that isn't coming.",
   "Every vice has a half-life — the time for brain effects to halve. Porn: 72 hours. Weed: 7 days. Nicotine: 48 hours. Scrolling: 24 hours. Knowing the timeline turns recovery from a vague hope into a countdown. Check your debuffs panel to see exactly where you are.",
@@ -1695,27 +1714,26 @@ const VICE_OPTIONS = [
   {id:'gambling',label:'Gambling',icon:'\u{1F3B0}'},
   {id:'food',label:'Junk Food & Sugar',icon:'\u{1F354}'},
 ];
-// Vice-specific pharmacokinetic profiles — based on clinical neuroscience research
-// spike: initial dopamine spike as % above baseline
-// meterDamage: how much % the DopaMeter drops on a slip
-// halfLifeHrs: how long until residual effects halve
-// totalRecoveryHrs: when all residual effects clear
+// Vice-specific profiles — based on published neuroscience research
+// severity: qualitative impact tier (High/Moderate/Low-Moderate/Low)
+// halfLifeHrs: estimated time until residual effects halve
+// totalRecoveryHrs: estimated time when residual effects clear
 // residualEffects: array of {stat, maxPenalty (0-1), peakHrs, fadeHrs, icon}
 // partnerContext: modifier when done WITH a partner (social/bonding context)
 const VICE_PROFILES = {
   porn: {
-    spike: 250, meterDamage: 65, halfLifeHrs: 72, totalRecoveryHrs: 336,
-    label: 'Supernormal stimulus — hijacks reward circuitry',
+    severity: 'High', halfLifeHrs: 72, totalRecoveryHrs: 336,
+    label: 'Supernormal stimulus \u2014 novelty-seeking loop that can desensitize natural arousal (Park et al. 2016)',
     residualEffects: [
       {stat:'Impulse Control', maxPenalty:0.15, peakHrs:0, fadeHrs:120, icon:'\u{1F9E0}'},
-      {stat:'Natural Arousal', maxPenalty:0.30, peakHrs:0, fadeHrs:336, icon:'\u{2764}️'},
+      {stat:'Natural Arousal', maxPenalty:0.30, peakHrs:0, fadeHrs:336, icon:'\u{2764}\uFE0F'},
       {stat:'Social Connection', maxPenalty:0.20, peakHrs:0, fadeHrs:168, icon:'\u{1F465}'},
       {stat:'Motivation', maxPenalty:0.25, peakHrs:0, fadeHrs:168, icon:'\u{26A1}'},
     ]
   },
   weed: {
-    spike: 180, meterDamage: 40, halfLifeHrs: 168, totalRecoveryHrs: 504,
-    label: 'Fat-soluble — stored in tissue for weeks',
+    severity: 'Moderate', halfLifeHrs: 168, totalRecoveryHrs: 504,
+    label: 'THC is fat-soluble \u2014 stored in tissue, residual cognitive effects can persist for weeks (Crean et al. 2011)',
     residualEffects: [
       {stat:'Impulse Control', maxPenalty:0.25, peakHrs:0, fadeHrs:336, icon:'\u{1F9E0}'},
       {stat:'Working Memory', maxPenalty:0.30, peakHrs:0, fadeHrs:168, icon:'\u{1F4DD}'},
@@ -1724,8 +1742,8 @@ const VICE_PROFILES = {
     ]
   },
   nicotine: {
-    spike: 150, meterDamage: 15, halfLifeHrs: 48, totalRecoveryHrs: 504,
-    label: 'Fast-acting — receptor upregulation takes weeks to prune',
+    severity: 'Moderate', halfLifeHrs: 48, totalRecoveryHrs: 504,
+    label: 'Fast-acting receptor binding \u2014 upregulated receptors take weeks to prune back (Benowitz 2010)',
     partnerContext: 0.6,
     residualEffects: [
       {stat:'Stress Tolerance', maxPenalty:0.30, peakHrs:0, fadeHrs:168, icon:'\u{1F4A2}'},
@@ -1735,8 +1753,8 @@ const VICE_PROFILES = {
     ]
   },
   scroll: {
-    spike: 120, meterDamage: 20, halfLifeHrs: 24, totalRecoveryHrs: 120,
-    label: 'Behavioral — no stored chemical, but fragmenting attention',
+    severity: 'Low-Moderate', halfLifeHrs: 24, totalRecoveryHrs: 120,
+    label: 'Behavioral \u2014 variable reward pattern fragments attention span (Loh & Kanai 2016)',
     residualEffects: [
       {stat:'Attention Span', maxPenalty:0.25, peakHrs:0, fadeHrs:72, icon:'\u{1F3AF}'},
       {stat:'Impulse Control', maxPenalty:0.10, peakHrs:0, fadeHrs:48, icon:'\u{1F9E0}'},
@@ -1744,8 +1762,8 @@ const VICE_PROFILES = {
     ]
   },
   gambling: {
-    spike: 220, meterDamage: 30, halfLifeHrs: 48, totalRecoveryHrs: 336,
-    label: 'Variable reward — same mechanism as slot machines',
+    severity: 'High', halfLifeHrs: 48, totalRecoveryHrs: 336,
+    label: 'Variable ratio reinforcement \u2014 same mechanism as slot machines (Clark et al. 2009)',
     residualEffects: [
       {stat:'Risk Assessment', maxPenalty:0.25, peakHrs:0, fadeHrs:168, icon:'\u{1F3B2}'},
       {stat:'Impulse Control', maxPenalty:0.20, peakHrs:0, fadeHrs:168, icon:'\u{1F9E0}'},
@@ -1753,8 +1771,8 @@ const VICE_PROFILES = {
     ]
   },
   food: {
-    spike: 130, meterDamage: 12, halfLifeHrs: 36, totalRecoveryHrs: 168,
-    label: 'Insulin spike triggers craving cycle for days',
+    severity: 'Low', halfLifeHrs: 36, totalRecoveryHrs: 168,
+    label: 'Sugar/processed food triggers insulin-driven craving cycles (Avena et al. 2008)',
     residualEffects: [
       {stat:'Craving Intensity', maxPenalty:0.25, peakHrs:0, fadeHrs:72, icon:'\u{1F525}'},
       {stat:'Impulse Control', maxPenalty:0.10, peakHrs:0, fadeHrs:72, icon:'\u{1F9E0}'},
@@ -1762,8 +1780,8 @@ const VICE_PROFILES = {
     ]
   },
   alcohol: {
-    spike: 140, meterDamage: 10, halfLifeHrs: 36, totalRecoveryHrs: 336,
-    label: 'GABA/glutamate rebalancing takes 1-2 weeks',
+    severity: 'Low-Moderate', halfLifeHrs: 36, totalRecoveryHrs: 336,
+    label: 'GABA/glutamate rebalancing after use takes days to weeks (Koob & Volkow 2016)',
     partnerContext: 0.4,
     residualEffects: [
       {stat:'Sleep Architecture', maxPenalty:0.35, peakHrs:0, fadeHrs:168, icon:'\u{1F634}'},
@@ -1773,8 +1791,8 @@ const VICE_PROFILES = {
     ]
   },
   partner: {
-    spike: 100, meterDamage: 0, halfLifeHrs: 0, totalRecoveryHrs: 0,
-    label: 'Natural reward pathway — oxytocin + endorphins + bonding',
+    severity: 'None', halfLifeHrs: 0, totalRecoveryHrs: 0,
+    label: 'Natural reward pathway \u2014 oxytocin + endorphins + bonding. No damage.',
     residualEffects: []
   }
 };
@@ -1956,7 +1974,7 @@ function renderCouplesToggle(){
 }
 document.querySelectorAll('.nav-btn').forEach(btn=>{btn.addEventListener('click',()=>{sfxTap();document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));btn.classList.add('active');document.getElementById(btn.dataset.section).classList.add('active');if(btn.dataset.section==='about')renderAboutNeuroStats();});});
 function checkNewDay(){if(state.today!==todayKey()){saveDayToLog(state);state.completedQuests=[];state.completedActivities=[];state.completedConnections=[];state.bonus75=false;state.bonus100=false;state.questCritLog={};state.engagementBonuses=[];state.today=todayKey();saveState();}}
-function renderAll(){checkNewDay();renderStats();renderGrade();renderQuests();renderActivities();renderConnections();renderTiers();renderHistory();renderCustom();renderStreak();renderWeekly();renderTip();renderDopaMeter();renderBonus();renderMilestones();renderTriggerStats();renderIfThenPlans();renderGratitudeLog();renderSleepUI();showRandomIfThen();renderMorningCheckin();renderCravingAvg();renderAppreciationLog();renderRedirectLog();renderAnticipationLog();renderViceSettings();renderCouplesToggle();renderEngagementInfo();}
+function renderAll(){checkNewDay();renderStats();renderGrade();renderQuests();renderActivities();renderConnections();renderTiers();renderHistory();renderCustom();renderStreak();renderWeekly();renderTip();renderDopaMeter();renderBonus();renderMilestones();renderTriggerStats();renderSlipHistory();renderIfThenPlans();renderGratitudeLog();renderSleepUI();showRandomIfThen();renderMorningCheckin();renderCravingAvg();renderAppreciationLog();renderRedirectLog();renderAnticipationLog();renderViceSettings();renderCouplesToggle();renderEngagementInfo();}
 function renderStats(){document.getElementById('stat-points').textContent=state.points;const rp=document.getElementById('roller-points');if(rp)rp.textContent=state.points;document.getElementById('stat-quests').textContent=state.totalQuestsCompleted;const h=Math.floor(state.bestStreak/3600),m=Math.floor((state.bestStreak%3600)/60);document.getElementById('stat-best').textContent=h>0?`${h}h${m>0?m+'m':''}`:`${m}m`;}
 function renderGrade(){const n=state.completedQuests.length+state.completedActivities.length+(state.completedConnections||[]).length;const grade=calcGrade(n),color=gradeColor(grade);const b=document.getElementById('grade-badge');b.innerHTML=`<span style="font-size:1.6rem;line-height:1;">${gradeEmoji(grade)}</span><span style="font-size:1.4rem;">${grade}</span>`;b.style.borderColor=color;b.style.color=color;b.style.background=color+'18';b.style.boxShadow=`0 0 20px ${color}33`;}
 // Grade legend popup — shows all grade tiers with emojis and descriptors
@@ -1998,20 +2016,22 @@ function renderQuests(){const list=document.getElementById('quest-list');list.in
 });}
 function renderActivities(){const list=document.getElementById('activity-list');list.innerHTML='';filterByVice(ACTIVITY_QUESTS).forEach(q=>list.appendChild(buildQuestItem(q,'activity')));}
 function renderConnections(){const card=document.getElementById('card-connection');if(card)card.style.display=state.couplesMode?'':'none';const list=document.getElementById('connection-list');list.innerHTML='';if(!state.couplesMode)return;filterByVice(CONNECTION_QUESTS).forEach(q=>list.appendChild(buildQuestItem(q,'connection')));}
-function renderDopaMeter(){const fill=document.getElementById('dopa-fill'),status=document.getElementById('dopa-status'),mult=document.getElementById('dopa-mult');if(!state.streakStart){fill.style.width='4%';fill.style.background='var(--red)';status.textContent='Start a streak to begin';mult.textContent='';const cdI=document.getElementById('cheatday-info');if(state.cheatDayLog&&state.cheatDayLog.length>0){const l30=state.cheatDayLog.filter(e=>Date.now()-new Date(e.date).getTime()<30*24*60*60*1000);const ld=state.lastCheatDay?Math.floor((Date.now()-new Date(state.lastCheatDay).getTime())/(1000*60*60*24)):null;if(ld!==null){cdI.style.display='';cdI.textContent=l30.length+' cheat day'+(l30.length!==1?'s':'')+' this month'+(ld===0?' — last: today':ld===1?' — last: yesterday':' — last: '+ld+'d ago');}else{cdI.style.display='none';}}else{cdI.style.display='none';}renderBuffsPanel();return;}const hrs=(Date.now()-new Date(state.streakStart).getTime())/3600000;let pct,color,label,mx;if(hrs<1){pct=5;color='#e05050';label='Recalibrating...';mx='0.5x';}else if(hrs<6){pct=10+((hrs-1)/5)*20;color='#e08040';label='Pushing through';mx='0.7x';}else if(hrs<12){pct=30+((hrs-6)/6)*30;color='#f0c040';label='Starting to feel it';mx='1.0x';}else if(hrs<24){pct=60+((hrs-12)/12)*25;color='#90c8c8';label='Getting sharper';mx='1.5x';}else if(hrs<48){pct=85+((hrs-24)/24)*10;color='#50c878';label='Amplified';mx='2.0x';}else{pct=98;color='var(--gold)';label='Everything hits different';mx='3.0x';}fill.style.width=Math.min(pct,98)+'%';fill.style.background=color;status.textContent=label;mult.textContent=mx+' sensitivity';const cdInfo=document.getElementById('cheatday-info');if(state.cheatDayLog&&state.cheatDayLog.length>0){const last30=state.cheatDayLog.filter(e=>Date.now()-new Date(e.date).getTime()<30*24*60*60*1000);const lastDate=state.lastCheatDay?Math.floor((Date.now()-new Date(state.lastCheatDay).getTime())/(1000*60*60*24)):null;if(lastDate!==null){cdInfo.style.display='';cdInfo.textContent=last30.length+' cheat day'+(last30.length!==1?'s':'')+' this month'+(lastDate===0?' — last: today':lastDate===1?' — last: yesterday':' — last: '+lastDate+'d ago');}else{cdInfo.style.display='none';}}else{cdInfo.style.display='none';}renderBuffsPanel();}
+function renderDopaMeter(){const fill=document.getElementById('dopa-fill'),status=document.getElementById('dopa-status'),mult=document.getElementById('dopa-mult');if(!state.streakStart){fill.style.width='4%';fill.style.background='var(--red)';status.textContent='Start a streak to begin';mult.textContent='';const cdI=document.getElementById('cheatday-info');if(state.cheatDayLog&&state.cheatDayLog.length>0){const l30=state.cheatDayLog.filter(e=>Date.now()-new Date(e.date).getTime()<30*24*60*60*1000);const ld=state.lastCheatDay?Math.floor((Date.now()-new Date(state.lastCheatDay).getTime())/(1000*60*60*24)):null;if(ld!==null){cdI.style.display='';cdI.textContent=l30.length+' cheat day'+(l30.length!==1?'s':'')+' this month'+(ld===0?' — last: today':ld===1?' — last: yesterday':' — last: '+ld+'d ago');}else{cdI.style.display='none';}}else{cdI.style.display='none';}renderBuffsPanel();return;}const hrs=(Date.now()-new Date(state.streakStart).getTime())/3600000;let pct,color,label,mx;if(hrs<1){pct=5;color='#e05050';label='Recalibrating...';mx='Low';}else if(hrs<6){pct=10+((hrs-1)/5)*20;color='#e08040';label='Pushing through';mx='Building';}else if(hrs<12){pct=30+((hrs-6)/6)*30;color='#f0c040';label='Starting to feel it';mx='Recovering';}else if(hrs<24){pct=60+((hrs-12)/12)*25;color='#90c8c8';label='Getting sharper';mx='Improving';}else if(hrs<48){pct=85+((hrs-24)/24)*10;color='#50c878';label='Amplified';mx='Strong';}else{pct=98;color='var(--gold)';label='Everything hits different';mx='Peak';}fill.style.width=Math.min(pct,98)+'%';fill.style.background=color;status.textContent=label;mult.textContent=mx+' sensitivity (est.)';const cdInfo=document.getElementById('cheatday-info');if(state.cheatDayLog&&state.cheatDayLog.length>0){const last30=state.cheatDayLog.filter(e=>Date.now()-new Date(e.date).getTime()<30*24*60*60*1000);const lastDate=state.lastCheatDay?Math.floor((Date.now()-new Date(state.lastCheatDay).getTime())/(1000*60*60*24)):null;if(lastDate!==null){cdInfo.style.display='';cdInfo.textContent=last30.length+' cheat day'+(last30.length!==1?'s':'')+' this month'+(lastDate===0?' — last: today':lastDate===1?' — last: yesterday':' — last: '+lastDate+'d ago');}else{cdInfo.style.display='none';}}else{cdInfo.style.display='none';}renderBuffsPanel();}
 // Neuroscience buffs — real things happening at each streak threshold
 const NEURO_BUFFS = [
-  {hrs:0.5, icon:'\u{1F9E0}', name:'Neural Reset', desc:'Your brain chose a different path. New connections forming.'},
-  {hrs:1, icon:'\u{1F30A}', name:'Craving Peak Passed', desc:'The worst urge cycle is behind you.'},
-  {hrs:3, icon:'\u{2697}️', name:'Chemistry Shift', desc:'Your body is recalibrating its reward system.'},
-  {hrs:6, icon:'\u{2764}️', name:'Heart Rate Normal', desc:'Cardiovascular system returning to baseline.'},
-  {hrs:12, icon:'\u{1FAC1}', name:'Oxygen Restored', desc:'Blood oxygen back to normal levels.'},
-  {hrs:24, icon:'\u{1F319}', name:'REM Sleep Unlocked', desc:'Your sleep cycles are restoring. Vivid dreams incoming.'},
-  {hrs:48, icon:'\u{1F443}', name:'Senses Sharpening', desc:'Taste and smell nerve endings regenerating.'},
-  {hrs:72, icon:'\u{1F9EC}', name:'Receptors Growing', desc:'Dopamine receptor density measurably increasing.'},
-  {hrs:168, icon:'\u{1F525}', name:'Testosterone Peak', desc:'Hormones at 145% of baseline.'},
-  {hrs:336, icon:'\u{1F3AF}', name:'Impulse Control', desc:'Prefrontal cortex regaining executive function.'},
-  {hrs:720, icon:'\u{1F451}', name:'Full Reset', desc:'Dopamine baseline fully restored.'},
+  {hrs:0.5, icon:'\u{1F9E0}', name:'Neural Reset', desc:'You chose a different path. Your prefrontal cortex is practicing the override.', vices:'all', source:'Behavioral pattern interrupt'},
+  {hrs:1, icon:'\u{1F30A}', name:'Craving Peak Passed', desc:'Research suggests the most intense urge window is typically the first 20\u201360 minutes.', vices:'all', source:'Hyman et al. 2006 \u2014 craving intensity curves'},
+  {hrs:3, icon:'\u{2697}\uFE0F', name:'Chemistry Shifting', desc:'Your reward system is beginning to recalibrate. This process takes time \u2014 be patient with yourself.', vices:'all', source:'Volkow et al. 2004 \u2014 dopamine system recovery'},
+  {hrs:6, icon:'\u{2764}\uFE0F', name:'Heart Rate Normalizing', desc:'Smoke and vapor both elevate heart rate. Research suggests cardiovascular markers begin returning to baseline around this point.', vices:['nicotine','weed'], source:'Sidney 2002; Benowitz 2010'},
+  {hrs:12, icon:'\u{1FAC1}', name:'Oxygen Levels Improving', desc:'Carbon monoxide from combustion clears over hours. Blood oxygen capacity is estimated to improve by this point.', vices:['nicotine','weed'], source:'USDHHS 2020 \u2014 combustion applies to any smoked substance'},
+  {hrs:24, icon:'\u{1F319}', name:'Sleep Architecture Improving', desc:'Research suggests REM sleep begins recovering after 24+ hours without THC or alcohol. Vivid dreams are a common sign of REM rebound.', vices:['weed','alcohol'], source:'Conroy & Arnedt 2014; Bolla et al. 2008'},
+  {hrs:48, icon:'\u{1F443}', name:'Senses Recovering', desc:'Smell and taste nerve endings are estimated to begin regenerating after ~48 hours without smoke exposure.', vices:['nicotine','weed'], source:'Vennemann et al. 2008 \u2014 applies to combustion'},
+  {hrs:72, icon:'\u{1F3AF}', name:'Attention Span Rebuilding', desc:'Research suggests sustained attention begins measurably improving after 3+ days without compulsive scrolling or screen use.', vices:['scroll'], source:'Loh & Kanai 2016 \u2014 attention and media multitasking'},
+  {hrs:72, icon:'\u{1F9EC}', name:'Receptor Adaptation Starting', desc:'Dopamine receptor density changes are gradual \u2014 PET studies suggest measurable shifts begin over days to weeks, not hours.', vices:'all', source:'Volkow et al. 2001 \u2014 receptor upregulation timeline'},
+  {hrs:168, icon:'\u{1F4AA}', name:'One Week Clean', desc:'A full week builds real momentum. Cognitive function, impulse control, and mood stability are all estimated to show improvement by this point.', vices:'all', source:'Behavioral milestone \u2014 multiple recovery studies'},
+  {hrs:336, icon:'\u{1F3AF}', name:'Impulse Control Strengthening', desc:'Research suggests prefrontal cortex function shows measurable recovery over 2+ weeks of abstinence.', vices:'all', source:'Goldstein & Volkow 2011 \u2014 prefrontal recovery'},
+  {hrs:504, icon:'\u{1F331}', name:'Three Weeks \u2014 Deep Recovery', desc:'THC metabolites largely cleared from tissue. Nicotinic receptor density approaching non-smoker levels. Research suggests significant cognitive recovery by this point.', vices:['weed','nicotine'], source:'Crean et al. 2011; Staley et al. 2006'},
+  {hrs:720, icon:'\u{1F451}', name:'30 Days \u2014 Major Milestone', desc:'Research suggests most acute neurological recovery is well underway by 30 days. This doesn\'t mean "fully reset" \u2014 it means your brain has made substantial progress recalibrating.', vices:'all', source:'General recovery literature \u2014 no universal 30-day reset exists'},
 ];
 function toggleBuffsPanel(){
   const panel=document.getElementById('buffs-panel');
@@ -2024,58 +2044,58 @@ function toggleBuffsPanel(){
 const STAT_EXPLANATIONS={
   'Dopamine Baseline':{
     icon:'\u{26A1}',
-    desc:'Your brain\'s resting reward sensitivity. Higher = everyday pleasures feel rewarding. Lower = nothing feels like enough.',
+    desc:'Your brain\'s estimated resting reward sensitivity. Higher = everyday pleasures feel more rewarding. Lower = you may need more stimulation to feel satisfied.',
     viceEffects:{
-      porn:'Supernormal stimulus causes massive spike (250%) followed by receptor downregulation. Your brain literally reduces the number of dopamine receptors to protect itself.',
-      weed:'THC floods CB1 receptors, which modulate dopamine release. Daily use suppresses natural dopamine production, leaving your baseline chronically low.',
-      nicotine:'Nicotine directly triggers dopamine release in the nucleus accumbens. Frequent use trains your brain to expect external stimulation.',
-      scroll:'Variable reward pattern (like a slot machine) keeps dopamine spiking in micro-doses. Your brain adapts by raising the threshold for satisfaction.',
-      gambling:'Massive dopamine spikes from anticipation of reward. The near-miss effect is neurologically identical to a win, keeping you hooked.',
-      alcohol:'Alcohol increases dopamine indirectly through GABA. Chronic use depletes dopamine reserves and downregulates receptors.',
-      food:'Sugar triggers dopamine release similar to mild drugs. Binge eating creates a spike-crash cycle that lowers baseline over time.',
+      porn:'Supernormal stimulus \u2014 research suggests repeated exposure can lead to receptor downregulation, where the brain reduces receptor density to protect itself (Voon et al. 2014).',
+      weed:'THC activates CB1 receptors, which modulate dopamine release. Research suggests daily use may suppress natural dopamine production over time (Bloomfield et al. 2016).',
+      nicotine:'Nicotine directly triggers dopamine release in the nucleus accumbens. Regular use may train the brain to depend on external stimulation (Pontieri et al. 1996).',
+      scroll:'Variable reward patterns (similar to slot machines) keep dopamine spiking in micro-doses. Research suggests this can raise the threshold for satisfaction (Montag et al. 2019).',
+      gambling:'Research suggests anticipation of reward drives large dopamine spikes. The near-miss effect activates reward circuits similarly to actual wins (Clark et al. 2009).',
+      alcohol:'Alcohol increases dopamine indirectly through GABA. Research suggests chronic use can deplete dopamine reserves and downregulate receptors (Koob & Volkow 2016).',
+      food:'Research suggests sugar and processed food can trigger dopamine release patterns that, when repeated, may lower baseline satisfaction over time (Avena et al. 2008).',
     }
   },
   'Impulse Control':{
     icon:'\u{1F9E0}',
-    desc:'Your prefrontal cortex\'s ability to override urges. This is the brain\'s brake pedal — when it\'s weak, you act before you think.',
+    desc:'Your prefrontal cortex\'s estimated ability to override urges. This is the brain\'s brake pedal \u2014 when it\'s weakened, you may act before you think.',
     viceEffects:{
-      porn:'Weakens prefrontal cortex executive function. The more you override your own "I should stop" signal, the weaker that signal gets.',
-      weed:'THC impairs prefrontal cortex activity for days after use. Impulse control is literally the last function to recover.',
-      nicotine:'Creates powerful conditioned response — specific situations trigger automatic reaching behavior that bypasses conscious choice.',
-      scroll:'Trains your thumb to open apps without conscious decision. The behavior becomes automatic, bypassing the prefrontal cortex entirely.',
-      gambling:'Risk assessment circuits get recalibrated. What felt like a bad bet starts feeling reasonable.',
-      alcohol:'Alcohol directly suppresses prefrontal cortex function. Even moderate drinking reduces impulse control for 24-72 hours.',
-      food:'Sugar cravings activate the same compulsive circuits as harder substances. The "just one more" loop is neurologically identical.',
+      porn:'Research suggests repeated override of your own "I should stop" signal can weaken prefrontal executive function over time (Brand et al. 2019).',
+      weed:'Research suggests THC impairs prefrontal cortex activity, with effects that can persist for days after use. Impulse control may be among the slower functions to recover (Gruber et al. 2012).',
+      nicotine:'Creates conditioned responses \u2014 specific situations can trigger automatic reaching behavior that may bypass conscious choice (Tiffany & Drobes 1990).',
+      scroll:'Research suggests habitual app-checking can become automatic, training behavior that bypasses the prefrontal cortex (Montag et al. 2019).',
+      gambling:'Research suggests the risk assessment system can recalibrate with repeated gambling, shifting what feels like a reasonable bet (Clark et al. 2009).',
+      alcohol:'Alcohol directly suppresses prefrontal cortex function. Research suggests even moderate drinking can reduce impulse control for 24\u201372 hours (Bjork & Gilman 2014).',
+      food:'Research suggests sugar cravings can activate compulsive-like circuits. The "just one more" loop may share neurological features with other compulsive behaviors (Avena et al. 2008).',
     }
   },
   'Natural Arousal':{
-    icon:'\u{2764}️',
-    desc:'Your ability to be aroused by real people and genuine intimacy. This is about your body responding to actual human connection, not pixels.',
+    icon:'\u{2764}\uFE0F',
+    desc:'Your estimated ability to be aroused by real people and genuine intimacy. This reflects your body\'s responsiveness to actual human connection.',
     viceEffects:{
-      porn:'This is the big one. Porn-induced erectile dysfunction (PIED) is real. Your brain gets calibrated to novelty and intensity that reality can\'t match. Recovery takes 2-14 weeks.',
-      weed:'Can reduce testosterone over time and dull physical sensation. Some report enhanced experience, but chronic use typically reduces natural drive.',
-      alcohol:'Whiskey dick is neuroscience — alcohol suppresses signals between brain and body. Chronic use reduces testosterone production.',
+      porn:'Porn-induced erectile difficulties are documented in clinical literature. Research suggests the brain can become calibrated to novelty and intensity that reality doesn\'t match. Recovery is estimated at 2\u201314 weeks (Park et al. 2016).',
+      weed:'Research suggests chronic use may reduce testosterone over time and dull physical sensation, though individual responses vary significantly (Thistle et al. 2017).',
+      alcohol:'Alcohol suppresses signals between brain and body. Research suggests chronic use can reduce testosterone production (Emanuele & Emanuele 2001).',
     }
   },
   'Motivation':{
     icon:'\u{1F525}',
-    desc:'Your drive to pursue goals, create things, and engage with life. Motivation runs on dopamine — when the tank is empty, nothing feels worth doing.',
+    desc:'Your estimated drive to pursue goals, create things, and engage with life. Motivation is closely tied to dopamine \u2014 when reserves are low, things may feel less worth doing.',
     viceEffects:{
-      porn:'Post-orgasm prolactin surge creates the "what am I doing with my life" feeling. High prolactin suppresses motivation for hours to days.',
-      weed:'Amotivational syndrome is well-documented. THC satisfies the reward circuit without requiring effort, training your brain that effort isn\'t necessary.',
-      nicotine:'Nicotine temporarily boosts focus and motivation, then crashes below baseline. The withdrawal makes everything feel harder than it should.',
-      scroll:'Micro-rewards from scrolling satisfy the brain\'s novelty-seeking without producing anything. Why build when you can browse?',
-      gambling:'The highs from wins make normal accomplishments feel boring by comparison. Why work for $20/hour when you could win $500?',
+      porn:'Post-orgasm prolactin surge is associated with reduced motivation for hours to days. Research suggests this effect is amplified with high-novelty stimulation (Kruger et al. 2003).',
+      weed:'Research suggests chronic use may reduce motivation through satisfying the reward circuit without requiring effort, though the "amotivational syndrome" concept remains debated (Lac & Luk 2018).',
+      nicotine:'Nicotine temporarily boosts focus and motivation, then drops below baseline on withdrawal. Research suggests this makes routine tasks feel harder than they should (Hughes 2007).',
+      scroll:'Micro-rewards from scrolling may satisfy the brain\'s novelty-seeking without producing anything tangible (Montag et al. 2019).',
+      gambling:'Research suggests the highs from wins can make normal accomplishments feel less rewarding by comparison (Clark et al. 2009).',
     }
   },
   'Social Connection':{
     icon:'\u{1F465}',
-    desc:'Your desire and ability to connect with other humans. Isolation is both a symptom and a cause of dopamine dysfunction.',
+    desc:'Your estimated desire and ability to connect with other humans. Isolation is both a symptom and a contributor to dopamine dysregulation.',
     viceEffects:{
-      porn:'Creates shame-based isolation. Also satisfies intimacy needs artificially, reducing drive to pursue real relationships.',
-      weed:'Can feel social but actually reduces emotional depth of interactions. Chronic use correlates with smaller social circles.',
-      scroll:'Replaces real social interaction with parasocial relationships. Following someone\'s life is not the same as being in it.',
-      alcohol:'Feels social in the moment but creates avoidance patterns when sober. "I need a drink to be social" = your natural social skills atrophying.',
+      porn:'Research suggests porn use can create shame-based isolation and may satisfy intimacy needs artificially, reducing drive to pursue real relationships (Voon et al. 2014).',
+      weed:'Research suggests chronic use may reduce emotional depth of interactions and correlate with smaller social networks (Pujol et al. 2014).',
+      scroll:'Research suggests parasocial relationships from social media may partially substitute for real social interaction (Primack et al. 2017).',
+      alcohol:'May feel social in the moment but research suggests it can create avoidance patterns when sober \u2014 "needing a drink to be social" reflects natural social skills atrophying (Fairbairn & Sayette 2014).',
     }
   },
 };
@@ -2093,7 +2113,7 @@ function showStatPopup(statKey){
     const vName=v?v.label:vid;
     const prof=VICE_PROFILES[vid];
     const eff=prof?prof.residualEffects.find(e=>e.stat===statKey):null;
-    const penalty=eff?'↓'+Math.round(eff.maxPenalty*100)+'% for '+Math.round(eff.fadeHrs/24)+'d':'';
+    const penalty=eff?'\u2193'+Math.round(eff.maxPenalty*100)+'% (est.) for ~'+Math.round(eff.fadeHrs/24)+'d':'';
     viceHtml+=`<div style="margin:8px 0;padding:8px 10px;background:rgba(224,80,80,0.08);border-left:3px solid var(--red);border-radius:0 6px 6px 0;">
       <div style="font-size:0.8rem;font-weight:600;color:var(--chalk);">${vName}${penalty?' <span style="color:var(--red);font-size:0.7rem;">'+penalty+'</span>':''}</div>
       <div style="font-size:0.72rem;color:var(--chalk-dim);line-height:1.4;margin-top:4px;">${effect}</div>
@@ -2146,6 +2166,7 @@ function renderNeuroStats(hrs){
   const recentPartner=(state.healthyRewards||[]).filter(r=>r.type==='partner'&&Date.now()-r.timestamp<48*3600000);
   const oxyBoost=recentPartner.length>0?0.05*Math.min(recentPartner.length,3):0;
   let out='<div class="neuro-stats"><div class="buffs-section-title">Neurological Stats</div>';
+  out+='<div style="font-size:0.6rem;color:var(--chalk-dim);margin:-4px 0 6px;font-style:italic;">Estimates based on research averages \u2014 not real-time measurements</div>';
   STATS.forEach(s=>{
     const penalty=debuffMap[s.key]||0;
     // Apply debuff penalty and oxytocin boost
@@ -2167,7 +2188,7 @@ function renderNeuroStats(hrs){
       <div class="neuro-stat-icon">${s.icon}</div>
       <div class="neuro-stat-label" style="${tapStyle}"${tapAttr}>${s.key}${penaltyStr}</div>
       <div class="neuro-stat-bar-track"><div class="neuro-stat-bar-fill" style="width:${pct}%;background:${color};"></div></div>
-      <div class="neuro-stat-pct" style="color:${color};">${pct}%</div>
+      <div class="neuro-stat-pct" style="color:${color};">${pct}%<span style="font-size:0.55rem;opacity:0.6;"> (est.)</span></div>
     </div>`;
   });
   out+='</div>';
@@ -2190,16 +2211,25 @@ function renderBuffsPanel(){
   if(!state.streakStart){
     html+='<div class="no-buffs">Start a streak to activate buffs</div>';
   }else{
-    // Active neuroscience buffs
-    const activeBuffs=NEURO_BUFFS.filter(b=>hrs>=b.hrs);
+    // Active neuroscience buffs — filtered by user's tracked vices
+    const userVices=state.vices||[];
+    const activeBuffs=NEURO_BUFFS.filter(b=>{
+      if(hrs<b.hrs)return false;
+      if(b.vices==='all')return true;
+      return b.vices.some(v=>userVices.includes(v));
+    });
     if(activeBuffs.length>0){
       html+='<div class="buffs-section-title">Active Buffs</div>';
       activeBuffs.reverse().forEach(b=>{
-        html+=`<div class="buff-item"><div class="buff-icon">${b.icon}</div><div class="buff-info"><div class="buff-name">${b.name}</div><div class="buff-desc">${b.desc}</div></div></div>`;
+        html+=`<div class="buff-item"><div class="buff-icon">${b.icon}</div><div class="buff-info"><div class="buff-name">${b.name}</div><div class="buff-desc">${b.desc}</div><div style="font-size:0.6rem;color:var(--chalk-dim);margin-top:2px;font-style:italic;">${b.source}</div></div></div>`;
       });
     }
-    // Upcoming buff teaser
-    const nextBuff=NEURO_BUFFS.find(b=>hrs<b.hrs);
+    // Upcoming buff teaser — also vice-filtered
+    const nextBuff=NEURO_BUFFS.find(b=>{
+      if(hrs>=b.hrs)return false;
+      if(b.vices==='all')return true;
+      return b.vices.some(v=>userVices.includes(v));
+    });
     if(nextBuff){
       const hrsLeft=nextBuff.hrs-hrs;
       const timeStr=hrsLeft>=1?Math.floor(hrsLeft)+'h '+Math.round((hrsLeft%1)*60)+'m':Math.round(hrsLeft*60)+'m';
@@ -2478,17 +2508,13 @@ function openTriggerModal(){
       return;
     }
     const vices=selectedSlipVices.filter(v=>v!=='partner');
-    let totalDmg=0;
-    const labels=[];
-    vices.forEach(vid=>{
-      const prof=VICE_PROFILES[vid];
-      if(prof){totalDmg+=prof.meterDamage;labels.push(vid);}
-    });
     if(vices.length>1){
-      damageInfo.innerHTML='<span style="color:var(--red);">↓'+totalDmg+'% combined</span> · '+labels.join(' + ')+' — stacking hits harder';
+      const severities=vices.map(vid=>{const p=VICE_PROFILES[vid];return p?p.severity:'';}).filter(Boolean);
+      damageInfo.innerHTML='<span style="color:var(--red);">'+severities.join(' + ')+' impact</span> \u00B7 stacking hits harder';
     }else{
       const prof=VICE_PROFILES[vices[0]];
-      damageInfo.innerHTML='<span style="color:var(--red);">↓'+prof.meterDamage+'% meter</span> · '+prof.label;
+      const sevColor=prof.severity==='High'?'var(--red)':prof.severity==='Moderate'?'#e08040':'#f0c040';
+      damageInfo.innerHTML='<span style="color:'+sevColor+';">'+prof.severity+' impact</span> \u00B7 '+prof.label;
     }
   }
   // Show user's vices as multi-select toggles
@@ -2652,22 +2678,33 @@ function logTriggerAndReset(trigger){
   state.earnedMilestones=[];
   saveState();
   renderAll();
-  // Encouraging feedback with damage info
-  const encourage=SLIP_ENCOURAGEMENT[Math.floor(Math.random()*SLIP_ENCOURAGEMENT.length)];
-  if(vicesLogged.length>1){
-    let totalDmg=0;
-    vicesLogged.forEach(vid=>{const p=VICE_PROFILES[vid];if(p)totalDmg+=p.meterDamage;});
-    showToast(encourage+' ('+vicesLogged.join(' + ')+' ↓'+totalDmg+'%)');
-  }else if(vicesLogged.length===1){
-    const prof=VICE_PROFILES[vicesLogged[0]];
-    if(prof){
-      showToast(encourage+' (↓'+prof.meterDamage+'%)');
-    }else{
-      showToast(encourage);
+  // Progress-aware feedback — show trend data, not damage numbers
+  const allSlips=(state.triggerLog||[]).filter(e=>e.vice);
+  const slipDates=allSlips.map(s=>new Date(s.date).getTime()).sort((a,b)=>a-b);
+  let trendMsg='';
+  if(slipDates.length>=2){
+    let longestGap=0;
+    for(let i=1;i<slipDates.length;i++){
+      const gap=slipDates[i]-slipDates[i-1];
+      if(gap>longestGap)longestGap=gap;
     }
-  }else{
-    showToast(encourage);
+    const prevSlipTime=slipDates[slipDates.length-2];
+    const thisSlipTime=slipDates[slipDates.length-1];
+    const gapDays=Math.floor((thisSlipTime-prevSlipTime)/(24*3600000));
+    const longestDays=Math.floor(longestGap/(24*3600000));
+    const now=Date.now();
+    const last30=allSlips.filter(s=>now-new Date(s.date).getTime()<30*24*3600000);
+    if(gapDays>=longestDays&&gapDays>0){
+      trendMsg=' Your longest clean stretch yet: '+gapDays+' day'+(gapDays!==1?'s':'')+'.';
+    }else if(gapDays>0){
+      trendMsg=' '+gapDays+' day'+(gapDays!==1?'s':'')+' since your last slip.';
+    }
+    if(last30.length<=3){
+      trendMsg+=' Only '+last30.length+' slip'+(last30.length!==1?'s':'')+' this month \u2014 you\'re doing well.';
+    }
   }
+  const encourage=SLIP_ENCOURAGEMENT[Math.floor(Math.random()*SLIP_ENCOURAGEMENT.length)];
+  showToast(encourage+(trendMsg||''));
 }
 // Cheat Day — intentional indulgence, no streak reset
 document.getElementById('cheat-day-btn').addEventListener('click',()=>{openCheatDayModal();});
@@ -2829,6 +2866,104 @@ function renderTriggerStats(){
     notesHtml+='</div>';
     list.insertAdjacentHTML('beforeend',notesHtml);
   }
+}
+// Slip History — pattern tracking with expandable detail view
+function renderSlipHistory(){
+  const card=document.getElementById('slip-history-card');
+  const summary=document.getElementById('slip-history-summary');
+  const list=document.getElementById('slip-history-list');
+  const allSlips=(state.triggerLog||[]).filter(e=>e.vice);
+  if(!allSlips.length){card.style.display='none';return;}
+  card.style.display='';
+  const now=Date.now();
+  const last30=allSlips.filter(s=>now-new Date(s.date).getTime()<30*24*3600000);
+  const slipDates=allSlips.map(s=>new Date(s.date).getTime()).sort((a,b)=>a-b);
+  let longestStretch=0;
+  for(let i=1;i<slipDates.length;i++){
+    const gap=slipDates[i]-slipDates[i-1];
+    if(gap>longestStretch)longestStretch=gap;
+  }
+  const lastSlipTime=slipDates[slipDates.length-1];
+  const currentStretch=now-lastSlipTime;
+  if(currentStretch>longestStretch)longestStretch=currentStretch;
+  const longestDays=Math.floor(longestStretch/(24*3600000));
+  const currentDays=Math.floor(currentStretch/(24*3600000));
+  let avgBetween='\u2014';
+  const last90=allSlips.filter(s=>now-new Date(s.date).getTime()<90*24*3600000);
+  if(last90.length>=2){
+    const sortedDates=last90.map(s=>new Date(s.date).getTime()).sort((a,b)=>a-b);
+    const uniqueDays=[...new Set(sortedDates.map(t=>Math.floor(t/(24*3600000))))];
+    if(uniqueDays.length>=2){
+      const totalSpan=uniqueDays[uniqueDays.length-1]-uniqueDays[0];
+      avgBetween=Math.round(totalSpan/(uniqueDays.length-1))+'';
+    }
+  }
+  const prev30=allSlips.filter(s=>{const age=now-new Date(s.date).getTime();return age>=30*24*3600000&&age<60*24*3600000;});
+  let trendText='',trendColor='var(--chalk-dim)';
+  if(prev30.length>0&&last30.length<prev30.length){trendText='\u2193 Trending down';trendColor='var(--green-bright)';}
+  else if(prev30.length>0&&last30.length>prev30.length){trendText='\u2191 Trending up';trendColor='var(--red)';}
+  else if(prev30.length>0){trendText='\u2192 Steady';trendColor='var(--gold)';}
+  summary.innerHTML=`
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+      <div style="background:rgba(255,255,255,0.03);border-radius:8px;padding:8px 10px;text-align:center;">
+        <div style="font-size:1.1rem;color:var(--chalk);font-weight:600;">${last30.length}</div>
+        <div style="font-size:0.65rem;color:var(--chalk-dim);">slips (30 days)</div>
+      </div>
+      <div style="background:rgba(255,255,255,0.03);border-radius:8px;padding:8px 10px;text-align:center;">
+        <div style="font-size:1.1rem;color:var(--green-bright);font-weight:600;">${longestDays}d</div>
+        <div style="font-size:0.65rem;color:var(--chalk-dim);">longest clean stretch</div>
+      </div>
+      <div style="background:rgba(255,255,255,0.03);border-radius:8px;padding:8px 10px;text-align:center;">
+        <div style="font-size:1.1rem;color:var(--chalk);font-weight:600;">${avgBetween}d</div>
+        <div style="font-size:0.65rem;color:var(--chalk-dim);">avg days between</div>
+      </div>
+      <div style="background:rgba(255,255,255,0.03);border-radius:8px;padding:8px 10px;text-align:center;">
+        <div style="font-size:1.1rem;color:${trendColor};font-weight:600;">${trendText||'\u2014'}</div>
+        <div style="font-size:0.65rem;color:var(--chalk-dim);">30-day trend</div>
+      </div>
+    </div>
+    ${currentDays>0?`<div style="text-align:center;font-size:0.75rem;color:var(--green-bright);margin-top:8px;">Currently ${currentDays} day${currentDays!==1?'s':''} clean</div>`:''}
+  `;
+  const recentSlips=allSlips.slice(-20).reverse();
+  const grouped=[];
+  recentSlips.forEach(s=>{
+    const t=new Date(s.date).getTime();
+    const last=grouped[grouped.length-1];
+    if(last&&Math.abs(t-new Date(last.date).getTime())<5*60000){
+      if(!last.vices)last.vices=[last.vice];
+      if(!last.vices.includes(s.vice))last.vices.push(s.vice);
+    }else{
+      grouped.push({...s,vices:[s.vice]});
+    }
+  });
+  list.innerHTML='';
+  grouped.slice(0,15).forEach(s=>{
+    const d=new Date(s.date);
+    const dateStr=(d.getMonth()+1)+'/'+d.getDate()+' '+d.getHours()+':'+String(d.getMinutes()).padStart(2,'0');
+    const viceLabels=s.vices.map(vid=>{const v=VICE_OPTIONS.find(x=>x.id===vid);return v?v.icon+' '+v.label:vid;}).join(', ');
+    const intensity=s.intensity?'Intensity: '+s.intensity+'/10':'';
+    const trigger=s.trigger||'';
+    const note=s.note||'';
+    const el=document.createElement('div');
+    el.style.cssText='border-bottom:1px solid rgba(255,255,255,0.05);padding:6px 0;cursor:pointer;';
+    el.innerHTML=`
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div style="font-size:0.75rem;color:var(--chalk);">${viceLabels}</div>
+        <div style="font-size:0.65rem;color:var(--chalk-dim);">${dateStr}</div>
+      </div>
+      <div class="slip-detail" style="display:none;margin-top:6px;padding:6px 8px;background:rgba(255,255,255,0.03);border-radius:6px;font-size:0.7rem;color:var(--chalk-dim);line-height:1.5;">
+        ${trigger?'<div>Trigger: <span style="color:var(--chalk);">'+trigger+'</span></div>':''}
+        ${intensity?'<div>'+intensity+'</div>':''}
+        ${note?'<div style="margin-top:4px;color:var(--chalk);font-style:italic;">\u201C'+note+'\u201D</div>':''}
+        ${!trigger&&!intensity&&!note?'<div>No details logged</div>':''}
+      </div>
+    `;
+    el.addEventListener('click',()=>{
+      const detail=el.querySelector('.slip-detail');
+      detail.style.display=detail.style.display==='none'?'block':'none';
+    });
+    list.appendChild(el);
+  });
 }
 // If-Then plans
 function renderIfThenPlans(){
