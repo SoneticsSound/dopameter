@@ -925,6 +925,10 @@ html { scroll-behavior: smooth; }
       <p>No judgment — logging this builds self-awareness over time.</p>
       <p style="font-size:0.85rem;color:var(--chalk-dim);margin-bottom:6px;text-align:center;">How intense was the craving? (1-10)</p>
       <div class="intensity-row" id="intensity-row"></div>
+      <div style="margin:10px 0;">
+        <input type="text" id="slip-journal" class="custom-input" maxlength="140" placeholder="Quick note — what was happening? (optional)" style="font-size:0.8rem;width:100%;text-align:left;" autocomplete="off">
+        <div style="text-align:right;font-size:0.65rem;color:var(--chalk-dim);margin-top:2px;"><span id="slip-journal-count">0</span>/140</div>
+      </div>
       <div class="trigger-options" id="trigger-options"></div>
     </div>
   </div>
@@ -2563,6 +2567,13 @@ function buildTriggerStep(overlay){
   opts.innerHTML='';
   const intRow=document.getElementById('intensity-row');
   intRow.innerHTML='';
+  // Reset journal input
+  const journalInput=document.getElementById('slip-journal');
+  const journalCount=document.getElementById('slip-journal-count');
+  if(journalInput){journalInput.value='';if(journalCount)journalCount.textContent='0';}
+  if(journalInput&&journalCount){
+    journalInput.oninput=function(){journalCount.textContent=journalInput.value.length;};
+  }
   for(let i=1;i<=10;i++){
     const btn=document.createElement('button');
     btn.className='intensity-btn';
@@ -2596,11 +2607,14 @@ function buildTriggerStep(overlay){
 }
 function logTriggerAndReset(trigger){
   if(state.streakStart){const e=Math.floor((Date.now()-new Date(state.streakStart).getTime())/1000);if(e>state.bestStreak)state.bestStreak=e;}
+  // Capture optional journal note
+  const journalEl=document.getElementById('slip-journal');
+  const journalNote=journalEl?journalEl.value.trim().slice(0,140):'';
   // Log trigger for all selected vices
   const vicesLogged=selectedSlipVices.filter(v=>v!=='partner');
   if(trigger){
     vicesLogged.forEach(vid=>{
-      state.triggerLog.push({trigger:trigger,date:new Date().toISOString(),intensity:selectedIntensity||null,vice:vid});
+      state.triggerLog.push({trigger:trigger,date:new Date().toISOString(),intensity:selectedIntensity||null,vice:vid,note:journalNote||undefined});
     });
     if(state.triggerLog.length>200)state.triggerLog=state.triggerLog.slice(-200);
   }
@@ -2610,7 +2624,7 @@ function logTriggerAndReset(trigger){
   }
   // Record each vice as a separate slip for residual tracking
   vicesLogged.forEach(vid=>{
-    state.slipHistory.push({vice:vid,timestamp:Date.now(),trigger:trigger,intensity:selectedIntensity||null});
+    state.slipHistory.push({vice:vid,timestamp:Date.now(),trigger:trigger,intensity:selectedIntensity||null,note:journalNote||undefined});
   });
   if(state.slipHistory.length>50)state.slipHistory=state.slipHistory.slice(-50);
   state.slipHistory=state.slipHistory.filter(s=>{
@@ -2783,6 +2797,22 @@ function renderTriggerStats(){
     el.innerHTML=`<span class="trigger-stat-name">${name}</span><span class="trigger-stat-count">${count}x</span>`;
     list.appendChild(el);
   });
+  // Recent slip journal notes
+  const notedSlips=(state.slipHistory||[]).filter(s=>s.note).slice(-10).reverse();
+  if(notedSlips.length>0){
+    let notesHtml='<div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--border);"><div style="font-family:\'Permanent Marker\',sans-serif;font-size:0.8rem;color:var(--gold);margin-bottom:6px;">Slip Journal</div>';
+    notedSlips.forEach(s=>{
+      const d=new Date(s.timestamp);
+      const dateStr=(d.getMonth()+1)+'/'+d.getDate()+' '+d.getHours()+':'+String(d.getMinutes()).padStart(2,'0');
+      const vLabel=VICE_OPTIONS.find(v=>v.id===s.vice);
+      const viceName=vLabel?vLabel.icon:'';
+      notesHtml+=`<div style="font-size:0.75rem;color:var(--chalk);padding:4px 0;line-height:1.4;border-bottom:1px solid rgba(255,255,255,0.05);">
+        <span style="color:var(--chalk-dim);font-size:0.65rem;">${dateStr}</span> ${viceName} <span style="color:var(--chalk);">${s.note}</span>
+      </div>`;
+    });
+    notesHtml+='</div>';
+    list.insertAdjacentHTML('beforeend',notesHtml);
+  }
 }
 // If-Then plans
 function renderIfThenPlans(){
