@@ -558,6 +558,7 @@ html { scroll-behavior: smooth; }
         <div class="card-title buffs-toggle" onclick="toggleBuffsPanel()"><span class="star">&#9889;</span> DopaMeter <span class="expand-arrow" id="buffs-arrow">&#9656;</span></div>
         <div class="dopa-bar-track"><div class="dopa-bar-fill" id="dopa-fill" style="width:4%;background:var(--red);"></div></div>
         <div class="dopa-label"><span class="dopa-status" id="dopa-status">Start a streak</span><span class="dopa-mult" id="dopa-mult"></span></div>
+        <div id="dopa-trend" style="font-size:0.65rem;color:var(--chalk-dim);text-align:center;margin-top:2px;font-style:italic;"></div>
         <p id="cheatday-info" style="font-size:0.75rem;color:var(--chalk-dim);margin-top:8px;text-align:center;display:none;"></p>
         <div class="buffs-panel" id="buffs-panel"></div>
         <div class="engagement-info" id="engagement-info"></div>
@@ -1076,10 +1077,17 @@ function copyAppLink(){
 })();
 
 // Auto-update: fetch server version, reload if this page is stale
-var APP_VERSION='5.0.0';
+var APP_VERSION='5.0.1';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(v){v=v.trim();if(v&&v!==APP_VERSION){var key='cs_reload_'+v;if(!sessionStorage.getItem(key)){sessionStorage.setItem(key,'1');window.location.reload(true);}else{console.log('Update available ('+v+') but reload did not clear cache. User may need to clear browser data.');}}}).catch(function(){});
 // Changelog — add new entries at the top, oldest at the bottom
 var CHANGELOG = [
+  { version:'5.0.1', notes:[
+    'Trend detection \u2014 plateau, climbing, declining, dipping states on combined meter',
+    'Per-vice trend arrows \u2014 each habit shows \u2191 recovering / \u2192 steady / \u2193 declining',
+    'Weekly grid trend arrows between days \u2014 see trajectory at a glance',
+    'DopaMeter trend descriptor \u2014 "Steady pattern", "Climbing", "Declining" etc.',
+    'Trend label replaces static "Meter Trend" \u2014 badge area shows current state',
+  ]},
   { version:'5.0.0', notes:[
     'Per-habit recovery meters \u2014 each vice tracks its own recovery timeline',
     'Tap the DopaMeter to see individual recovery bars for each habit',
@@ -2036,30 +2044,75 @@ document.querySelectorAll('.nav-btn').forEach(btn=>{btn.addEventListener('click'
 function checkNewDay(){if(state.today!==todayKey()){saveDayToLog(state);state.completedQuests=[];state.completedActivities=[];state.completedConnections=[];state.bonus75=false;state.bonus100=false;state.questCritLog={};state.engagementBonuses=[];state.today=todayKey();saveState();}}
 function renderAll(){checkNewDay();renderStats();renderGrade();renderQuests();renderActivities();renderConnections();renderTiers();renderHistory();renderCustom();renderStreak();renderWeekly();renderTip();renderDopaMeter();renderBonus();renderMilestones();renderTriggerStats();renderSlipHistory();renderIfThenPlans();renderGratitudeLog();renderSleepUI();showRandomIfThen();renderMorningCheckin();renderCravingAvg();renderAppreciationLog();renderRedirectLog();renderAnticipationLog();renderViceSettings();renderCouplesToggle();renderEngagementInfo();}
 function renderStats(){document.getElementById('stat-points').textContent=state.points;const rp=document.getElementById('roller-points');if(rp)rp.textContent=state.points;document.getElementById('stat-quests').textContent=state.totalQuestsCompleted;const h=Math.floor(state.bestStreak/3600),m=Math.floor((state.bestStreak%3600)/60);document.getElementById('stat-best').textContent=h>0?`${h}h${m>0?m+'m':''}`:`${m}m`;}
+// Analyze recent meter history for trend detection
+function getMeterTrend(){
+  var days=[],now=new Date();
+  for(var i=1;i<=7;i++){var d=new Date(now);d.setDate(d.getDate()-i);days.push(d.toISOString().slice(0,10));}
+  var closes=[];
+  days.forEach(function(dk){
+    var log=state.weekLog&&state.weekLog[dk];
+    if(log&&log.meter){
+      var vals=Object.values(log.meter);
+      if(vals.length>0)closes.push(Math.round(vals.reduce(function(a,b){return a+b;},0)/vals.length));
+    }
+  });
+  var current=Math.round(getCombinedMeterValue()*100);
+  if(closes.length<2)return{trend:'new',label:'Tracking',diff:0,current:current,avgRecent:current};
+  // closes[0] = yesterday, closes[1] = day before, etc.
+  var avg3=closes.slice(0,Math.min(3,closes.length));
+  var avgRecent=Math.round(avg3.reduce(function(a,b){return a+b;},0)/avg3.length);
+  var diff=current-avgRecent;
+  // Check for plateau: last 3+ closes within 5% of each other
+  var plateau=closes.length>=3&&Math.max.apply(null,avg3)-Math.min.apply(null,avg3)<=5;
+  if(plateau&&Math.abs(diff)<=5)return{trend:'plateau',label:'Steady pattern',diff:diff,current:current,avgRecent:avgRecent};
+  if(diff>8)return{trend:'climbing',label:'Climbing',diff:diff,current:current,avgRecent:avgRecent};
+  if(diff>3)return{trend:'rising',label:'Trending up',diff:diff,current:current,avgRecent:avgRecent};
+  if(diff<-8)return{trend:'dropping',label:'Declining',diff:diff,current:current,avgRecent:avgRecent};
+  if(diff<-3)return{trend:'dipping',label:'Dipping',diff:diff,current:current,avgRecent:avgRecent};
+  return{trend:'steady',label:'Holding',diff:diff,current:current,avgRecent:avgRecent};
+}
+// Per-vice trend: compare current value to recent weekLog closes for that vice
+function getViceTrend(vid){
+  var current=Math.round(getViceMeterValue(vid)*100);
+  var days=[],now=new Date();
+  for(var i=1;i<=5;i++){var d=new Date(now);d.setDate(d.getDate()-i);days.push(d.toISOString().slice(0,10));}
+  var closes=[];
+  days.forEach(function(dk){
+    var log=state.weekLog&&state.weekLog[dk];
+    if(log&&log.meter&&log.meter[vid]!=null)closes.push(log.meter[vid]);
+  });
+  if(closes.length<1)return{arrow:'',label:''};
+  var avg=Math.round(closes.reduce(function(a,b){return a+b;},0)/closes.length);
+  var diff=current-avg;
+  var plateau=closes.length>=3&&Math.max.apply(null,closes)-Math.min.apply(null,closes)<=5;
+  if(plateau&&Math.abs(diff)<=5)return{arrow:'\u2192',label:'steady',color:'var(--gold)'};
+  if(diff>5)return{arrow:'\u2191',label:'recovering',color:'var(--green-bright)'};
+  if(diff<-5)return{arrow:'\u2193',label:'declining',color:'var(--red)'};
+  return{arrow:'\u2192',label:'holding',color:'var(--gold)'};
+}
 function renderGrade(){
   var b=document.getElementById('grade-badge');
-  var val=getCombinedMeterValue();
-  var pct=Math.round(val*100);
-  // Compare to yesterday's close
-  var yesterday=new Date();yesterday.setDate(yesterday.getDate()-1);
-  var yKey=yesterday.toISOString().slice(0,10);
-  var yLog=state.weekLog&&state.weekLog[yKey];
+  var t=getMeterTrend();
   var color,text;
-  if(yLog&&yLog.meter){
-    var yVals=Object.values(yLog.meter);
-    var yAvg=yVals.length>0?Math.round(yVals.reduce(function(a,b){return a+b;},0)/yVals.length):0;
-    var diff=pct-yAvg;
-    if(diff>5){color='var(--green-bright)';text='\u2191'+diff+'%';}
-    else if(diff<-5){color='var(--red)';text='\u2193'+Math.abs(diff)+'%';}
-    else{color='var(--gold)';text='\u2192'+pct+'%';}
+  if(t.trend==='new'){
+    color=t.current>=50?'var(--green-bright)':t.current>=25?'var(--gold)':'var(--red)';
+    text=t.current+'%';
+  }else if(t.trend==='plateau'){
+    color='var(--gold)';text='\u2192 '+t.current+'%';
+  }else if(t.trend==='climbing'||t.trend==='rising'){
+    color='var(--green-bright)';text='\u2191'+Math.abs(t.diff)+'%';
+  }else if(t.trend==='dropping'||t.trend==='dipping'){
+    color='var(--red)';text='\u2193'+Math.abs(t.diff)+'%';
   }else{
-    color=pct>=50?'var(--green-bright)':pct>=25?'var(--gold)':'var(--red)';
-    text=pct+'%';
+    color='var(--gold)';text='\u2192 '+t.current+'%';
   }
   b.textContent=text;
   b.style.borderColor=color;b.style.color=color;
   b.style.background=color+'18';
   b.style.boxShadow='0 0 20px '+color+'33';
+  // Trend label below the badge
+  var lbl=document.querySelector('.grade-label');
+  if(lbl)lbl.innerHTML=t.label+' <span style="font-size:0.7rem;opacity:0.6;">(est.)</span>';
 }
 // Grade legend popup — shows all grade tiers with emojis and descriptors
 var GRADE_LEGEND=[
@@ -2115,6 +2168,18 @@ function renderDopaMeter(){
   fill.style.background=color;
   status.textContent=label;
   mult.textContent=mx+' sensitivity (est.)';
+  // Trend descriptor on the meter
+  var trendEl=document.getElementById('dopa-trend');
+  if(trendEl){
+    var t=getMeterTrend();
+    if(t.trend==='new'){trendEl.textContent='';}
+    else if(t.trend==='plateau'){trendEl.textContent='Steady pattern \u2014 not recovering, not declining';trendEl.style.color='var(--gold)';}
+    else if(t.trend==='climbing'){trendEl.textContent='Climbing \u2014 real progress showing';trendEl.style.color='var(--green-bright)';}
+    else if(t.trend==='rising'){trendEl.textContent='Trending up \u2014 keep it going';trendEl.style.color='var(--green-bright)';}
+    else if(t.trend==='dropping'){trendEl.textContent='Declining \u2014 recent use is adding up';trendEl.style.color='var(--red)';}
+    else if(t.trend==='dipping'){trendEl.textContent='Slight dip \u2014 worth watching';trendEl.style.color='#e08040';}
+    else{trendEl.textContent='Holding steady';trendEl.style.color='var(--chalk-dim)';}
+  }
   // Cheat day info
   var cdInfo=document.getElementById('cheatday-info');
   if(state.cheatDayLog&&state.cheatDayLog.length>0){
@@ -2341,7 +2406,9 @@ function renderBuffsPanel(){
       html+='<div style="margin:6px 0;">';
       html+='<div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:2px;">';
       html+='<span style="font-size:0.75rem;color:var(--chalk);">'+v.icon+' '+v.label+'</span>';
-      html+='<span style="font-size:0.65rem;color:'+color+';">'+pct+'% <span style="opacity:0.6;font-size:0.55rem;">(est.)</span></span>';
+      var vt=getViceTrend(vid);
+      var trendHtml=vt.arrow?' <span style="color:'+vt.color+';font-size:0.6rem;">'+vt.arrow+' '+vt.label+'</span>':'';
+      html+='<span style="font-size:0.65rem;color:'+color+';">'+pct+'%'+trendHtml+' <span style="opacity:0.6;font-size:0.55rem;">(est.)</span></span>';
       html+='</div>';
       html+='<div class="neuro-stat-bar-track"><div class="neuro-stat-bar-fill" style="width:'+pct+'%;background:'+color+';"></div></div>';
       html+='<div style="display:flex;justify-content:space-between;font-size:0.6rem;color:var(--chalk-dim);margin-top:1px;">';
@@ -3298,6 +3365,21 @@ function renderWeekly(){
     var el=document.createElement('div');
     el.className='day-cell'+(isT?' today':'');
     el.innerHTML='<div class="day-label">'+dn[d.getDay()]+'</div><div class="day-grade" style="color:'+meterColor+';font-size:0.9rem;">'+meterText+'</div><div class="day-pts">'+pts+'p</div>';
+    // Trend arrow between days (skip first day)
+    if(grid.children.length>0&&meterPct!==null){
+      var prevCell=grid.lastElementChild;
+      var prevText=prevCell.querySelector('.day-grade').textContent;
+      var prevPct=parseInt(prevText);
+      if(!isNaN(prevPct)){
+        var arrowEl=document.createElement('div');
+        arrowEl.style.cssText='display:flex;align-items:center;justify-content:center;font-size:0.7rem;padding:0 1px;opacity:0.5;';
+        var adiff=meterPct-prevPct;
+        if(adiff>5)arrowEl.innerHTML='<span style="color:var(--green-bright);">\u2197</span>';
+        else if(adiff<-5)arrowEl.innerHTML='<span style="color:var(--red);">\u2198</span>';
+        else arrowEl.innerHTML='<span style="color:var(--gold);">\u2192</span>';
+        grid.appendChild(arrowEl);
+      }
+    }
     grid.appendChild(el);
   });
   document.getElementById('week-total').textContent=wt+' pts';
