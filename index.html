@@ -563,6 +563,9 @@ html { scroll-behavior: smooth; }
         <div class="buffs-panel" id="buffs-panel"></div>
         <div class="engagement-info" id="engagement-info"></div>
       </div>
+      <div style="text-align:center;margin:-4px 0 8px;">
+        <button class="surf-btn" id="mood-checkin-btn" style="font-size:0.7rem;padding:4px 12px;border-color:var(--chalk-dim);color:var(--chalk-dim);opacity:0.7;" onclick="openMoodCheckin()">How are you feeling?</button>
+      </div>
       <div id="morning-checkin" class="morning-checkin">
         <div style="font-size:0.85rem;color:var(--chalk-dim);margin-bottom:6px;">Daily Intention</div>
         <button class="morning-checkin-btn" id="morning-btn">I'm starting clean today</button>
@@ -1004,6 +1007,25 @@ html { scroll-behavior: smooth; }
 <div class="grade-overlay" id="grade-overlay" onclick="if(event.target===this)closeGradeLegend()">
   <div class="grade-legend-box" id="grade-legend-box"></div>
 </div>
+<div class="trigger-overlay" id="mood-overlay">
+  <div class="trigger-box" style="max-width:340px;">
+    <h2 style="color:var(--gold);font-size:1.1rem;">How are you feeling?</h2>
+    <p style="font-size:0.75rem;color:var(--chalk-dim);margin-bottom:12px;">Just a snapshot — no judgment, no score impact</p>
+    <div id="mood-picker" style="display:flex;gap:8px;justify-content:center;margin-bottom:12px;">
+      <button class="mood-btn" data-mood="1" style="font-size:1.5rem;background:none;border:2px solid var(--border);border-radius:8px;padding:8px 10px;cursor:pointer;" type="button">&#x1F61E;</button>
+      <button class="mood-btn" data-mood="2" style="font-size:1.5rem;background:none;border:2px solid var(--border);border-radius:8px;padding:8px 10px;cursor:pointer;" type="button">&#x1F615;</button>
+      <button class="mood-btn" data-mood="3" style="font-size:1.5rem;background:none;border:2px solid var(--border);border-radius:8px;padding:8px 10px;cursor:pointer;" type="button">&#x1F610;</button>
+      <button class="mood-btn" data-mood="4" style="font-size:1.5rem;background:none;border:2px solid var(--border);border-radius:8px;padding:8px 10px;cursor:pointer;" type="button">&#x1F642;</button>
+      <button class="mood-btn" data-mood="5" style="font-size:1.5rem;background:none;border:2px solid var(--border);border-radius:8px;padding:8px 10px;cursor:pointer;" type="button">&#x1F60A;</button>
+    </div>
+    <input type="text" id="mood-note" class="custom-input" maxlength="140" placeholder="What's on your mind? (optional)" style="font-size:0.8rem;width:100%;text-align:left;margin-bottom:8px;" autocomplete="off">
+    <div style="font-size:0.6rem;color:var(--chalk-dim);margin-bottom:10px;text-align:center;">&#x1F512; Private — never shared in exports</div>
+    <div style="display:flex;gap:8px;">
+      <button class="surf-btn" id="mood-save" style="flex:1;border-color:var(--gold);color:var(--gold);" type="button">Save</button>
+      <button class="surf-btn" id="mood-cancel" style="flex:1;border-color:var(--chalk-dim);color:var(--chalk-dim);font-size:0.8rem;" type="button">Skip</button>
+    </div>
+  </div>
+</div>
 <div class="text-overlay" id="text-overlay">
   <div class="text-overlay-box">
     <h2 id="text-overlay-title">Title</h2>
@@ -1081,10 +1103,18 @@ function copyAppLink(){
 })();
 
 // Auto-update: fetch server version, reload if this page is stale
-var APP_VERSION='5.1.0';
+var APP_VERSION='5.2.0';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(v){v=v.trim();if(v&&v!==APP_VERSION){var key='cs_reload_'+v;if(!sessionStorage.getItem(key)){sessionStorage.setItem(key,'1');window.location.reload(true);}else{console.log('Update available ('+v+') but reload did not clear cache. User may need to clear browser data.');}}}).catch(function(){});
 // Changelog — add new entries at the top, oldest at the bottom
 var CHANGELOG = [
+  { version:'5.2.0', notes:[
+    'Mood check-in \u2014 log how you\'re feeling anytime, separate from slips',
+    'Mood button highlights after slips and during low points',
+    'Histograph \u2014 weekly meter shown as a sparkline with tappable events',
+    'Tap slip markers or mood emojis on the chart to see details',
+    'Mood logs are always private \u2014 never included in exports or shares',
+    'Login reward \u2014 +5 pts for opening the app (once per 4 hours), +10 at 3+ day streak',
+  ]},
   { version:'5.1.0', notes:[
     'Pattern-aware setbacks \u2014 how you used matters, not just that you did',
     'Porn: Mindful (~12h), Casual (~36h), Compulsive (~72h) recovery cost',
@@ -1937,9 +1967,9 @@ function sfxCrit(){if(muted)return;const ctx=ensureAudio(),now=ctx.currentTime;c
 const muteBtn=document.getElementById('mute-toggle');
 muteBtn.addEventListener('click',()=>{muted=!muted;muteBtn.innerHTML=muted?'&#128263;':'&#128266;';sfxTap();});
 let state=loadState();
-function defaultState(){return{name:'',points:0,completedQuests:[],completedActivities:[],completedConnections:[],streakStart:null,bestStreak:0,totalQuestsCompleted:0,rollHistory:[],customRewards:[],offerings:[],cravings:[],today:todayKey(),weekLog:{},mode:'spicy',tipIndex:0,bonus75:false,bonus100:false,surfCount:0,earnedMilestones:[],triggerLog:[],gratitudeLog:[],sleepGoal:null,ifThenPlans:[],morningCheckins:[],morningStreak:0,appreciationLog:[],appreciationStreak:0,cravingRatings:[],redirectLog:[],anticipationLog:[],vulnerabilityCount:0,questCritLog:{},vices:['weed','scroll'],collapsedSections:[],couplesMode:true,cheatDayLog:[],lastCheatDay:null,engagementBonuses:[],slipHistory:[],healthyRewards:[],viceMeters:{},dailyMeterLog:{},questStreaks:{}};}
+function defaultState(){return{name:'',points:0,completedQuests:[],completedActivities:[],completedConnections:[],streakStart:null,bestStreak:0,totalQuestsCompleted:0,rollHistory:[],customRewards:[],offerings:[],cravings:[],today:todayKey(),weekLog:{},mode:'spicy',tipIndex:0,bonus75:false,bonus100:false,surfCount:0,earnedMilestones:[],triggerLog:[],gratitudeLog:[],sleepGoal:null,ifThenPlans:[],morningCheckins:[],morningStreak:0,appreciationLog:[],appreciationStreak:0,cravingRatings:[],redirectLog:[],anticipationLog:[],vulnerabilityCount:0,questCritLog:{},vices:['weed','scroll'],collapsedSections:[],couplesMode:true,cheatDayLog:[],lastCheatDay:null,engagementBonuses:[],slipHistory:[],healthyRewards:[],viceMeters:{},dailyMeterLog:{},questStreaks:{},moodLog:[],lastLoginReward:null,loginStreak:0};}
 function todayKey(){return new Date().toISOString().slice(0,10);}
-function loadState(){try{const raw=localStorage.getItem('smokefree_v3');if(raw){const s=JSON.parse(raw);if(!s.mode)s.mode='spicy';if(typeof s.tipIndex!=='number')s.tipIndex=0;if(!s.offerings){s.offerings=s.customRewards?[...s.customRewards]:[];}if(!s.cravings)s.cravings=[];if(!s.completedConnections)s.completedConnections=[];if(typeof s.bonus75==='undefined')s.bonus75=false;if(typeof s.bonus100==='undefined')s.bonus100=false;if(typeof s.surfCount!=='number')s.surfCount=0;if(!s.earnedMilestones)s.earnedMilestones=[];if(!s.triggerLog)s.triggerLog=[];if(!s.gratitudeLog)s.gratitudeLog=[];if(typeof s.sleepGoal==='undefined')s.sleepGoal=null;if(!s.ifThenPlans)s.ifThenPlans=[];if(!s.morningCheckins)s.morningCheckins=[];if(typeof s.morningStreak!=='number')s.morningStreak=0;if(!s.appreciationLog)s.appreciationLog=[];if(typeof s.appreciationStreak!=='number')s.appreciationStreak=0;if(!s.cravingRatings)s.cravingRatings=[];if(!s.redirectLog)s.redirectLog=[];if(!s.anticipationLog)s.anticipationLog=[];if(typeof s.vulnerabilityCount!=='number')s.vulnerabilityCount=0;if(!s.questCritLog)s.questCritLog={};if(!s.vices)s.vices=['weed','scroll'];if(!s.collapsedSections)s.collapsedSections=[];if(typeof s.couplesMode==='undefined')s.couplesMode=true;if(!s.cheatDayLog)s.cheatDayLog=[];if(typeof s.lastCheatDay==='undefined')s.lastCheatDay=null;if(!s.engagementBonuses)s.engagementBonuses=[];if(!s.slipHistory)s.slipHistory=[];if(!s.healthyRewards)s.healthyRewards=[];if(!s.viceMeters)s.viceMeters={};if(!s.dailyMeterLog)s.dailyMeterLog={};if(!s.questStreaks)s.questStreaks={};if(s.today!==todayKey()){saveDayToLog(s);s.completedQuests=[];s.completedActivities=[];s.completedConnections=[];s.bonus75=false;s.bonus100=false;s.questCritLog={};s.engagementBonuses=[];s.today=todayKey();}return s;}}catch(e){}return defaultState();}
+function loadState(){try{const raw=localStorage.getItem('smokefree_v3');if(raw){const s=JSON.parse(raw);if(!s.mode)s.mode='spicy';if(typeof s.tipIndex!=='number')s.tipIndex=0;if(!s.offerings){s.offerings=s.customRewards?[...s.customRewards]:[];}if(!s.cravings)s.cravings=[];if(!s.completedConnections)s.completedConnections=[];if(typeof s.bonus75==='undefined')s.bonus75=false;if(typeof s.bonus100==='undefined')s.bonus100=false;if(typeof s.surfCount!=='number')s.surfCount=0;if(!s.earnedMilestones)s.earnedMilestones=[];if(!s.triggerLog)s.triggerLog=[];if(!s.gratitudeLog)s.gratitudeLog=[];if(typeof s.sleepGoal==='undefined')s.sleepGoal=null;if(!s.ifThenPlans)s.ifThenPlans=[];if(!s.morningCheckins)s.morningCheckins=[];if(typeof s.morningStreak!=='number')s.morningStreak=0;if(!s.appreciationLog)s.appreciationLog=[];if(typeof s.appreciationStreak!=='number')s.appreciationStreak=0;if(!s.cravingRatings)s.cravingRatings=[];if(!s.redirectLog)s.redirectLog=[];if(!s.anticipationLog)s.anticipationLog=[];if(typeof s.vulnerabilityCount!=='number')s.vulnerabilityCount=0;if(!s.questCritLog)s.questCritLog={};if(!s.vices)s.vices=['weed','scroll'];if(!s.collapsedSections)s.collapsedSections=[];if(typeof s.couplesMode==='undefined')s.couplesMode=true;if(!s.cheatDayLog)s.cheatDayLog=[];if(typeof s.lastCheatDay==='undefined')s.lastCheatDay=null;if(!s.engagementBonuses)s.engagementBonuses=[];if(!s.slipHistory)s.slipHistory=[];if(!s.healthyRewards)s.healthyRewards=[];if(!s.viceMeters)s.viceMeters={};if(!s.dailyMeterLog)s.dailyMeterLog={};if(!s.questStreaks)s.questStreaks={};if(!s.moodLog)s.moodLog=[];if(typeof s.lastLoginReward==='undefined')s.lastLoginReward=null;if(typeof s.loginStreak!=='number')s.loginStreak=0;if(s.today!==todayKey()){saveDayToLog(s);s.completedQuests=[];s.completedActivities=[];s.completedConnections=[];s.bonus75=false;s.bonus100=false;s.questCritLog={};s.engagementBonuses=[];s.today=todayKey();}return s;}}catch(e){}return defaultState();}
 function saveDayToLog(s){if(!s.weekLog)s.weekLog={};const qc=(s.completedQuests||[]).length+(s.completedActivities||[]).length+(s.completedConnections||[]).length;const meterVals={};(s.vices||[]).forEach(function(vid){var profile=VICE_PROFILES[vid];if(!profile||!profile.totalRecoveryHrs)return;var vm=s.viceMeters&&s.viceMeters[vid];if(vm){var elapsed=(Date.now()-vm.lastUpdated)/3600000;var totalHrs=vm.effectiveHrs+elapsed;var ratio=Math.min(1,totalHrs/profile.totalRecoveryHrs);meterVals[vid]=Math.round((1-Math.pow(1-ratio,1.3))*100);}});s.weekLog[s.today]={pts:calcDayPoints(s),quests:qc,meter:meterVals};const keys=Object.keys(s.weekLog).sort();while(keys.length>30)delete s.weekLog[keys.shift()];}
 function calcDayPoints(s){let p=0;(s.completedQuests||[]).forEach(id=>{const q=DAILY_QUESTS.find(x=>x.id===id);if(q)p+=q.pts;});(s.completedActivities||[]).forEach(id=>{const q=ACTIVITY_QUESTS.find(x=>x.id===id);if(q)p+=q.pts;});(s.completedConnections||[]).forEach(id=>{const q=CONNECTION_QUESTS.find(x=>x.id===id);if(q)p+=q.pts;});return p;}
 function calcGrade(n){if(n>=10)return'A+';if(n>=8)return'A';if(n>=6)return'B+';if(n>=4)return'B';if(n>=3)return'C+';if(n>=2)return'C';if(n>=1)return'D';return'F';}
@@ -2001,8 +2031,30 @@ document.getElementById('setup-restore-btn').addEventListener('click',()=>{
     showToast('Welcome back, '+state.name+'! All data restored.','points');
   }catch(e){showToast('Invalid backup code. Try copying it again.');}
 });
+// Login reward: +5 pts for opening the app, max once per 4 hours. 3+ consecutive days = +10.
+function checkLoginReward(){
+  var now=Date.now();
+  var cooldown=4*3600000; // 4 hours
+  if(state.lastLoginReward&&(now-state.lastLoginReward)<cooldown)return;
+  // Track consecutive-day streak for login
+  var today=todayKey();
+  var yesterday=new Date();yesterday.setDate(yesterday.getDate()-1);
+  var yKey=yesterday.toISOString().slice(0,10);
+  if(state.lastLoginReward){
+    var lastDay=new Date(state.lastLoginReward).toISOString().slice(0,10);
+    if(lastDay===today){return;} // Already got today's first (shouldn't reach here due to cooldown, but safety)
+    if(lastDay===yKey){state.loginStreak=(state.loginStreak||0)+1;}
+    else{state.loginStreak=1;}
+  }else{state.loginStreak=1;}
+  var pts=state.loginStreak>=3?10:5;
+  state.points+=pts;
+  state.lastLoginReward=now;
+  saveState();
+  var streakMsg=state.loginStreak>=3?' ('+state.loginStreak+'-day streak!)':'';
+  setTimeout(function(){showToast('You showed up. +'+pts+' pts'+streakMsg,'points');sfxTap();showPointsPopup('+'+pts);},800);
+}
 function showApp(){setupScreen.style.display='none';mainApp.style.display='block';document.getElementById('mute-toggle').style.display='block';document.getElementById('greeting').textContent=`Keep going, ${state.name}!`;updateModeUI();// Randomize tip on load
-state.tipIndex=Math.floor(Math.random()*getTips().length);renderAll();startStreakTimer();checkTipOfDay();restoreCollapsed();}
+state.tipIndex=Math.floor(Math.random()*getTips().length);renderAll();startStreakTimer();checkTipOfDay();restoreCollapsed();checkLoginReward();}
 // Collapsible card sections
 function restoreCollapsed(){(state.collapsedSections||[]).forEach(id=>{const el=document.getElementById(id);if(el)el.classList.add('collapsed');});}
 document.querySelectorAll('.card-title[data-card]').forEach(title=>{
@@ -2160,6 +2212,45 @@ function showGradeLegend(){
   document.getElementById('grade-overlay').classList.add('visible');
 }
 function closeGradeLegend(){document.getElementById('grade-overlay').classList.remove('visible');}
+function openMoodCheckin(){
+  var overlay=document.getElementById('mood-overlay');
+  if(!overlay)return;
+  overlay.classList.add('visible');
+  // Reset mood button selections
+  document.querySelectorAll('.mood-btn').forEach(function(btn){
+    btn.style.borderColor='var(--border)';
+    btn.style.background='none';
+    btn.onclick=function(){
+      document.querySelectorAll('.mood-btn').forEach(function(b){b.style.borderColor='var(--border)';b.style.background='none';});
+      btn.style.borderColor='var(--gold)';
+      btn.style.background='rgba(255,215,0,0.1)';
+    };
+  });
+  var noteEl=document.getElementById('mood-note');
+  if(noteEl)noteEl.value='';
+  document.getElementById('mood-save').onclick=function(){
+    var selected=overlay.querySelector('.mood-btn[style*="gold"]');
+    if(!selected){showToast('Tap a mood first');return;}
+    var mood=parseInt(selected.dataset.mood);
+    var note=document.getElementById('mood-note');
+    if(!state.moodLog)state.moodLog=[];
+    state.moodLog.push({
+      timestamp:Date.now(),
+      mood:mood,
+      note:note?note.value.trim().slice(0,140):'',
+      private:true
+    });
+    if(state.moodLog.length>200)state.moodLog=state.moodLog.slice(-200);
+    saveState();
+    overlay.classList.remove('visible');
+    sfxQuestComplete();
+    showToast('Logged \u2014 just for you');
+    renderAll();
+  };
+  document.getElementById('mood-cancel').onclick=function(){
+    overlay.classList.remove('visible');
+  };
+}
 function getQuestArr(type){return type==='quest'?state.completedQuests:type==='activity'?state.completedActivities:(state.completedConnections||[]);}
 function buildQuestItem(q,type){const done=getQuestArr(type).includes(q.id);const el=document.createElement('div');el.className=`quest-item${done?' completed':''}`;el.dataset.qid=q.id;el.innerHTML=`<div class="quest-check">${done?'&#10003;':''}</div><div class="quest-info"><div class="quest-name">${q.name}</div></div><div class="quest-pts">+${q.pts}</div>`;el.addEventListener('click',()=>toggleQuest(q,type));return el;}
 function renderQuests(){const list=document.getElementById('quest-list');list.innerHTML='';filterByVice(DAILY_QUESTS).forEach(q=>{
@@ -2194,6 +2285,23 @@ function renderDopaMeter(){
     else if(t.trend==='dropping'){trendEl.textContent='Declining \u2014 recent use is adding up';trendEl.style.color='var(--red)';}
     else if(t.trend==='dipping'){trendEl.textContent='Slight dip \u2014 worth watching';trendEl.style.color='#e08040';}
     else{trendEl.textContent='Holding steady';trendEl.style.color='var(--chalk-dim)';}
+  }
+  // Incentivize mood logging during low points or after recent slips
+  var moodBtn=document.getElementById('mood-checkin-btn');
+  if(moodBtn){
+    var recentSlip=(state.triggerLog||[]).some(function(e){return Date.now()-new Date(e.date).getTime()<4*3600000;});
+    var meterLow=pct<35;
+    if(recentSlip||meterLow){
+      moodBtn.style.opacity='1';
+      moodBtn.style.borderColor='var(--gold)';
+      moodBtn.style.color='var(--gold)';
+      moodBtn.textContent='How are you feeling right now?';
+    }else{
+      moodBtn.style.opacity='0.7';
+      moodBtn.style.borderColor='var(--chalk-dim)';
+      moodBtn.style.color='var(--chalk-dim)';
+      moodBtn.textContent='How are you feeling?';
+    }
   }
   // Cheat day info
   var cdInfo=document.getElementById('cheatday-info');
@@ -3385,51 +3493,130 @@ document.getElementById('import-input').addEventListener('keydown',e=>{if(e.key=
 function doImport(){const input=document.getElementById('import-input'),raw=input.value.trim();if(!raw)return;try{const json=JSON.parse(decodeURIComponent(escape(atob(raw))));if(!json.offerings&&!json.cravings)throw new Error('bad');let added=0;if(json.offerings){json.offerings.forEach(r=>{if(!state.offerings.includes(r)){state.offerings.push(r);added++;}});}if(json.cravings){json.cravings.forEach(r=>{if(!state.cravings.includes(r)){state.cravings.push(r);added++;}});}input.value='';saveState();renderCustom();const who=json.name||'Partner';sfxJackpot();miniConfetti();showToast(`Imported ${added} items from ${who}!`,'points');}catch(e){showToast('Invalid code — ask your partner to re-export.');}}
 function renderWeekly(){
   var grid=document.getElementById('weekly-grid');grid.innerHTML='';
+  grid.style.display='block';grid.style.padding='0';
   var days=[],now=new Date();
   for(var i=6;i>=0;i--){var d2=new Date(now);d2.setDate(d2.getDate()-i);days.push(d2.toISOString().slice(0,10));}
-  var dn=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
-  var wt=0,wq=0,meterSum=0,meterCount=0;
-  days.forEach(function(dk){
+  var dn=['S','M','T','W','T','F','S'];
+  var meterPoints=[],events=[];
+  var wt=0,meterSum=0,meterCount=0;
+  days.forEach(function(dk,idx){
     var d=new Date(dk+'T12:00:00'),isT=dk===todayKey();
     var log=(state.weekLog&&state.weekLog[dk])||null;
     var pts=log?log.pts:(isT?calcDayPoints(state):0);
-    var q=log?log.quests:(isT?state.completedQuests.length+state.completedActivities.length+(state.completedConnections||[]).length:0);
-    wt+=pts;wq+=q;
+    wt+=pts;
     var meterPct=null;
     if(isT){meterPct=Math.round(getCombinedMeterValue()*100);}
     else if(log&&log.meter){
       var vals=Object.values(log.meter);
       meterPct=vals.length>0?Math.round(vals.reduce(function(a,b){return a+b;},0)/vals.length):null;
     }
-    var meterColor='var(--chalk-dim)',meterText='\u2014';
-    if(meterPct!==null){
-      meterSum+=meterPct;meterCount++;
-      if(meterPct<30)meterColor='#e05050';
-      else if(meterPct<50)meterColor='#e08040';
-      else if(meterPct<70)meterColor='#f0c040';
-      else if(meterPct<85)meterColor='#50c878';
-      else meterColor='var(--gold)';
-      meterText=meterPct+'%';
-    }
-    var el=document.createElement('div');
-    el.className='day-cell'+(isT?' today':'');
-    el.innerHTML='<div class="day-label">'+dn[d.getDay()]+'</div><div class="day-grade" style="color:'+meterColor+';font-size:0.9rem;">'+meterText+'</div><div class="day-pts">'+pts+'p</div>';
-    // Trend arrow between days (skip first day)
-    if(grid.children.length>0&&meterPct!==null){
-      var prevCell=grid.lastElementChild;
-      var prevText=prevCell.querySelector('.day-grade').textContent;
-      var prevPct=parseInt(prevText);
-      if(!isNaN(prevPct)){
-        var arrowEl=document.createElement('div');
-        arrowEl.style.cssText='display:flex;align-items:center;justify-content:center;font-size:0.7rem;padding:0 1px;opacity:0.5;';
-        var adiff=meterPct-prevPct;
-        if(adiff>5)arrowEl.innerHTML='<span style="color:var(--green-bright);">\u2197</span>';
-        else if(adiff<-5)arrowEl.innerHTML='<span style="color:var(--red);">\u2198</span>';
-        else arrowEl.innerHTML='<span style="color:var(--gold);">\u2192</span>';
-        grid.appendChild(arrowEl);
+    if(meterPct!==null){meterSum+=meterPct;meterCount++;}
+    meterPoints.push({idx:idx,pct:meterPct,day:dk,dayName:dn[d.getDay()],isToday:isT,pts:pts});
+    (state.triggerLog||[]).forEach(function(e){
+      if(e.date&&e.date.slice(0,10)===dk)events.push({dayIdx:idx,type:'slip',data:e});
+    });
+    (state.moodLog||[]).forEach(function(e){
+      if(e.timestamp){
+        var eDate=new Date(e.timestamp).toISOString().slice(0,10);
+        if(eDate===dk)events.push({dayIdx:idx,type:'mood',data:e});
       }
+    });
+  });
+  // SVG histograph
+  var w=grid.offsetWidth||280;
+  var h=100;
+  var pad={top:14,bottom:28,left:4,right:4};
+  var plotW=w-pad.left-pad.right;
+  var plotH=h-pad.top-pad.bottom;
+  var svg='<svg width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'" style="display:block;">';
+  [25,50,75].forEach(function(pct){
+    var y=pad.top+plotH*(1-pct/100);
+    svg+='<line x1="'+pad.left+'" y1="'+y+'" x2="'+(w-pad.right)+'" y2="'+y+'" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>';
+    svg+='<text x="'+(w-pad.right-2)+'" y="'+(y-2)+'" fill="rgba(255,255,255,0.15)" font-size="8" text-anchor="end">'+pct+'</text>';
+  });
+  var knownPts=meterPoints.filter(function(p){return p.pct!==null;});
+  if(knownPts.length>1){
+    var pathD='';
+    knownPts.forEach(function(p,i){
+      var x=pad.left+(p.idx/6)*plotW;
+      var y=pad.top+plotH*(1-p.pct/100);
+      pathD+=(i===0?'M':'L')+x.toFixed(1)+','+y.toFixed(1);
+    });
+    var firstX=pad.left+(knownPts[0].idx/6)*plotW;
+    var lastX=pad.left+(knownPts[knownPts.length-1].idx/6)*plotW;
+    svg+='<defs><linearGradient id="mg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="var(--gold)" stop-opacity="0.2"/><stop offset="100%" stop-color="var(--gold)" stop-opacity="0.02"/></linearGradient></defs>';
+    svg+='<path d="'+pathD+'L'+lastX.toFixed(1)+','+(pad.top+plotH)+'L'+firstX.toFixed(1)+','+(pad.top+plotH)+'Z" fill="url(#mg)"/>';
+    svg+='<path d="'+pathD+'" fill="none" stroke="var(--gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>';
+  }else if(knownPts.length===1){
+    var x0=pad.left+(knownPts[0].idx/6)*plotW;
+    var y0=pad.top+plotH*(1-knownPts[0].pct/100);
+    svg+='<circle cx="'+x0.toFixed(1)+'" cy="'+y0.toFixed(1)+'" r="4" fill="var(--gold)" stroke="var(--bg)" stroke-width="1.5"/>';
+  }
+  knownPts.forEach(function(p){
+    var x=pad.left+(p.idx/6)*plotW;
+    var y=pad.top+plotH*(1-p.pct/100);
+    var color=p.pct<30?'#e05050':p.pct<50?'#e08040':p.pct<70?'#f0c040':p.pct<85?'#50c878':'var(--gold)';
+    svg+='<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+(p.isToday?4:3)+'" fill="'+color+'" stroke="var(--bg)" stroke-width="1.5"/>';
+  });
+  // Event markers
+  events.forEach(function(ev,ei){
+    var x=pad.left+(ev.dayIdx/6)*plotW;
+    if(ev.type==='slip'){
+      var y=pad.top+plotH+8;
+      svg+='<polygon points="'+(x-4)+','+y+' '+(x+4)+','+y+' '+x+','+(y-6)+'" fill="#e05050" opacity="0.7" class="hist-event" data-type="slip" data-idx="'+ei+'" style="cursor:pointer;"/>';
+    }else if(ev.type==='mood'){
+      var moods=['\u{1F61E}','\u{1F615}','\u{1F610}','\u{1F642}','\u{1F60A}'];
+      var y2=pad.top-2;
+      svg+='<text x="'+x.toFixed(1)+'" y="'+y2+'" text-anchor="middle" font-size="10" class="hist-event" data-type="mood" data-idx="'+ei+'" style="cursor:pointer;">'+moods[(ev.data.mood||3)-1]+'</text>';
     }
-    grid.appendChild(el);
+  });
+  // Day labels
+  meterPoints.forEach(function(p){
+    var x=pad.left+(p.idx/6)*plotW;
+    var y=h-2;
+    var style=p.isToday?'fill:var(--gold);font-weight:bold;':'fill:var(--chalk-dim);';
+    svg+='<text x="'+x.toFixed(1)+'" y="'+y+'" text-anchor="middle" font-size="9" style="'+style+'">'+p.dayName+'</text>';
+  });
+  svg+='</svg>';
+  var detailHtml='<div id="hist-detail" style="display:none;font-size:0.7rem;color:var(--chalk);background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:8px;margin-top:4px;"></div>';
+  grid.innerHTML=svg+detailHtml;
+  // Wire tappable events
+  grid.querySelectorAll('.hist-event').forEach(function(el){
+    el.addEventListener('click',function(e){
+      e.stopPropagation();
+      var type=el.dataset.type;
+      var idx=parseInt(el.dataset.idx);
+      var ev=events[idx];
+      var detail=document.getElementById('hist-detail');
+      if(!detail||!ev)return;
+      detail.style.display='';
+      if(type==='slip'){
+        var sd=ev.data;
+        var vice=VICE_OPTIONS.find(function(v){return v.id===sd.vice;});
+        var timeStr=new Date(sd.date).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
+        var html='<div style="color:var(--red);font-weight:bold;margin-bottom:2px;">'+(vice?vice.icon+' ':'')+timeStr+'</div>';
+        if(sd.tradeoff&&sd.tradeoff.pattern)html+='<div>Pattern: '+sd.tradeoff.pattern+'</div>';
+        if(sd.setbackHrs)html+='<div>Recovery cost: ~'+sd.setbackHrs+'h</div>';
+        if(sd.note)html+='<div style="color:var(--chalk-dim);font-style:italic;margin-top:2px;">"'+sd.note+'"</div>';
+        if(sd.tradeoff){
+          var parts=[];
+          if(sd.tradeoff.intentional!=null)parts.push(sd.tradeoff.intentional?'Intentional \u2714':'Not intentional');
+          if(sd.tradeoff.stopped!=null)parts.push(sd.tradeoff.stopped?'Stopped when meant to \u2714':'Didn\'t stop');
+          if(sd.tradeoff.worthit!=null)parts.push(sd.tradeoff.worthit?'Worth it \u2714':'Not worth it');
+          if(parts.length)html+='<div style="margin-top:2px;font-size:0.6rem;color:var(--chalk-dim);">'+parts.join(' \u00B7 ')+'</div>';
+        }
+        html+='<div style="text-align:right;margin-top:4px;"><span style="cursor:pointer;font-size:0.6rem;color:var(--chalk-dim);" onclick="document.getElementById(\'hist-detail\').style.display=\'none\'">close</span></div>';
+        detail.innerHTML=html;
+      }else if(type==='mood'){
+        var m=ev.data;
+        var moods=['\u{1F61E} Rough','\u{1F615} Low','\u{1F610} Okay','\u{1F642} Good','\u{1F60A} Great'];
+        var timeStr2=new Date(m.timestamp).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
+        var html2='<div style="margin-bottom:2px;">'+moods[(m.mood||3)-1]+' \u2014 '+timeStr2+'</div>';
+        if(m.note)html2+='<div style="color:var(--chalk-dim);font-style:italic;">\u{1F512} "'+m.note+'"</div>';
+        html2+='<div style="text-align:right;margin-top:4px;"><span style="cursor:pointer;font-size:0.6rem;color:var(--chalk-dim);" onclick="document.getElementById(\'hist-detail\').style.display=\'none\'">close</span></div>';
+        detail.innerHTML=html2;
+      }
+    });
   });
   document.getElementById('week-total').textContent=wt+' pts';
   var avgMeter=meterCount>0?Math.round(meterSum/meterCount):0;
@@ -3452,6 +3639,8 @@ document.getElementById('btn-backup').addEventListener('click',()=>{
   sfxTap();
   var raw=localStorage.getItem('smokefree_v3');
   if(!raw){showToast('No data to backup.');return;}
+  // Strip private mood log from backups — user chooses what to share
+  try{var parsed=JSON.parse(raw);delete parsed.moodLog;raw=JSON.stringify(parsed);}catch(e){}
   var encoded=btoa(unescape(encodeURIComponent(raw)));
   if(navigator.clipboard&&navigator.clipboard.writeText){
     navigator.clipboard.writeText(encoded).then(function(){
