@@ -950,20 +950,24 @@ html { scroll-behavior: smooth; }
       <div id="slip-tradeoff" style="display:none;margin:10px 0;padding:10px;background:rgba(255,255,255,0.03);border-radius:8px;">
         <div style="font-family:'Permanent Marker',sans-serif;font-size:0.75rem;color:var(--gold);margin-bottom:6px;">Quick reflection (optional)</div>
         <div id="tradeoff-porn" style="display:none;">
-          <div style="font-size:0.7rem;color:var(--chalk-dim);margin-bottom:4px;">These help you understand your pattern:</div>
+          <div style="font-size:0.7rem;color:var(--chalk-dim);margin-bottom:6px;">How was this session? <span style="opacity:0.6;">(affects recovery cost)</span></div>
+          <div style="display:flex;gap:4px;margin-bottom:8px;">
+            <button class="intensity-btn porn-pattern" data-pattern="mindful" style="font-size:0.65rem;padding:6px 8px;flex:1;" type="button">Mindful<div style="font-size:0.5rem;opacity:0.6;margin-top:1px;">familiar, unhurried</div></button>
+            <button class="intensity-btn porn-pattern" data-pattern="casual" style="font-size:0.65rem;padding:6px 8px;flex:1;" type="button">Casual<div style="font-size:0.5rem;opacity:0.6;margin-top:1px;">watched some content</div></button>
+            <button class="intensity-btn porn-pattern" data-pattern="compulsive" style="font-size:0.65rem;padding:6px 8px;flex:1;" type="button">Compulsive<div style="font-size:0.5rem;opacity:0.6;margin-top:1px;">seeking, escalating</div></button>
+          </div>
+          <div id="porn-setback-preview" style="font-size:0.6rem;color:var(--chalk-dim);text-align:center;margin-bottom:6px;min-height:1em;"></div>
+          <div style="font-size:0.65rem;color:var(--chalk-dim);margin-bottom:4px;border-top:1px solid rgba(255,255,255,0.05);padding-top:6px;">Reflection:</div>
           <label style="display:flex;align-items:center;gap:6px;font-size:0.75rem;color:var(--chalk);padding:3px 0;cursor:pointer;"><input type="checkbox" id="tf-intentional"> Was this intentional?</label>
           <label style="display:flex;align-items:center;gap:6px;font-size:0.75rem;color:var(--chalk);padding:3px 0;cursor:pointer;"><input type="checkbox" id="tf-stopped"> Did you stop when you meant to?</label>
           <label style="display:flex;align-items:center;gap:6px;font-size:0.75rem;color:var(--chalk);padding:3px 0;cursor:pointer;"><input type="checkbox" id="tf-worthit"> Did it feel worth it?</label>
         </div>
         <div id="tradeoff-weed" style="display:none;">
-          <div style="font-size:0.7rem;color:var(--chalk-dim);margin-bottom:4px;">Track how use relates to how you feel:</div>
-          <div style="margin-bottom:4px;">
-            <span style="font-size:0.7rem;color:var(--chalk-dim);">How much?</span>
-            <div style="display:flex;gap:4px;margin-top:2px;">
-              <button class="intensity-btn weed-amt" data-amt="light" style="font-size:0.65rem;padding:4px 8px;" type="button">Light</button>
-              <button class="intensity-btn weed-amt" data-amt="moderate" style="font-size:0.65rem;padding:4px 8px;" type="button">Moderate</button>
-              <button class="intensity-btn weed-amt" data-amt="heavy" style="font-size:0.65rem;padding:4px 8px;" type="button">Heavy</button>
-            </div>
+          <div style="font-size:0.7rem;color:var(--chalk-dim);margin-bottom:6px;">How much? <span style="opacity:0.6;">(affects recovery cost)</span></div>
+          <div style="display:flex;gap:4px;margin-bottom:8px;">
+            <button class="intensity-btn weed-amt" data-amt="light" style="font-size:0.65rem;padding:6px 8px;flex:1;" type="button">A Hit<div style="font-size:0.5rem;opacity:0.6;margin-top:1px;">~24h setback</div></button>
+            <button class="intensity-btn weed-amt" data-amt="moderate" style="font-size:0.65rem;padding:6px 8px;flex:1;" type="button">A Session<div style="font-size:0.5rem;opacity:0.6;margin-top:1px;">~48h setback</div></button>
+            <button class="intensity-btn weed-amt" data-amt="heavy" style="font-size:0.65rem;padding:6px 8px;flex:1;" type="button">A Binge<div style="font-size:0.5rem;opacity:0.6;margin-top:1px;">~72h setback</div></button>
           </div>
           <label style="display:flex;align-items:center;gap:6px;font-size:0.75rem;color:var(--chalk);padding:3px 0;cursor:pointer;"><input type="checkbox" id="tf-withinplan"> Within my plan?</label>
         </div>
@@ -1077,10 +1081,17 @@ function copyAppLink(){
 })();
 
 // Auto-update: fetch server version, reload if this page is stale
-var APP_VERSION='5.0.1';
+var APP_VERSION='5.1.0';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(v){v=v.trim();if(v&&v!==APP_VERSION){var key='cs_reload_'+v;if(!sessionStorage.getItem(key)){sessionStorage.setItem(key,'1');window.location.reload(true);}else{console.log('Update available ('+v+') but reload did not clear cache. User may need to clear browser data.');}}}).catch(function(){});
 // Changelog — add new entries at the top, oldest at the bottom
 var CHANGELOG = [
+  { version:'5.1.0', notes:[
+    'Pattern-aware setbacks \u2014 how you used matters, not just that you did',
+    'Porn: Mindful (~12h), Casual (~36h), Compulsive (~72h) recovery cost',
+    'Weed: A Hit (~24h), A Session (~48h), A Binge (~72h) recovery cost',
+    'Live setback preview shows cost before you log',
+    'Usage pattern stored in slip history for long-term self-analysis',
+  ]},
   { version:'5.0.1', notes:[
     'Trend detection \u2014 plateau, climbing, declining, dipping states on combined meter',
     'Per-vice trend arrows \u2014 each habit shows \u2191 recovering / \u2192 steady / \u2193 declining',
@@ -1762,6 +1773,8 @@ const VICE_OPTIONS = [
 const VICE_PROFILES = {
   porn: {
     severity: 'High', halfLifeHrs: 72, totalRecoveryHrs: 336, setbackHrs: 72,
+    // Pattern-scaled setbacks: mindful use is mostly refractory biology, compulsive is full novelty-loop hit
+    patternScale: { mindful: 0.17, casual: 0.5, compulsive: 1.0 }, // 12h / 36h / 72h
     label: 'Supernormal stimulus \u2014 novelty-seeking loop that can desensitize natural arousal (Park et al. 2016)',
     residualEffects: [
       {stat:'Impulse Control', maxPenalty:0.15, peakHrs:0, fadeHrs:120, icon:'\u{1F9E0}'},
@@ -1772,6 +1785,8 @@ const VICE_PROFILES = {
   },
   weed: {
     severity: 'Moderate', halfLifeHrs: 168, totalRecoveryHrs: 504, setbackHrs: 72,
+    // Pattern-scaled: a hit barely registers in tissue, a binge reloads fat stores
+    patternScale: { light: 0.33, moderate: 0.67, heavy: 1.0 }, // 24h / 48h / 72h
     label: 'THC is fat-soluble \u2014 stored in tissue, residual cognitive effects can persist for weeks (Crean et al. 2011)',
     residualEffects: [
       {stat:'Impulse Control', maxPenalty:0.25, peakHrs:0, fadeHrs:336, icon:'\u{1F9E0}'},
@@ -2838,6 +2853,23 @@ function openTriggerModal(){
       ['tf-intentional','tf-stopped','tf-worthit','tf-withinplan'].forEach(function(id){
         var el=document.getElementById(id);if(el)el.checked=false;
       });
+      // Porn pattern buttons — show setback preview on selection
+      document.querySelectorAll('.porn-pattern').forEach(function(btn){
+        btn.classList.remove('selected');
+        btn.onclick=function(){
+          document.querySelectorAll('.porn-pattern').forEach(function(b){b.classList.remove('selected');});
+          btn.classList.add('selected');
+          var preview=document.getElementById('porn-setback-preview');
+          if(preview){
+            var p=btn.dataset.pattern;
+            var hrs=Math.round(72*(VICE_PROFILES.porn.patternScale[p]||1));
+            var labels={mindful:'Mostly refractory biology',casual:'Standard recovery',compulsive:'Full novelty-loop hit'};
+            preview.textContent='\u2192 ~'+hrs+'h recovery setback \u2014 '+(labels[p]||'');
+            preview.style.color=p==='mindful'?'var(--green-bright)':p==='casual'?'var(--gold)':'var(--red)';
+          }
+        };
+      });
+      // Weed amount buttons
       document.querySelectorAll('.weed-amt').forEach(function(btn){
         btn.classList.remove('selected');
         btn.onclick=function(){
@@ -2898,9 +2930,11 @@ function logTriggerAndReset(trigger){
   // Capture optional journal note
   const journalEl=document.getElementById('slip-journal');
   const journalNote=journalEl?journalEl.value.trim().slice(0,140):'';
-  // Capture tradeoff data (porn/weed reflection questions)
+  // Capture tradeoff data (porn/weed reflection + usage pattern)
   const tradeoff={};
   if(selectedSlipVices.includes('porn')){
+    var pornPatternBtn=document.querySelector('.porn-pattern.selected');
+    if(pornPatternBtn)tradeoff.pattern=pornPatternBtn.dataset.pattern;
     var tfI=document.getElementById('tf-intentional');
     var tfS=document.getElementById('tf-stopped');
     var tfW=document.getElementById('tf-worthit');
@@ -2918,7 +2952,15 @@ function logTriggerAndReset(trigger){
   const vicesLogged=selectedSlipVices.filter(v=>v!=='partner');
   if(trigger){
     vicesLogged.forEach(vid=>{
-      state.triggerLog.push({trigger:trigger,date:new Date().toISOString(),intensity:selectedIntensity||null,vice:vid,note:journalNote||undefined,tradeoff:Object.keys(tradeoff).length>0?tradeoff:undefined});
+      // Calculate actual setback for this vice to store in log
+      var logProfile=VICE_PROFILES[vid];
+      var logScale=1.0;
+      if(logProfile&&logProfile.patternScale&&tradeoff){
+        if(vid==='porn'&&tradeoff.pattern&&logProfile.patternScale[tradeoff.pattern]!=null)logScale=logProfile.patternScale[tradeoff.pattern];
+        else if(vid==='weed'&&tradeoff.amount&&logProfile.patternScale[tradeoff.amount]!=null)logScale=logProfile.patternScale[tradeoff.amount];
+      }
+      var logSetback=logProfile?Math.round((logProfile.setbackHrs||0)*logScale):0;
+      state.triggerLog.push({trigger:trigger,date:new Date().toISOString(),intensity:selectedIntensity||null,vice:vid,note:journalNote||undefined,tradeoff:Object.keys(tradeoff).length>0?tradeoff:undefined,setbackHrs:logSetback||undefined});
     });
     if(state.triggerLog.length>200)state.triggerLog=state.triggerLog.slice(-200);
   }
@@ -2936,23 +2978,30 @@ function logTriggerAndReset(trigger){
     if(!prof)return false;
     return(Date.now()-s.timestamp)/3600000<prof.totalRecoveryHrs;
   });
-  // Apply research-backed setback to per-vice meters
+  // Apply pattern-aware setback to per-vice meters
   if(!state.viceMeters)state.viceMeters={};
   vicesLogged.forEach(vid=>{
     const profile=VICE_PROFILES[vid];
     if(!profile||!profile.setbackHrs)return;
     if(!state.viceMeters[vid]){
-      // Bootstrap from streak time if available
       const streakHrs=state.streakStart?(Date.now()-new Date(state.streakStart).getTime())/3600000:0;
       state.viceMeters[vid]={effectiveHrs:streakHrs,lastUpdated:Date.now()};
     }else{
-      // Flush elapsed time into effectiveHrs before applying setback
       const elapsed=(Date.now()-state.viceMeters[vid].lastUpdated)/3600000;
       state.viceMeters[vid].effectiveHrs+=elapsed;
       state.viceMeters[vid].lastUpdated=Date.now();
     }
-    // Rewind recovery clock — minimum 0
-    state.viceMeters[vid].effectiveHrs=Math.max(0,state.viceMeters[vid].effectiveHrs-profile.setbackHrs);
+    // Scale setback by usage pattern if available
+    let scale=1.0;
+    if(profile.patternScale&&tradeoff){
+      if(vid==='porn'&&tradeoff.pattern&&profile.patternScale[tradeoff.pattern]!=null){
+        scale=profile.patternScale[tradeoff.pattern];
+      }else if(vid==='weed'&&tradeoff.amount&&profile.patternScale[tradeoff.amount]!=null){
+        scale=profile.patternScale[tradeoff.amount];
+      }
+    }
+    const actualSetback=Math.round(profile.setbackHrs*scale);
+    state.viceMeters[vid].effectiveHrs=Math.max(0,state.viceMeters[vid].effectiveHrs-actualSetback);
     state.viceMeters[vid].lastUpdated=Date.now();
   });
   state.streakStart=null;
