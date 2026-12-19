@@ -1103,10 +1103,16 @@ function copyAppLink(){
 })();
 
 // Auto-update: fetch server version, reload if this page is stale
-var APP_VERSION='5.2.0';
+var APP_VERSION='5.2.1';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(v){v=v.trim();if(v&&v!==APP_VERSION){var key='cs_reload_'+v;if(!sessionStorage.getItem(key)){sessionStorage.setItem(key,'1');window.location.reload(true);}else{console.log('Update available ('+v+') but reload did not clear cache. User may need to clear browser data.');}}}).catch(function(){});
 // Changelog — add new entries at the top, oldest at the bottom
 var CHANGELOG = [
+  { version:'5.2.1', notes:[
+    'Fix: vice meters no longer crash to 2% after a slip',
+    'Fix: ALL tracked vices preserve progress when streak resets, not just slipped ones',
+    'Fix: vices with no slip history show 95% (fully recovered) instead of 2%',
+    'Fix: vices with past slips but no meter data estimate from time since last slip',
+  ]},
   { version:'5.2.0', notes:[
     'Mood check-in \u2014 log how you\'re feeling anytime, separate from slips',
     'Mood button highlights after slips and during low points',
@@ -1913,7 +1919,17 @@ function getViceMeterValue(viceId){
       var streakHrs=(Date.now()-new Date(state.streakStart).getTime())/3600000;
       return Math.min(0.98,streakHrs/profile.totalRecoveryHrs);
     }
-    return 0.05;
+    // No meter AND no streak — check last slip for this vice
+    var lastSlip=null;
+    (state.triggerLog||[]).forEach(function(e){if(e.vice===viceId&&e.date)lastSlip=e;});
+    if(!lastSlip){
+      // Never slipped on this vice — fully recovered
+      return 0.95;
+    }
+    // Had a past slip but no meter data — estimate from time since last slip
+    var hrsSince=(Date.now()-new Date(lastSlip.date).getTime())/3600000;
+    var ratio=Math.min(1,hrsSince/profile.totalRecoveryHrs);
+    return Math.max(0.02,Math.min(0.98,1-Math.pow(1-ratio,1.3)));
   }
   // effectiveHrs + real time elapsed since last snapshot
   var elapsed=(Date.now()-vm.lastUpdated)/3600000;
@@ -3086,19 +3102,26 @@ function logTriggerAndReset(trigger){
     if(!prof)return false;
     return(Date.now()-s.timestamp)/3600000<prof.totalRecoveryHrs;
   });
-  // Apply pattern-aware setback to per-vice meters
+  // Bootstrap ALL tracked vice meters from streak time BEFORE resetting
   if(!state.viceMeters)state.viceMeters={};
-  vicesLogged.forEach(vid=>{
+  (state.vices||[]).forEach(vid=>{
     const profile=VICE_PROFILES[vid];
-    if(!profile||!profile.setbackHrs)return;
+    if(!profile||!profile.totalRecoveryHrs)return;
     if(!state.viceMeters[vid]){
+      // First time — seed from streak duration so progress isn't lost
       const streakHrs=state.streakStart?(Date.now()-new Date(state.streakStart).getTime())/3600000:0;
       state.viceMeters[vid]={effectiveHrs:streakHrs,lastUpdated:Date.now()};
     }else{
+      // Flush elapsed real time into stored hours
       const elapsed=(Date.now()-state.viceMeters[vid].lastUpdated)/3600000;
       state.viceMeters[vid].effectiveHrs+=elapsed;
       state.viceMeters[vid].lastUpdated=Date.now();
     }
+  });
+  // Apply pattern-aware setback ONLY to vices in this slip
+  vicesLogged.forEach(vid=>{
+    const profile=VICE_PROFILES[vid];
+    if(!profile||!profile.setbackHrs)return;
     // Scale setback by usage pattern if available
     let scale=1.0;
     if(profile.patternScale&&tradeoff){
