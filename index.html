@@ -431,6 +431,15 @@ html { scroll-behavior: smooth; }
 .text-overlay-box p { font-size:0.85rem; color:var(--chalk-dim); text-align:center; margin-bottom:12px; }
 .text-overlay-box input { width:100%; padding:10px; border:2px solid var(--border); border-radius:8px; background:var(--bg); color:var(--chalk); font-family:'Patrick Hand',sans-serif; font-size:0.95rem; margin-bottom:8px; }
 .text-overlay-box input::placeholder { color:var(--chalk-dim); }
+.duration-picker-overlay { display:none; position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.75); z-index:9998; justify-content:center; align-items:center; padding:20px; }
+.duration-picker-overlay.visible { display:flex; }
+.duration-picker-box { background:var(--bg-card); border:2px solid var(--green); border-radius:16px; padding:24px 20px; max-width:360px; width:100%; }
+.duration-picker-box h2 { font-family:'Permanent Marker',sans-serif; color:var(--green); font-size:1.1rem; margin:0 0 6px; text-align:center; }
+.duration-picker-box p { font-size:0.85rem; color:var(--chalk-dim); text-align:center; margin-bottom:16px; }
+.duration-picker-options { display:flex; flex-direction:column; gap:10px; margin-bottom:12px; }
+.duration-pick-btn { background:var(--bg); border:2px solid var(--border); border-radius:10px; padding:12px 16px; color:var(--chalk); font-family:'Patrick Hand',sans-serif; font-size:1rem; cursor:pointer; display:flex; justify-content:space-between; align-items:center; transition:border-color 0.2s, background 0.2s; }
+.duration-pick-btn:hover, .duration-pick-btn:active { border-color:var(--green); background:rgba(80,200,120,0.08); }
+.duration-pick-btn .dp-pts { color:var(--green); font-family:'Permanent Marker',sans-serif; font-size:0.95rem; }
 /* Accountability check-in */
 .checkin-generate { padding:8px 16px; border:2px solid var(--accent); border-radius:8px; background:transparent; color:var(--accent); font-family:'Patrick Hand',sans-serif; font-size:0.9rem; cursor:pointer; }
 .checkin-generate:active { background:rgba(255,107,157,0.15); }
@@ -1037,6 +1046,15 @@ html { scroll-behavior: smooth; }
     </div>
   </div>
 </div>
+<!-- Duration picker overlay (for consolidated scroll-catch quest) -->
+<div class="duration-picker-overlay" id="duration-picker-overlay">
+  <div class="duration-picker-box">
+    <h2 id="duration-picker-title">How fast did you catch it?</h2>
+    <p id="duration-picker-desc">You noticed the doom scroll and stopped. How long were you under?</p>
+    <div class="duration-picker-options" id="duration-picker-options"></div>
+    <button class="surf-btn" id="duration-picker-cancel" style="width:100%;border-color:var(--chalk-dim);color:var(--chalk-dim);font-size:0.8rem;">Cancel</button>
+  </div>
+</div>
 <script>
 // Update notification banner — detects old PWA bookmarks, shows copyable link
 function isStandaloneMode(){
@@ -1103,10 +1121,16 @@ function copyAppLink(){
 })();
 
 // Auto-update: fetch server version, reload if this page is stale
-var APP_VERSION='5.2.2';
+var APP_VERSION='5.2.3';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(v){v=v.trim();if(v&&v!==APP_VERSION){var key='cs_reload_'+v;if(!sessionStorage.getItem(key)){sessionStorage.setItem(key,'1');window.location.reload(true);}else{console.log('Update available ('+v+') but reload did not clear cache. User may need to clear browser data.');}}}).catch(function(){});
 // Changelog — add new entries at the top, oldest at the bottom
 var CHANGELOG = [
+  { version:'5.2.3', notes:[
+    'Doom scrolling quests consolidated \u2014 one quest prompts for duration instead of three separate entries',
+    'Duration picker: Under 30 sec (+40), Under 2 min (+25), Under 5 min (+15)',
+    'Quest list shows point range (+15-40) for variable-point quests',
+    'Old scroll-catch quests auto-migrate to the new single quest',
+  ]},
   { version:'5.2.1', notes:[
     'Fix: vice meters no longer crash to 2% after a slip',
     'Fix: ALL tracked vices preserve progress when streak resets, not just slipped ones',
@@ -1731,9 +1755,7 @@ const ACTIVITY_QUESTS = [
   {id:'meal-prep',name:'Meal prepped for tomorrow',pts:25},
   {id:'read-label',name:'Read a nutrition label before buying',pts:10},
   {id:'impulse-resist',name:'Left a store without an impulse buy',pts:25},
-  {id:'scroll-catch-5',name:'Caught myself scrolling — stopped under 5 min',pts:15},
-  {id:'scroll-catch-2',name:'Caught myself scrolling — stopped under 2 min',pts:25},
-  {id:'scroll-catch-30s',name:'Caught myself scrolling — stopped under 30 sec',pts:40},
+  {id:'scroll-catch',name:'Caught myself doom scrolling — stopped',pts:15,maxPts:40},
 ];
 const CONNECTION_QUESTS = [
   {id:'conn-redirect',name:'Chose my partner over a craving',pts:25},
@@ -1782,7 +1804,7 @@ const QUEST_VICES = {
   'driving':'weed','aftermeal':'weed','errands':'weed',
   'no-scroll-noon':'scroll','phone-free-meal':'scroll','screen-limit':'scroll',
   'no-phone-bed':'scroll','phone-down':'scroll','app-delete':'scroll',
-  'scroll-catch-5':'scroll','scroll-catch-2':'scroll','scroll-catch-30s':'scroll',
+  'scroll-catch':'scroll',
   'no-porn':'porn','resisted-porn':'porn',
   'no-nic-noon':'nicotine','no-nic-allday':'nicotine','nic-social':'nicotine',
   'nic-driving':'nicotine','nic-gum':'nicotine','nic-craving-ride':'nicotine',
@@ -1985,7 +2007,7 @@ muteBtn.addEventListener('click',()=>{muted=!muted;muteBtn.innerHTML=muted?'&#12
 let state=loadState();
 function defaultState(){return{name:'',points:0,completedQuests:[],completedActivities:[],completedConnections:[],streakStart:null,bestStreak:0,totalQuestsCompleted:0,rollHistory:[],customRewards:[],offerings:[],cravings:[],today:todayKey(),weekLog:{},mode:'spicy',tipIndex:0,bonus75:false,bonus100:false,surfCount:0,earnedMilestones:[],triggerLog:[],gratitudeLog:[],sleepGoal:null,ifThenPlans:[],morningCheckins:[],morningStreak:0,appreciationLog:[],appreciationStreak:0,cravingRatings:[],redirectLog:[],anticipationLog:[],vulnerabilityCount:0,questCritLog:{},vices:['weed','scroll'],collapsedSections:[],couplesMode:true,cheatDayLog:[],lastCheatDay:null,engagementBonuses:[],slipHistory:[],healthyRewards:[],viceMeters:{},dailyMeterLog:{},questStreaks:{},moodLog:[],lastLoginReward:null,loginStreak:0};}
 function todayKey(){return new Date().toISOString().slice(0,10);}
-function loadState(){try{const raw=localStorage.getItem('smokefree_v3');if(raw){const s=JSON.parse(raw);if(!s.mode)s.mode='spicy';if(typeof s.tipIndex!=='number')s.tipIndex=0;if(!s.offerings){s.offerings=s.customRewards?[...s.customRewards]:[];}if(!s.cravings)s.cravings=[];if(!s.completedConnections)s.completedConnections=[];if(typeof s.bonus75==='undefined')s.bonus75=false;if(typeof s.bonus100==='undefined')s.bonus100=false;if(typeof s.surfCount!=='number')s.surfCount=0;if(!s.earnedMilestones)s.earnedMilestones=[];if(!s.triggerLog)s.triggerLog=[];if(!s.gratitudeLog)s.gratitudeLog=[];if(typeof s.sleepGoal==='undefined')s.sleepGoal=null;if(!s.ifThenPlans)s.ifThenPlans=[];if(!s.morningCheckins)s.morningCheckins=[];if(typeof s.morningStreak!=='number')s.morningStreak=0;if(!s.appreciationLog)s.appreciationLog=[];if(typeof s.appreciationStreak!=='number')s.appreciationStreak=0;if(!s.cravingRatings)s.cravingRatings=[];if(!s.redirectLog)s.redirectLog=[];if(!s.anticipationLog)s.anticipationLog=[];if(typeof s.vulnerabilityCount!=='number')s.vulnerabilityCount=0;if(!s.questCritLog)s.questCritLog={};if(!s.vices)s.vices=['weed','scroll'];if(!s.collapsedSections)s.collapsedSections=[];if(typeof s.couplesMode==='undefined')s.couplesMode=true;if(!s.cheatDayLog)s.cheatDayLog=[];if(typeof s.lastCheatDay==='undefined')s.lastCheatDay=null;if(!s.engagementBonuses)s.engagementBonuses=[];if(!s.slipHistory)s.slipHistory=[];if(!s.healthyRewards)s.healthyRewards=[];if(!s.viceMeters)s.viceMeters={};if(!s.dailyMeterLog)s.dailyMeterLog={};if(!s.questStreaks)s.questStreaks={};if(!s.moodLog)s.moodLog=[];if(typeof s.lastLoginReward==='undefined')s.lastLoginReward=null;if(typeof s.loginStreak!=='number')s.loginStreak=0;if(!s._meterFix521){s.viceMeters={};(s.vices||[]).forEach(function(vid){var profile=VICE_PROFILES[vid];if(!profile||!profile.totalRecoveryHrs)return;var lastSlip=null;(s.triggerLog||[]).forEach(function(e){if(e.vice===vid&&e.date)lastSlip=e;});if(!lastSlip){s.viceMeters[vid]={effectiveHrs:profile.totalRecoveryHrs,lastUpdated:Date.now()};}else{var hrsSince=(Date.now()-new Date(lastSlip.date).getTime())/3600000;s.viceMeters[vid]={effectiveHrs:Math.min(hrsSince,profile.totalRecoveryHrs),lastUpdated:Date.now()};}});s._meterFix521=true;}if(s.today!==todayKey()){saveDayToLog(s);s.completedQuests=[];s.completedActivities=[];s.completedConnections=[];s.bonus75=false;s.bonus100=false;s.questCritLog={};s.engagementBonuses=[];s.today=todayKey();}return s;}}catch(e){}return defaultState();}
+function loadState(){try{const raw=localStorage.getItem('smokefree_v3');if(raw){const s=JSON.parse(raw);if(!s.mode)s.mode='spicy';if(typeof s.tipIndex!=='number')s.tipIndex=0;if(!s.offerings){s.offerings=s.customRewards?[...s.customRewards]:[];}if(!s.cravings)s.cravings=[];if(!s.completedConnections)s.completedConnections=[];if(typeof s.bonus75==='undefined')s.bonus75=false;if(typeof s.bonus100==='undefined')s.bonus100=false;if(typeof s.surfCount!=='number')s.surfCount=0;if(!s.earnedMilestones)s.earnedMilestones=[];if(!s.triggerLog)s.triggerLog=[];if(!s.gratitudeLog)s.gratitudeLog=[];if(typeof s.sleepGoal==='undefined')s.sleepGoal=null;if(!s.ifThenPlans)s.ifThenPlans=[];if(!s.morningCheckins)s.morningCheckins=[];if(typeof s.morningStreak!=='number')s.morningStreak=0;if(!s.appreciationLog)s.appreciationLog=[];if(typeof s.appreciationStreak!=='number')s.appreciationStreak=0;if(!s.cravingRatings)s.cravingRatings=[];if(!s.redirectLog)s.redirectLog=[];if(!s.anticipationLog)s.anticipationLog=[];if(typeof s.vulnerabilityCount!=='number')s.vulnerabilityCount=0;if(!s.questCritLog)s.questCritLog={};if(!s.vices)s.vices=['weed','scroll'];if(!s.collapsedSections)s.collapsedSections=[];if(typeof s.couplesMode==='undefined')s.couplesMode=true;if(!s.cheatDayLog)s.cheatDayLog=[];if(typeof s.lastCheatDay==='undefined')s.lastCheatDay=null;if(!s.engagementBonuses)s.engagementBonuses=[];if(!s.slipHistory)s.slipHistory=[];if(!s.healthyRewards)s.healthyRewards=[];if(!s.viceMeters)s.viceMeters={};if(!s.dailyMeterLog)s.dailyMeterLog={};if(!s.questStreaks)s.questStreaks={};if(!s.moodLog)s.moodLog=[];if(typeof s.lastLoginReward==='undefined')s.lastLoginReward=null;if(typeof s.loginStreak!=='number')s.loginStreak=0;if(!s._meterFix521){s.viceMeters={};(s.vices||[]).forEach(function(vid){var profile=VICE_PROFILES[vid];if(!profile||!profile.totalRecoveryHrs)return;var lastSlip=null;(s.triggerLog||[]).forEach(function(e){if(e.vice===vid&&e.date)lastSlip=e;});if(!lastSlip){s.viceMeters[vid]={effectiveHrs:profile.totalRecoveryHrs,lastUpdated:Date.now()};}else{var hrsSince=(Date.now()-new Date(lastSlip.date).getTime())/3600000;s.viceMeters[vid]={effectiveHrs:Math.min(hrsSince,profile.totalRecoveryHrs),lastUpdated:Date.now()};}});s._meterFix521=true;}if(!s._scrollQuestMerge){['scroll-catch-5','scroll-catch-2','scroll-catch-30s'].forEach(function(old){var ai=s.completedActivities?s.completedActivities.indexOf(old):-1;if(ai>=0){s.completedActivities.splice(ai,1);if(!s.completedActivities.includes('scroll-catch'))s.completedActivities.push('scroll-catch');}if(s.questCritLog&&s.questCritLog[old]){if(!s.questCritLog['scroll-catch'])s.questCritLog['scroll-catch']=s.questCritLog[old];delete s.questCritLog[old];}if(s.questStreaks&&s.questStreaks[old]){if(!s.questStreaks['scroll-catch'])s.questStreaks['scroll-catch']=s.questStreaks[old];delete s.questStreaks[old];}});s._scrollQuestMerge=true;}if(s.today!==todayKey()){saveDayToLog(s);s.completedQuests=[];s.completedActivities=[];s.completedConnections=[];s.bonus75=false;s.bonus100=false;s.questCritLog={};s.engagementBonuses=[];s.today=todayKey();}return s;}}catch(e){}return defaultState();}
 function saveDayToLog(s){if(!s.weekLog)s.weekLog={};const qc=(s.completedQuests||[]).length+(s.completedActivities||[]).length+(s.completedConnections||[]).length;const meterVals={};(s.vices||[]).forEach(function(vid){var profile=VICE_PROFILES[vid];if(!profile||!profile.totalRecoveryHrs)return;var vm=s.viceMeters&&s.viceMeters[vid];if(vm){var elapsed=(Date.now()-vm.lastUpdated)/3600000;var totalHrs=vm.effectiveHrs+elapsed;var ratio=Math.min(1,totalHrs/profile.totalRecoveryHrs);meterVals[vid]=Math.round((1-Math.pow(1-ratio,1.3))*100);}});s.weekLog[s.today]={pts:calcDayPoints(s),quests:qc,meter:meterVals};const keys=Object.keys(s.weekLog).sort();while(keys.length>30)delete s.weekLog[keys.shift()];}
 function calcDayPoints(s){let p=0;(s.completedQuests||[]).forEach(id=>{const q=DAILY_QUESTS.find(x=>x.id===id);if(q)p+=q.pts;});(s.completedActivities||[]).forEach(id=>{const q=ACTIVITY_QUESTS.find(x=>x.id===id);if(q)p+=q.pts;});(s.completedConnections||[]).forEach(id=>{const q=CONNECTION_QUESTS.find(x=>x.id===id);if(q)p+=q.pts;});return p;}
 function calcGrade(n){if(n>=10)return'A+';if(n>=8)return'A';if(n>=6)return'B+';if(n>=4)return'B';if(n>=3)return'C+';if(n>=2)return'C';if(n>=1)return'D';return'F';}
@@ -2268,7 +2290,7 @@ function openMoodCheckin(){
   };
 }
 function getQuestArr(type){return type==='quest'?state.completedQuests:type==='activity'?state.completedActivities:(state.completedConnections||[]);}
-function buildQuestItem(q,type){const done=getQuestArr(type).includes(q.id);const el=document.createElement('div');el.className=`quest-item${done?' completed':''}`;el.dataset.qid=q.id;el.innerHTML=`<div class="quest-check">${done?'&#10003;':''}</div><div class="quest-info"><div class="quest-name">${q.name}</div></div><div class="quest-pts">+${q.pts}</div>`;el.addEventListener('click',()=>toggleQuest(q,type));return el;}
+function buildQuestItem(q,type){const done=getQuestArr(type).includes(q.id);const el=document.createElement('div');el.className=`quest-item${done?' completed':''}`;el.dataset.qid=q.id;const ptsLabel=q.maxPts?`${q.pts}-${q.maxPts}`:q.pts;el.innerHTML=`<div class="quest-check">${done?'&#10003;':''}</div><div class="quest-info"><div class="quest-name">${q.name}</div></div><div class="quest-pts">+${ptsLabel}</div>`;el.addEventListener('click',()=>toggleQuest(q,type));return el;}
 function renderQuests(){const list=document.getElementById('quest-list');list.innerHTML='';filterByVice(DAILY_QUESTS).forEach(q=>{
   if(q.id==='sleep-goal'&&!state.sleepGoal)return;
   list.appendChild(buildQuestItem(q,'quest'));
@@ -2718,6 +2740,18 @@ const TEXT_OVERLAY_QUESTS = {
   'redirect-energy': {title:'Energy Redirect',desc:'What did you channel the craving energy into?',placeholder:'e.g. Went for a run, cleaned the house...',log:'redirectLog',label:'Redirect logged'},
   'anticipation': {title:'Anticipation Journal',desc:'What are you looking forward to? Anticipation releases as much dopamine as the event itself.',placeholder:'e.g. Date night this Friday...',log:'anticipationLog',label:'Anticipation logged'},
 };
+// Duration picker quests: single quest with duration choices that scale points
+const DURATION_PICKER_QUESTS = {
+  'scroll-catch': {
+    title:'How fast did you catch it?',
+    desc:'You noticed the doom scroll and stopped. How long were you under?',
+    options:[
+      {label:'Under 30 seconds',pts:40},
+      {label:'Under 2 minutes',pts:25},
+      {label:'Under 5 minutes',pts:15},
+    ]
+  }
+};
 function toggleQuest(quest,type){
   // Time-locked quests: enforce actual clock time before allowing check
   const lockHour=TIME_LOCKED_QUESTS[quest.id];
@@ -2758,6 +2792,23 @@ function toggleQuest(quest,type){
       return;
     }
     openTextOverlay(quest,type);
+    return;
+  }
+  // Special: duration picker quests (scroll-catch with duration prompt)
+  if(DURATION_PICKER_QUESTS[quest.id]){
+    const arr=getQuestArr(type);
+    if(arr.includes(quest.id)){
+      // Uncheck: deduct what was actually earned
+      const earnedPts=(state.questCritLog||{})[quest.id]||quest.pts;
+      arr.splice(arr.indexOf(quest.id),1);
+      state.points=Math.max(0,state.points-earnedPts);
+      state.totalQuestsCompleted=Math.max(0,state.totalQuestsCompleted-1);
+      delete state.questCritLog[quest.id];
+      sfxQuestUndo();
+      saveState();updateQuestItem(quest.id,type);renderStats();renderGrade();renderWeekly();renderTiers();renderBonus();
+      return;
+    }
+    openDurationPicker(quest,type);
     return;
   }
   // Standard quest toggle — crit result is locked on first check
@@ -3884,6 +3935,59 @@ document.getElementById('text-overlay-cancel').addEventListener('click',()=>{
 });
 document.getElementById('text-overlay-input').addEventListener('keydown',e=>{
   if(e.key==='Enter')document.getElementById('text-overlay-save').click();
+});
+// --- DURATION PICKER (for consolidated scroll-catch quest) ---
+function openDurationPicker(quest,type){
+  const config=DURATION_PICKER_QUESTS[quest.id];
+  if(!config)return;
+  document.getElementById('duration-picker-title').textContent=config.title;
+  document.getElementById('duration-picker-desc').textContent=config.desc;
+  const optionsEl=document.getElementById('duration-picker-options');
+  optionsEl.innerHTML='';
+  // Build a button for each duration option
+  config.options.forEach(opt=>{
+    const btn=document.createElement('button');
+    btn.className='duration-pick-btn';
+    btn.innerHTML=`<span>${opt.label}</span><span class="dp-pts">+${opt.pts}</span>`;
+    btn.addEventListener('click',()=>{
+      document.getElementById('duration-picker-overlay').classList.remove('visible');
+      // Complete the quest with this option's points
+      const arr=getQuestArr(type);
+      if(!arr.includes(quest.id)){
+        arr.push(quest.id);
+        // Quest streak bonus (same logic as standard quests)
+        if(!state.questStreaks)state.questStreaks={};
+        var qs=state.questStreaks[quest.id];
+        var yest=new Date();yest.setDate(yest.getDate()-1);
+        var yKey=yest.toISOString().slice(0,10);
+        var streakDays=0;
+        if(qs&&qs.lastDay===yKey){streakDays=qs.count;}
+        state.questStreaks[quest.id]={count:streakDays+1,lastDay:todayKey()};
+        var streakBonusPct=streakDays>=2?0.10:streakDays>=1?0.05:0;
+        const cr=critCheck(opt.pts);
+        var streakBonus=Math.round(cr.pts*streakBonusPct);
+        state.points+=cr.pts+streakBonus;
+        state.totalQuestsCompleted++;
+        state.questCritLog[quest.id]=cr.pts+streakBonus;
+        if(cr.isCrit){
+          var bonusText=streakBonus>0?' (+'+streakBonus+' streak)':'';
+          sfxCrit();showCritPopup(cr.bonus);showToast('CRITICAL HIT! +'+(cr.pts+streakBonus)+bonusText+' pts!','crit');
+        }else{
+          sfxQuestComplete();miniConfetti();
+          if(streakBonus>0)showToast('+'+(cr.pts+streakBonus)+' pts ('+Math.round(streakBonusPct*100)+'% streak bonus)');
+          else showToast(opt.label+' — +'+opt.pts+' pts!','points');
+        }
+        showPointsPopup(`+${cr.pts+streakBonus}`);
+        checkEngagementBonus();
+      }
+      saveState();updateQuestItem(quest.id,type);renderStats();renderGrade();renderWeekly();renderTiers();renderBonus();
+    });
+    optionsEl.appendChild(btn);
+  });
+  document.getElementById('duration-picker-overlay').classList.add('visible');
+}
+document.getElementById('duration-picker-cancel').addEventListener('click',()=>{
+  document.getElementById('duration-picker-overlay').classList.remove('visible');
 });
 // --- APPRECIATION STREAK ---
 function checkAppreciationStreak(){
