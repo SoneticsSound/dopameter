@@ -2198,26 +2198,23 @@ function getViceTrend(vid){
 function renderGrade(){
   var b=document.getElementById('grade-badge');
   var t=getMeterTrend();
-  var color,text;
-  if(t.trend==='new'){
-    color=t.current>=50?'var(--green-bright)':t.current>=25?'var(--gold)':'var(--red)';
-    text=t.current+'%';
-  }else if(t.trend==='plateau'){
-    color='var(--gold)';text='\u2192 '+t.current+'%';
-  }else if(t.trend==='climbing'||t.trend==='rising'){
-    color='var(--green-bright)';text='\u2191'+Math.abs(t.diff)+'%';
-  }else if(t.trend==='dropping'||t.trend==='dipping'){
-    color='var(--red)';text='\u2193'+Math.abs(t.diff)+'%';
-  }else{
-    color='var(--gold)';text='\u2192 '+t.current+'%';
-  }
-  b.textContent=text;
+  // Letter grade from quest count
+  var qCount=state.completedQuests.length+state.completedActivities.length+(state.completedConnections||[]).length;
+  var grade=calcGrade(qCount);
+  var gInfo=GRADE_LEGEND.find(function(g){return g.grade===grade;})||GRADE_LEGEND[GRADE_LEGEND.length-1];
+  var color=gInfo.color;
+  // Trend arrow suffix
+  var trendArrow='';
+  if(t.trend==='climbing'||t.trend==='rising')trendArrow=' \u2191';
+  else if(t.trend==='dropping'||t.trend==='dipping')trendArrow=' \u2193';
+  else if(t.trend!=='new')trendArrow=' \u2192';
+  b.innerHTML=gInfo.emoji+'<span style="margin-left:4px;">'+grade+'</span><span style="font-size:0.7em;opacity:0.7;">'+trendArrow+'</span>';
   b.style.borderColor=color;b.style.color=color;
   b.style.background=color+'18';
   b.style.boxShadow='0 0 20px '+color+'33';
-  // Trend label below the badge
+  // Descriptor below the badge
   var lbl=document.querySelector('.grade-label');
-  if(lbl)lbl.innerHTML=t.label+' <span style="font-size:0.7rem;opacity:0.6;">(est.)</span>';
+  if(lbl)lbl.innerHTML=gInfo.desc+' <span style="font-size:0.7rem;opacity:0.6;">('+qCount+' quests)</span>';
 }
 // Grade legend popup — shows all grade tiers with emojis and descriptors
 var GRADE_LEGEND=[
