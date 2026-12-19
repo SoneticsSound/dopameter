@@ -2302,12 +2302,12 @@ function renderDopaMeter(){
   var val=getCombinedMeterValue();
   var pct=Math.round(val*100);
   var color,label,mx;
-  if(pct<15){color='#e05050';label='Recalibrating...';mx='Low';}
-  else if(pct<30){color='#e08040';label='Pushing through';mx='Building';}
-  else if(pct<50){color='#f0c040';label='Starting to feel it';mx='Recovering';}
-  else if(pct<70){color='#90c8c8';label='Getting sharper';mx='Improving';}
-  else if(pct<85){color='#50c878';label='Amplified';mx='Strong';}
-  else{color='var(--gold)';label='Everything hits different';mx='Peak';}
+  if(pct<15){color='#e05050';label='\u{1F9E0}\u{1F527} Recalibrating...';mx='Low';}
+  else if(pct<30){color='#e08040';label='\u{1F6B6} Pushing through';mx='Building';}
+  else if(pct<50){color='#f0c040';label='\u{1F440} Starting to feel it';mx='Recovering';}
+  else if(pct<70){color='#90c8c8';label='\u{26A1} Getting sharper';mx='Improving';}
+  else if(pct<85){color='#50c878';label='\u{1F525} Amplified';mx='Strong';}
+  else{color='var(--gold)';label='\u{2728} Everything hits different';mx='Peak';}
   fill.style.width=Math.max(4,pct)+'%';
   fill.style.background=color;
   status.textContent=label;
