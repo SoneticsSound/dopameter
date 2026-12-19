@@ -1121,15 +1121,17 @@ function copyAppLink(){
 })();
 
 // Auto-update: fetch server version, reload if this page is stale
-var APP_VERSION='5.2.3';
+var APP_VERSION='5.2.4';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(v){v=v.trim();if(v&&v!==APP_VERSION){var key='cs_reload_'+v;if(!sessionStorage.getItem(key)){sessionStorage.setItem(key,'1');window.location.reload(true);}else{console.log('Update available ('+v+') but reload did not clear cache. User may need to clear browser data.');}}}).catch(function(){});
 // Changelog — add new entries at the top, oldest at the bottom
 var CHANGELOG = [
-  { version:'5.2.3', notes:[
+  { version:'5.2.4', notes:[
     'Doom scrolling quests consolidated \u2014 one quest prompts for duration instead of three separate entries',
     'Duration picker: Under 30 sec (+40), Under 2 min (+25), Under 5 min (+15)',
     'Quest list shows point range (+15-40) for variable-point quests',
-    'Old scroll-catch quests auto-migrate to the new single quest',
+    'Letter grade + emoji badge restored \u2014 \u{1F525} A, \u{1F4AA} B+, \u{1F608} F etc.',
+    'DopaMeter sensitivity labels now have emojis',
+    'Fix: app no longer freezes on load',
   ]},
   { version:'5.2.1', notes:[
     'Fix: vice meters no longer crash to 2% after a slip',
