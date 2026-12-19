@@ -2195,6 +2195,17 @@ function getViceTrend(vid){
   if(diff<-5)return{arrow:'\u2193',label:'declining',color:'var(--red)'};
   return{arrow:'\u2192',label:'holding',color:'var(--gold)'};
 }
+// Grade tiers with emojis and descriptors — must be above renderGrade
+var GRADE_LEGEND=[
+  {grade:'A+',range:'10+',emoji:'\u{1F607}',desc:'Angelic — absolutely crushed it',color:'#50c878'},
+  {grade:'A',range:'8-9',emoji:'\u{1F525}',desc:'On fire — serious momentum',color:'#50c878'},
+  {grade:'B+',range:'6-7',emoji:'\u{1F4AA}',desc:'Strong — putting in real work',color:'#70c8a8'},
+  {grade:'B',range:'4-5',emoji:'\u{1F624}',desc:'Determined — grinding it out',color:'#90c8c8'},
+  {grade:'C+',range:'3',emoji:'\u{1FAE1}',desc:'Getting there — every quest counts',color:'#f0c040'},
+  {grade:'C',range:'2',emoji:'\u{1F62C}',desc:'Hanging on — keep pushing',color:'#f0a030'},
+  {grade:'D',range:'1',emoji:'\u{1F60F}',desc:'Showed up — that\'s something',color:'#e08040'},
+  {grade:'F',range:'0',emoji:'\u{1F608}',desc:'No quests yet — tap one to start',color:'#e05050'},
+];
 function renderGrade(){
   var b=document.getElementById('grade-badge');
   var t=getMeterTrend();
@@ -2216,17 +2227,6 @@ function renderGrade(){
   var lbl=document.querySelector('.grade-label');
   if(lbl)lbl.innerHTML=gInfo.desc+' <span style="font-size:0.7rem;opacity:0.6;">('+qCount+' quests)</span>';
 }
-// Grade legend popup — shows all grade tiers with emojis and descriptors
-var GRADE_LEGEND=[
-  {grade:'A+',range:'10+',emoji:'\u{1F607}',desc:'Angelic — absolutely crushed it',color:'#50c878'},
-  {grade:'A',range:'8-9',emoji:'\u{1F525}',desc:'On fire — serious momentum',color:'#50c878'},
-  {grade:'B+',range:'6-7',emoji:'\u{1F4AA}',desc:'Strong — putting in real work',color:'#70c8a8'},
-  {grade:'B',range:'4-5',emoji:'\u{1F624}',desc:'Determined — grinding it out',color:'#90c8c8'},
-  {grade:'C+',range:'3',emoji:'\u{1FAE1}',desc:'Getting there — every quest counts',color:'#f0c040'},
-  {grade:'C',range:'2',emoji:'\u{1F62C}',desc:'Hanging on — keep pushing',color:'#f0a030'},
-  {grade:'D',range:'1',emoji:'\u{1F60F}',desc:'Showed up — that\'s something',color:'#e08040'},
-  {grade:'F',range:'0',emoji:'\u{1F608}',desc:'No quests yet — tap one to start',color:'#e05050'},
-];
 function showGradeLegend(){
   sfxTap();
   var currentN=state.completedQuests.length+state.completedActivities.length+(state.completedConnections||[]).length;
