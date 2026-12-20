@@ -1121,15 +1121,17 @@ function copyAppLink(){
 })();
 
 // Auto-update: fetch server version, reload if this page is stale
-var APP_VERSION='5.2.4';
+var APP_VERSION='5.3.0';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(v){v=v.trim();if(v&&v!==APP_VERSION){var key='cs_reload_'+v;if(!sessionStorage.getItem(key)){sessionStorage.setItem(key,'1');window.location.reload(true);}else{console.log('Update available ('+v+') but reload did not clear cache. User may need to clear browser data.');}}}).catch(function(){});
 // Changelog — add new entries at the top, oldest at the bottom
 var CHANGELOG = [
-  { version:'5.2.4', notes:[
-    'Doom scrolling quests consolidated \u2014 one quest prompts for duration instead of three separate entries',
+  { version:'5.3.0', notes:[
+    'Trend badge shows meter % with emoji \u2014 \uD83D\uDD25 \u219185%, \uD83D\uDC40 \u219242% etc.',
+    'Cheat Day now logs a real slip \u2014 intentional use still costs dopamine',
+    'Cheat Day uses lightest setback scale (mindful/light) since it\u2019s planned',
+    'Cheat Day resets streak \u2014 awareness, not accounting tricks',
+    'Doom scrolling quests consolidated \u2014 one quest prompts for duration',
     'Duration picker: Under 30 sec (+40), Under 2 min (+25), Under 5 min (+15)',
-    'Quest list shows point range (+15-40) for variable-point quests',
-    'Letter grade + emoji badge restored \u2014 \u{1F525} A, \u{1F4AA} B+, \u{1F608} F etc.',
     'DopaMeter sensitivity labels now have emojis',
     'Fix: app no longer freezes on load',
   ]},
@@ -2207,26 +2209,43 @@ function getViceTrend(vid){
   if(diff<-5)return{arrow:'\u2193',label:'declining',color:'var(--red)'};
   return{arrow:'\u2192',label:'holding',color:'var(--gold)'};
 }
+function meterEmoji(pct){
+  if(pct<15)return'\u{1F9E0}\u{1F527}';
+  if(pct<30)return'\u{1F6B6}';
+  if(pct<50)return'\u{1F440}';
+  if(pct<70)return'\u{26A1}';
+  if(pct<85)return'\u{1F525}';
+  return'\u{2728}';
+}
 function renderGrade(){
   var b=document.getElementById('grade-badge');
   var t=getMeterTrend();
-  // Letter grade from quest count
-  var qCount=state.completedQuests.length+state.completedActivities.length+(state.completedConnections||[]).length;
-  var grade=calcGrade(qCount);
-  var gInfo=GRADE_LEGEND.find(function(g){return g.grade===grade;})||GRADE_LEGEND[GRADE_LEGEND.length-1];
-  var color=gInfo.color;
-  // Trend arrow suffix
-  var trendArrow='';
-  if(t.trend==='climbing'||t.trend==='rising')trendArrow=' \u2191';
-  else if(t.trend==='dropping'||t.trend==='dipping')trendArrow=' \u2193';
-  else if(t.trend!=='new')trendArrow=' \u2192';
-  b.innerHTML=gInfo.emoji+'<span style="margin-left:4px;">'+grade+'</span><span style="font-size:0.7em;opacity:0.7;">'+trendArrow+'</span>';
+  var pct=t.current||Math.round(getCombinedMeterValue()*100);
+  var emoji=meterEmoji(pct);
+  var color,text,desc;
+  if(t.trend==='new'){
+    color=pct>=50?'var(--green-bright)':pct>=25?'var(--gold)':'var(--red)';
+    text=emoji+' '+pct+'%';
+    desc='Current sensitivity';
+  }else if(t.trend==='plateau'){
+    color='var(--gold)';text=emoji+' \u2192 '+pct+'%';
+    desc='Steady pattern \u2014 holding';
+  }else if(t.trend==='climbing'||t.trend==='rising'){
+    color='var(--green-bright)';text=emoji+' \u2191'+Math.abs(t.diff)+'%';
+    desc='Climbing \u2014 real progress';
+  }else if(t.trend==='dropping'||t.trend==='dipping'){
+    color='var(--red)';text=emoji+' \u2193'+Math.abs(t.diff)+'%';
+    desc='Declining \u2014 recent use adding up';
+  }else{
+    color='var(--gold)';text=emoji+' \u2192 '+pct+'%';
+    desc='Holding steady';
+  }
+  b.textContent=text;
   b.style.borderColor=color;b.style.color=color;
   b.style.background=color+'18';
   b.style.boxShadow='0 0 20px '+color+'33';
-  // Descriptor below the badge
   var lbl=document.querySelector('.grade-label');
-  if(lbl)lbl.innerHTML=gInfo.desc+' <span style="font-size:0.7rem;opacity:0.6;">('+qCount+' quests)</span>';
+  if(lbl)lbl.innerHTML=desc+' <span style="font-size:0.7rem;opacity:0.6;">(est.)</span>';
 }
 function showGradeLegend(){
   sfxTap();
@@ -3263,16 +3282,55 @@ function logCheatDay(vice){
   state.cheatDayLog.push({date:new Date().toISOString(),vice:vice||'general'});
   if(state.cheatDayLog.length>100)state.cheatDayLog=state.cheatDayLog.slice(-100);
   state.lastCheatDay=new Date().toISOString();
+  // Cheat day IS a slip — intentional, but the dopamine cost is the same
+  const vid=vice&&vice!=='general'?vice:null;
+  if(vid){
+    // Log as a trigger entry (intentional cheat day)
+    state.triggerLog.push({trigger:'Cheat day (planned)',date:new Date().toISOString(),vice:vid,tradeoff:{intentional:true,cheatDay:true}});
+    if(state.triggerLog.length>200)state.triggerLog=state.triggerLog.slice(-200);
+    // Record in slip history
+    state.slipHistory.push({vice:vid,timestamp:Date.now(),trigger:'Cheat day (planned)',intensity:null});
+    if(state.slipHistory.length>50)state.slipHistory=state.slipHistory.slice(-50);
+    // Apply meter setback — mindful scale since it's intentional
+    const profile=VICE_PROFILES[vid];
+    if(profile&&profile.setbackHrs){
+      if(!state.viceMeters)state.viceMeters={};
+      if(!state.viceMeters[vid]){
+        const streakHrs=state.streakStart?(Date.now()-new Date(state.streakStart).getTime())/3600000:0;
+        state.viceMeters[vid]={effectiveHrs:streakHrs,lastUpdated:Date.now()};
+      }else{
+        const elapsed=(Date.now()-state.viceMeters[vid].lastUpdated)/3600000;
+        state.viceMeters[vid].effectiveHrs+=elapsed;
+        state.viceMeters[vid].lastUpdated=Date.now();
+      }
+      // Use the lightest pattern scale — cheat day = intentional/mindful
+      let scale=1.0;
+      if(profile.patternScale){
+        const keys=Object.keys(profile.patternScale);
+        if(keys.length>0)scale=Math.min.apply(null,keys.map(k=>profile.patternScale[k]));
+      }
+      const setback=Math.round(profile.setbackHrs*scale);
+      state.viceMeters[vid].effectiveHrs=Math.max(0,state.viceMeters[vid].effectiveHrs-setback);
+      state.viceMeters[vid].lastUpdated=Date.now();
+    }
+    // Reset streak — a cheat day is still a use
+    if(state.streakStart){
+      const e=Math.floor((Date.now()-new Date(state.streakStart).getTime())/1000);
+      if(e>state.bestStreak)state.bestStreak=e;
+    }
+    state.streakStart=null;
+    state.earnedMilestones=[];
+  }
   saveState();
   renderAll();
   sfxTap();
   const msgs=[
     "Enjoy it. You earned this.",
-    "Intentional > impulsive. That’s the whole game.",
+    "Intentional > impulsive. That's the whole game.",
     "Agency, not abstinence. This is what progress looks like.",
-    "A planned indulgence isn’t a failure — it’s a strategy.",
-    "You chose this. That’s the difference.",
-    "Balance is the goal. You’re doing it right.",
+    "A planned indulgence isn't a failure — it's a strategy.",
+    "You chose this. That's the difference.",
+    "Balance is the goal. You're doing it right.",
   ];
   showToast(msgs[Math.floor(Math.random()*msgs.length)],'points');
 }
