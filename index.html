@@ -1121,10 +1121,16 @@ function copyAppLink(){
 })();
 
 // Auto-update: fetch server version, reload if this page is stale
-var APP_VERSION='5.3.0';
+var APP_VERSION='5.3.1';
 fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(v){v=v.trim();if(v&&v!==APP_VERSION){var key='cs_reload_'+v;if(!sessionStorage.getItem(key)){sessionStorage.setItem(key,'1');window.location.reload(true);}else{console.log('Update available ('+v+') but reload did not clear cache. User may need to clear browser data.');}}}).catch(function(){});
 // Changelog — add new entries at the top, oldest at the bottom
 var CHANGELOG = [
+  { version:'5.3.1', notes:[
+    'Cheat Day now pauses streak instead of auto-restarting',
+    'Clock doesn\u2019t restart until you actively re-engage (complete a quest)',
+    'Paused state shows clearly \u2014 "PAUSED" display with Resume button',
+    'You can also manually resume with the Resume Streak button',
+  ]},
   { version:'5.3.0', notes:[
     'Trend badge shows meter % with emoji \u2014 \uD83D\uDD25 \u219185%, \uD83D\uDC40 \u219242% etc.',
     'Cheat Day now logs a real slip \u2014 intentional use still costs dopamine',
@@ -2866,6 +2872,14 @@ function toggleQuest(quest,type){
       sfxQuestComplete();miniConfetti();showPointsPopup('+'+(cr.pts+streakBonus));
       if(streakBonus>0)showToast('+'+(cr.pts+streakBonus)+' pts ('+Math.round(streakBonusPct*100)+'% streak bonus \u2014 day '+(streakDays+1)+')');
     }
+    // Auto-resume streak on quest completion after a cheat day pause
+    if(state.streakPaused&&!state.streakStart){
+      state.streakStart=new Date().toISOString();
+      state.streakPaused=false;
+      state.earnedMilestones=[];
+      showToast('Streak resumed \u2014 you\'re back in it!','points');
+      updateStreakDisplay();
+    }
     checkEngagementBonus();
   }
   // Quest chain: checking a higher tier auto-checks predecessors, unchecking auto-unchecks successors
@@ -2898,9 +2912,9 @@ function toggleQuest(quest,type){
   if(quest.id==='conn-deeper'&&arr.includes(quest.id)){const dq=document.getElementById('deeper-q');dq.textContent='"'+DEEPER_QUESTIONS[Math.floor(Math.random()*DEEPER_QUESTIONS.length)]+'"';dq.classList.add('visible');}else if(quest.id==='conn-deeper'){document.getElementById('deeper-q').classList.remove('visible');}
 }
 function startStreakTimer(){if(streakInterval)clearInterval(streakInterval);streakInterval=setInterval(()=>{updateStreakDisplay();renderDopaMeter();checkMilestones();},1000);updateStreakDisplay();renderDopaMeter();}
-function updateStreakDisplay(){const el=document.getElementById('streak-time'),sb=document.getElementById('streak-start'),rb=document.getElementById('streak-reset'),cb=document.getElementById('cheat-day-btn');if(!state.streakStart){el.textContent='00:00:00';sb.style.display='';rb.style.display='none';cb.style.display='none';return;}sb.style.display='none';rb.style.display='';cb.style.display='';const elapsed=Math.floor((Date.now()-new Date(state.streakStart).getTime())/1000);el.textContent=`${String(Math.floor(elapsed/3600)).padStart(2,'0')}:${String(Math.floor((elapsed%3600)/60)).padStart(2,'0')}:${String(elapsed%60).padStart(2,'0')}`;if(elapsed>state.bestStreak)state.bestStreak=elapsed;}
+function updateStreakDisplay(){const el=document.getElementById('streak-time'),sb=document.getElementById('streak-start'),rb=document.getElementById('streak-reset'),cb=document.getElementById('cheat-day-btn'),sl=document.querySelector('.streak-label');if(!state.streakStart){if(state.streakPaused){el.textContent='PAUSED';el.style.opacity='0.5';if(sl)sl.textContent='Cheat day \u2014 complete a quest to restart';sb.textContent='Resume Streak';sb.style.display='';sb.style.borderColor='var(--gold)';sb.style.color='var(--gold)';rb.style.display='none';cb.style.display='none';}else{el.textContent='00:00:00';el.style.opacity='1';if(sl)sl.textContent='Current clean streak';sb.textContent='Start Streak';sb.style.display='';sb.style.borderColor='';sb.style.color='';rb.style.display='none';cb.style.display='none';}return;}el.style.opacity='1';if(sl)sl.textContent='Current clean streak';sb.style.display='none';rb.style.display='';cb.style.display='';const elapsed=Math.floor((Date.now()-new Date(state.streakStart).getTime())/1000);el.textContent=`${String(Math.floor(elapsed/3600)).padStart(2,'0')}:${String(Math.floor((elapsed%3600)/60)).padStart(2,'0')}:${String(elapsed%60).padStart(2,'0')}`;if(elapsed>state.bestStreak)state.bestStreak=elapsed;}
 function renderStreak(){updateStreakDisplay();}
-document.getElementById('streak-start').addEventListener('click',()=>{state.streakStart=new Date().toISOString();state.earnedMilestones=[];if(!state.viceMeters)state.viceMeters={};(state.vices||[]).forEach(function(vid){if(!state.viceMeters[vid]){state.viceMeters[vid]={effectiveHrs:0,lastUpdated:Date.now()};}});saveState();sfxStreakStart();showToast('Streak started! You got this.','points');updateStreakDisplay();renderMilestones();});
+document.getElementById('streak-start').addEventListener('click',()=>{const wasPaused=state.streakPaused;state.streakStart=new Date().toISOString();state.streakPaused=false;state.earnedMilestones=[];if(!state.viceMeters)state.viceMeters={};(state.vices||[]).forEach(function(vid){if(!state.viceMeters[vid]){state.viceMeters[vid]={effectiveHrs:0,lastUpdated:Date.now()};}});saveState();sfxStreakStart();showToast(wasPaused?'Streak resumed! Back in the game.':'Streak started! You got this.','points');updateStreakDisplay();renderMilestones();});
 // "I slipped" opens trigger logging modal instead of immediate reset
 document.getElementById('streak-reset').addEventListener('click',()=>{openTriggerModal();});
 // Trigger modal logic — now with vice selection step
@@ -3313,12 +3327,13 @@ function logCheatDay(vice){
       state.viceMeters[vid].effectiveHrs=Math.max(0,state.viceMeters[vid].effectiveHrs-setback);
       state.viceMeters[vid].lastUpdated=Date.now();
     }
-    // Reset streak — a cheat day is still a use
+    // Pause streak — cheat day is intentional, clock restarts when you re-engage
     if(state.streakStart){
       const e=Math.floor((Date.now()-new Date(state.streakStart).getTime())/1000);
       if(e>state.bestStreak)state.bestStreak=e;
     }
     state.streakStart=null;
+    state.streakPaused=true;
     state.earnedMilestones=[];
   }
   saveState();
@@ -3965,6 +3980,14 @@ function openTextOverlay(quest,type){
       if(cr.isCrit){sfxCrit();showCritPopup(cr.bonus);showToast(config.label+' — CRIT! +'+cr.pts+' pts!','crit');}
       else{sfxQuestComplete();miniConfetti();showToast(config.label+'! +'+quest.pts+' pts','points');}
       showPointsPopup(`+${cr.pts}`);
+      // Auto-resume streak on quest completion after a cheat day pause
+      if(state.streakPaused&&!state.streakStart){
+        state.streakStart=new Date().toISOString();
+        state.streakPaused=false;
+        state.earnedMilestones=[];
+        showToast('Streak resumed \u2014 you\'re back in it!','points');
+        updateStreakDisplay();
+      }
       checkEngagementBonus();
     }else{sfxQuestComplete();showToast(config.label+'!');checkEngagementBonus();}
     // Track appreciation streak
@@ -4034,6 +4057,14 @@ function openDurationPicker(quest,type){
           else showToast(opt.label+' — +'+opt.pts+' pts!','points');
         }
         showPointsPopup(`+${cr.pts+streakBonus}`);
+        // Auto-resume streak on quest completion after a cheat day pause
+        if(state.streakPaused&&!state.streakStart){
+          state.streakStart=new Date().toISOString();
+          state.streakPaused=false;
+          state.earnedMilestones=[];
+          showToast('Streak resumed \u2014 you\'re back in it!','points');
+          updateStreakDisplay();
+        }
         checkEngagementBonus();
       }
       saveState();updateQuestItem(quest.id,type);renderStats();renderGrade();renderWeekly();renderTiers();renderBonus();
